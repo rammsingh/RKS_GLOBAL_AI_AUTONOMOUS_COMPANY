@@ -2,9 +2,25 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Menu, ShieldAlert, X } from "lucide-react";
-import { apiFetch, COMMAND_CENTER_MODULES, ModuleId } from "@/lib/api";
+import { apiFetch, COMMAND_CENTER_DIVISIONS, COMMAND_CENTER_MODULES, ModuleId } from "@/lib/api";
 import { ModuleContent } from "@/components/ModuleViews";
 import { AdminHrWorkspace } from "@/components/AdminHrWorkspace";
+
+function RksBrandLogo({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className="flex items-center gap-2.5 shrink-0">
+      <div className={`flex items-center justify-center rounded-lg bg-[#edf2f8] p-1 shadow-sm ${compact ? "h-9 w-9" : "h-11 w-11"}`}>
+        <img src="/rks-logo.png" alt="RKS Global AI Consulting logo" className="h-full w-full object-contain" />
+      </div>
+      <div className="flex flex-col leading-none">
+        <span className={`font-extrabold tracking-tight leading-none text-white ${compact ? "text-lg" : "text-xl"}`}>RKS</span>
+        <span className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] leading-none text-indigo-400">GLOBAL AI</span>
+      </div>
+    </div>
+  );
+}
+
+const stripModuleNumber = (label: string) => label.replace(/^\d+\.\s*/, "");
 
 export default function CommandCenterPage() {
   const [token, setToken] = useState<string | null>(null);
@@ -265,9 +281,10 @@ export default function CommandCenterPage() {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
         <form onSubmit={handleAuth} className="w-full max-w-md space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl">
-          <div>
+          <div className="space-y-2">
+            <RksBrandLogo />
             <p className="text-xs font-mono uppercase text-indigo-400">RKS Global AI Consulting Pvt. Ltd.</p>
-            <h1 className="mt-1 text-xl font-bold text-white">RKS AI Automation OS</h1>
+            <h1 className="text-xl font-bold text-white">RKS AI Automation OS</h1>
             <p className="text-xs text-slate-400">100 AI Agents • 10 Human Supervisory Seats • INR 50K Hard Cap</p>
           </div>
           {errorMsg && <div className="rounded bg-rose-950/70 p-2 text-xs text-rose-300">{errorMsg}</div>}
@@ -287,42 +304,81 @@ export default function CommandCenterPage() {
     );
   }
 
+  const activeDivision =
+    COMMAND_CENTER_DIVISIONS.find((d) => d.modules.includes(activeModule)) ?? COMMAND_CENTER_DIVISIONS[0];
+  const pendingApprovalsCount = approvals.filter((a) => a.status === "pending").length;
+  const activeSubIndex = Math.max(0, activeDivision.modules.indexOf(activeModule));
+  const activeModRaw = COMMAND_CENTER_MODULES.find((m) => m.id === activeModule);
+  const activeModDisplay = `${activeSubIndex + 1}. ${stripModuleNumber(activeModRaw?.label || activeModule)}`;
+
   return (
     <div className="flex min-h-screen bg-[#090d16] text-slate-100">
       <aside className={`${mobileMenuOpen ? "fixed inset-y-0 left-0 z-50 block" : "hidden"} w-64 shrink-0 border-r border-slate-800 bg-slate-950 p-4 lg:block`}>
-        <div className="flex items-center justify-between pb-4">
-          <div>
-            <p className="text-[11px] font-mono text-indigo-400">RKS AI AUTOMATION OS</p>
-            <h2 className="text-sm font-bold text-white">Command Center ({COMMAND_CENTER_MODULES.length})</h2>
+        <div className="flex items-start justify-between pb-4 border-b border-slate-800/80 mb-3">
+          <div className="space-y-2">
+            <RksBrandLogo compact />
+            <div>
+              <p className="text-[10px] font-mono text-indigo-400">RKS AI AUTOMATION OS</p>
+              <h2 className="text-sm font-bold text-white">
+                Command Center ({COMMAND_CENTER_MODULES.length})
+              </h2>
+              <p className="text-[10px] text-slate-400">{COMMAND_CENTER_DIVISIONS.length} Business Divisions</p>
+            </div>
           </div>
           <button onClick={() => setMobileMenuOpen(false)} className="lg:hidden"><X className="h-5 w-5" /></button>
         </div>
-        <nav className="max-h-[calc(100vh-7rem)] space-y-1 overflow-y-auto pr-1">
-          {COMMAND_CENTER_MODULES.map((m) => (
-            <button
-              key={m.id}
-              onClick={() => { setActiveModule(m.id); setMobileMenuOpen(false); }}
-              className={`w-full rounded-lg px-3 py-2 text-left text-xs transition ${
-                activeModule === m.id ? "bg-indigo-600 font-semibold text-white" : "text-slate-300 hover:bg-slate-900"
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
+        <nav className="space-y-1.5">
+          {COMMAND_CENTER_DIVISIONS.map((div) => {
+            const isActiveDiv = activeDivision.id === div.id;
+            return (
+              <button
+                key={div.id}
+                onClick={() => {
+                  if (!div.modules.includes(activeModule)) {
+                    setActiveModule(div.modules[0]);
+                  }
+                  setMobileMenuOpen(false);
+                }}
+                className={`w-full rounded-lg px-3 py-2.5 text-left transition ${
+                  isActiveDiv
+                    ? "bg-indigo-600 font-semibold text-white shadow-sm"
+                    : "text-slate-300 hover:bg-slate-900"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span>{div.label}</span>
+                  <span className={`rounded px-1.5 py-0.5 text-[10px] font-mono ${isActiveDiv ? "bg-indigo-800/80 text-indigo-100" : "bg-slate-900 text-slate-400"}`}>
+                    {div.modules.length}
+                  </span>
+                </div>
+                {div.id === "command" && pendingApprovalsCount > 0 && (
+                  <p className={`mt-1 text-[10px] ${isActiveDiv ? "text-amber-200" : "text-amber-400"}`}>
+                    {pendingApprovalsCount} pending approval{pendingApprovalsCount > 1 ? "s" : ""}
+                  </p>
+                )}
+              </button>
+            );
+          })}
         </nav>
       </aside>
 
-      <main className="flex-1 p-4 md:p-6">
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-          <div className="flex items-center gap-3">
+      <main className="flex-1 p-4 md:p-6 min-w-0">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div className="flex items-center gap-3.5">
             <button onClick={() => setMobileMenuOpen(true)} className="rounded border border-slate-700 p-2 lg:hidden">
               <Menu className="h-4 w-4" />
             </button>
+            <div className="hidden sm:flex items-center border-r border-slate-800 pr-3.5">
+              <RksBrandLogo compact />
+            </div>
             <div>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-indigo-400">
+                {activeDivision.label}
+              </p>
               <h1 className="text-lg font-bold text-white">
-                {COMMAND_CENTER_MODULES.find((m) => m.id === activeModule)?.label}
+                {activeModDisplay}
               </h1>
-              <p className="text-xs text-slate-400">RKS Global AI Consulting Pvt. Ltd. • Live Database Telemetry</p>
+              <p className="text-xs text-slate-400">{activeDivision.workflowSummary}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -335,6 +391,34 @@ export default function CommandCenterPage() {
             <button onClick={() => { window.sessionStorage.removeItem("rks_token"); setToken(null); }} className="rounded border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800">Sign Out</button>
           </div>
         </header>
+
+        <div className="mb-5 flex flex-wrap gap-1.5 border-b border-slate-800 pb-3" role="tablist" aria-label="Division Submenu Tabs">
+          {activeDivision.modules.map((modId, idx) => {
+            const mod = COMMAND_CENTER_MODULES.find((m) => m.id === modId);
+            if (!mod) return null;
+            const isTabActive = activeModule === modId;
+            return (
+              <button
+                key={modId}
+                role="tab"
+                aria-selected={isTabActive}
+                onClick={() => setActiveModule(modId)}
+                className={`inline-flex items-center gap-1.5 rounded-t-lg border-b-2 px-3 py-2 text-xs transition ${
+                  isTabActive
+                    ? "border-indigo-400 bg-indigo-600/20 font-semibold text-white"
+                    : "border-transparent bg-slate-900/60 text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                }`}
+              >
+                <span>{`${idx + 1}. ${stripModuleNumber(mod.label)}`}</span>
+                {modId === "approvals" && pendingApprovalsCount > 0 && (
+                  <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                    {pendingApprovalsCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
 
         {statusMsg && <div className="mb-4 rounded-lg border border-emerald-700/60 bg-emerald-950/50 p-3 text-xs text-emerald-200">{statusMsg}</div>}
         {errorMsg && <div className="mb-4 rounded-lg border border-rose-700/60 bg-rose-950/50 p-3 text-xs text-rose-200">{errorMsg}</div>}

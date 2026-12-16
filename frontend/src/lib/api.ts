@@ -58,3 +58,55 @@ export const COMMAND_CENTER_MODULES = [
 ] as const;
 
 export type ModuleId = (typeof COMMAND_CENTER_MODULES)[number]["id"];
+
+export interface DivisionConfig {
+  id: string;
+  label: string;
+  workflowSummary: string;
+  modules: readonly ModuleId[];
+}
+
+export const COMMAND_CENTER_DIVISIONS: readonly DivisionConfig[] = [
+  {
+    id: "command",
+    label: "1. Command & Executive",
+    workflowSummary: "AI CEO Dispatch → Task Queue → Workflows (WF01–WF15) → Human Approvals",
+    modules: ["executive", "approvals", "tasks", "workflows"],
+  },
+  {
+    id: "revenue",
+    label: "2. Revenue & Growth",
+    workflowSummary: "Lead Discovery → Sales CRM → Proposals → Quotations & PDF → Marketing",
+    modules: ["sales", "proposals", "quotations", "marketing"],
+  },
+  {
+    id: "delivery",
+    label: "3. Delivery & Support",
+    workflowSummary: "Software Engineering → Data & BI Delivery → Customer Support",
+    modules: ["dev", "databi", "support"],
+  },
+  {
+    id: "workforce_org",
+    label: "4. AI Workforce & Org",
+    workflowSummary: "10 Business Departments → 100 Specialized Agents → Agent Registry",
+    modules: ["departments", "workforce", "agents"],
+  },
+  {
+    id: "backoffice",
+    label: "5. Finance, HR & Admin",
+    workflowSummary: "Invoicing & GST → Recruitment → Admin, HR & Corporate Affairs (ADM)",
+    modules: ["finance", "hr", "adm"],
+  },
+  {
+    id: "intelligence",
+    label: "6. Research & Knowledge",
+    workflowSummary: "Market/Tech R&D & OPC Governance → Semantic Knowledge Base",
+    modules: ["research", "knowledge"],
+  },
+  {
+    id: "governance",
+    label: "7. Platform & Governance",
+    workflowSummary: "INR Budget (₹50k) → Model Router → Integrations → Audit → Health → Settings",
+    modules: ["cost", "models", "integrations", "audit", "health", "settings"],
+  },
+] as const;
