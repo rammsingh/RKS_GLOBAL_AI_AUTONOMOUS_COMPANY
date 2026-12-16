@@ -5,6 +5,7 @@ import { Menu, ShieldAlert, X } from "lucide-react";
 import { apiFetch, COMMAND_CENTER_DIVISIONS, COMMAND_CENTER_MODULES, ModuleId } from "@/lib/api";
 import { ModuleContent } from "@/components/ModuleViews";
 import { AdminHrWorkspace } from "@/components/AdminHrWorkspace";
+import { TrainingWorkspace } from "@/components/TrainingWorkspace";
 
 function RksBrandLogo({ compact = false }: { compact?: boolean }) {
   return (
@@ -351,7 +352,7 @@ export default function CommandCenterPage() {
                     {div.modules.length}
                   </span>
                 </div>
-                {div.id === "command" && pendingApprovalsCount > 0 && (
+                {div.id === "executive_cmd" && pendingApprovalsCount > 0 && (
                   <p className={`mt-1 text-[10px] ${isActiveDiv ? "text-amber-200" : "text-amber-400"}`}>
                     {pendingApprovalsCount} pending approval{pendingApprovalsCount > 1 ? "s" : ""}
                   </p>
@@ -423,17 +424,17 @@ export default function CommandCenterPage() {
         {statusMsg && <div className="mb-4 rounded-lg border border-emerald-700/60 bg-emerald-950/50 p-3 text-xs text-emerald-200">{statusMsg}</div>}
         {errorMsg && <div className="mb-4 rounded-lg border border-rose-700/60 bg-rose-950/50 p-3 text-xs text-rose-200">{errorMsg}</div>}
 
-        {activeModule === "adm" ? (
+        {activeModule === "training" ? (
+          <TrainingWorkspace onNavigate={setActiveModule} />
+        ) : activeModule === "adm" ? (
           <AdminHrWorkspace
             token={token}
             overview={admData.overview}
             profiles={admData.profiles}
-            gstReminders={admData.gst}
             whatsappTemplates={admData.wa}
-            jobDescriptions={admData.jds}
-            offerLetters={admData.offers}
             admTasks={admData.tasks}
             approvals={approvals}
+            onNavigate={setActiveModule}
             onRefresh={() => refreshAll(token)}
             setStatusMsg={setStatusMsg}
             setErrorMsg={setErrorMsg}
@@ -482,6 +483,12 @@ export default function CommandCenterPage() {
           setCeoObjective={setCeoObjective}
           s2qForm={s2qForm}
           setS2qForm={setS2qForm}
+          gstReminders={admData.gst}
+          jobDescriptions={admData.jds}
+          offerLetters={admData.offers}
+          onRefresh={() => refreshAll(token)}
+          setStatusMsg={setStatusMsg}
+          setErrorMsg={setErrorMsg}
         />
         )}
       </main>

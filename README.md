@@ -17,6 +17,7 @@ cmd /c "cd frontend && npm.cmd install && npm.cmd run dev"
 ```
 
 ## Key Documentation
+- [User & Operator Training Guide](docs/TRAINING_GUIDE.md)
 - [Final Master Document](docs/FINAL_MASTER_DOCUMENT.md)
 - [Final Engineering Acceptance Report](docs/FINAL_ENGINEERING_ACCEPTANCE_REPORT.md)
 - [API Documentation](docs/API_DOCUMENTATION.md)

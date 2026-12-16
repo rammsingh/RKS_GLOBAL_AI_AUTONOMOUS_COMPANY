@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { API_BASE, ModuleId } from "@/lib/api";
+import { GstCalendarSection, HiringJdSection, OfferLettersSection } from "@/components/AdminHrWorkspace";
 
 interface ModuleProps {
   active: ModuleId;
@@ -46,6 +47,12 @@ interface ModuleProps {
   setCeoObjective: (v: string) => void;
   s2qForm: any;
   setS2qForm: (v: any) => void;
+  gstReminders: any[];
+  jobDescriptions: any[];
+  offerLetters: any[];
+  onRefresh: () => Promise<void>;
+  setStatusMsg: (m: string) => void;
+  setErrorMsg: (m: string) => void;
 }
 
 export function KpiCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
@@ -69,6 +76,8 @@ export function ModuleContent(p: ModuleProps) {
   const [projForm, setProjForm] = useState({ name: "", department_code: "DEV", scope_summary: "" });
   const [hrForm, setHrForm] = useState({ job_title: "Senior Fabric Engineer", department_code: "DAT", candidate_name: "", candidate_email: "", resume_text: "" });
   const [empForm, setEmpForm] = useState({ full_name: "", email: "", password: "", seat_code: "H03" });
+  const [finTab, setFinTab] = useState<"invoices" | "gst">("invoices");
+  const [hrTab, setHrTab] = useState<"screening" | "jds" | "offers">("screening");
 
   if (active === "executive") {
     const w = p.execData?.workforce || {};
@@ -405,19 +414,45 @@ export function ModuleContent(p: ModuleProps) {
   if (active === "finance") {
     return (
       <div className="space-y-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs flex flex-wrap items-center gap-3">
-          <span className="font-semibold text-white">Prepare GST Invoice (FIN-002 + H08/H01 Verification):</span>
-          <input value={invSubtotal} onChange={(e) => setInvSubtotal(e.target.value)} placeholder="Subtotal INR" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
-          <button onClick={() => p.onAction("create_invoice", { subtotal_inr: Number(invSubtotal) })} className="rounded bg-indigo-600 px-3 py-1.5 text-white">Generate GST Invoice Draft</button>
-        </div>
-        <div className="space-y-2 text-xs">
-          {p.invoices.map((i) => (
-            <div key={i.id} className="rounded border border-slate-800 bg-slate-900/60 p-3 flex justify-between">
-              <span className="font-mono text-white">{i.invoice_number} — ₹{Number(i.total_inr).toLocaleString()} (GST ₹{Number(i.gst_amount_inr).toLocaleString()})</span>
-              <span className="uppercase text-amber-300">{i.status}</span>
-            </div>
+        <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+          {[
+            ["invoices", "1. Invoices & Billing"],
+            ["gst", "2. GST Return Filing Calendar (GSTR-1 / 3B / 9)"],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setFinTab(id as "invoices" | "gst")}
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium ${finTab === id ? "bg-indigo-600 text-white" : "bg-slate-900 text-slate-300 hover:bg-slate-800"}`}
+            >
+              {label}
+            </button>
           ))}
         </div>
+        {finTab === "invoices" ? (
+          <>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs flex flex-wrap items-center gap-3">
+              <span className="font-semibold text-white">Prepare GST Invoice (FIN-002 + H08/H01 Verification):</span>
+              <input value={invSubtotal} onChange={(e) => setInvSubtotal(e.target.value)} placeholder="Subtotal INR" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+              <button onClick={() => p.onAction("create_invoice", { subtotal_inr: Number(invSubtotal) })} className="rounded bg-indigo-600 px-3 py-1.5 text-white">Generate GST Invoice Draft</button>
+            </div>
+            <div className="space-y-2 text-xs">
+              {p.invoices.map((i) => (
+                <div key={i.id} className="rounded border border-slate-800 bg-slate-900/60 p-3 flex justify-between">
+                  <span className="font-mono text-white">{i.invoice_number} — ₹{Number(i.total_inr).toLocaleString()} (GST ₹{Number(i.gst_amount_inr).toLocaleString()})</span>
+                  <span className="uppercase text-amber-300">{i.status}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <GstCalendarSection
+            token={p.token}
+            gstReminders={p.gstReminders}
+            onRefresh={p.onRefresh}
+            setStatusMsg={p.setStatusMsg}
+            setErrorMsg={p.setErrorMsg}
+          />
+        )}
       </div>
     );
   }
@@ -425,26 +460,63 @@ export function ModuleContent(p: ModuleProps) {
   if (active === "hr") {
     return (
       <div className="space-y-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs space-y-2">
-          <div className="font-semibold text-white">Recruitment & Untrusted Resume Screening (HR-002 / HR-004)</div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <input value={hrForm.job_title} onChange={(e) => setHrForm({ ...hrForm, job_title: e.target.value })} placeholder="Job Title" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
-            <input value={hrForm.candidate_name} onChange={(e) => setHrForm({ ...hrForm, candidate_name: e.target.value })} placeholder="Candidate Name" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
-            <input value={hrForm.candidate_email} onChange={(e) => setHrForm({ ...hrForm, candidate_email: e.target.value })} placeholder="Candidate Email" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
-            <input value={hrForm.resume_text} onChange={(e) => setHrForm({ ...hrForm, resume_text: e.target.value })} placeholder="Skills / Resume Summary" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
-          </div>
-          <button onClick={() => p.onAction("screen_candidate", hrForm)} className="rounded bg-indigo-600 px-3 py-1.5 text-white">Screen Candidate</button>
-        </div>
-        <div className="space-y-2 text-xs">
-          <div className="font-semibold text-white">Open Job Requisitions ({p.hrData.job_openings.length})</div>
-          {p.hrData.job_openings.map((j) => (
-            <div key={j.id} className="rounded border border-slate-800 bg-slate-900/60 p-2">{j.title} ({j.department_code}) — {j.status}</div>
-          ))}
-          <div className="font-semibold text-white pt-2">Candidates ({p.hrData.candidates.length})</div>
-          {p.hrData.candidates.map((c) => (
-            <div key={c.id} className="rounded border border-slate-800 bg-slate-900/60 p-3">{c.full_name} — Score: {c.score}/100 ({c.stage})</div>
+        <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+          {[
+            ["screening", "1. Candidate Screening"],
+            ["jds", "2. Job Descriptions (All Depts)"],
+            ["offers", "3. Offer Letters (H01/H10)"],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setHrTab(id as "screening" | "jds" | "offers")}
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium ${hrTab === id ? "bg-indigo-600 text-white" : "bg-slate-900 text-slate-300 hover:bg-slate-800"}`}
+            >
+              {label}
+            </button>
           ))}
         </div>
+        {hrTab === "screening" && (
+          <>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs space-y-2">
+              <div className="font-semibold text-white">Recruitment & Untrusted Resume Screening (HR-002 / HR-004)</div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input value={hrForm.job_title} onChange={(e) => setHrForm({ ...hrForm, job_title: e.target.value })} placeholder="Job Title" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+                <input value={hrForm.candidate_name} onChange={(e) => setHrForm({ ...hrForm, candidate_name: e.target.value })} placeholder="Candidate Name" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+                <input value={hrForm.candidate_email} onChange={(e) => setHrForm({ ...hrForm, candidate_email: e.target.value })} placeholder="Candidate Email" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+                <input value={hrForm.resume_text} onChange={(e) => setHrForm({ ...hrForm, resume_text: e.target.value })} placeholder="Skills / Resume Summary" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+              </div>
+              <button onClick={() => p.onAction("screen_candidate", hrForm)} className="rounded bg-indigo-600 px-3 py-1.5 text-white">Screen Candidate</button>
+            </div>
+            <div className="space-y-2 text-xs">
+              <div className="font-semibold text-white">Open Job Requisitions ({p.hrData.job_openings.length})</div>
+              {p.hrData.job_openings.map((j) => (
+                <div key={j.id} className="rounded border border-slate-800 bg-slate-900/60 p-2">{j.title} ({j.department_code}) — {j.status}</div>
+              ))}
+              <div className="font-semibold text-white pt-2">Candidates ({p.hrData.candidates.length})</div>
+              {p.hrData.candidates.map((c) => (
+                <div key={c.id} className="rounded border border-slate-800 bg-slate-900/60 p-3">{c.full_name} — Score: {c.score}/100 ({c.stage})</div>
+              ))}
+            </div>
+          </>
+        )}
+        {hrTab === "jds" && (
+          <HiringJdSection
+            token={p.token}
+            jobDescriptions={p.jobDescriptions}
+            onRefresh={p.onRefresh}
+            setStatusMsg={p.setStatusMsg}
+            setErrorMsg={p.setErrorMsg}
+          />
+        )}
+        {hrTab === "offers" && (
+          <OfferLettersSection
+            token={p.token}
+            offerLetters={p.offerLetters}
+            onRefresh={p.onRefresh}
+            setStatusMsg={p.setStatusMsg}
+            setErrorMsg={p.setErrorMsg}
+          />
+        )}
       </div>
     );
   }

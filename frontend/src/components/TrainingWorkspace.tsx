@@ -1,0 +1,227 @@
+"use client";
+
+import React, { useState } from "react";
+import { ModuleId } from "@/lib/api";
+
+interface TrainingProps {
+  onNavigate: (mod: ModuleId) => void;
+}
+
+type TrainingTab = "quickstart" | "workflows" | "workforce" | "governance" | "operations";
+
+export function TrainingWorkspace({ onNavigate }: TrainingProps) {
+  const [tab, setTab] = useState<TrainingTab>("quickstart");
+
+  const tabs: readonly [TrainingTab, string][] = [
+    ["quickstart", "1. Platform Quick Start"],
+    ["workflows", "2. Core Business Workflows"],
+    ["workforce", "3. 100 Agents & 10 Seats"],
+    ["governance", "4. Approvals & ₹50K Budget"],
+    ["operations", "5. Local Mode vs AWS"],
+  ];
+
+  return (
+    <div className="space-y-5 text-xs">
+      <div className="rounded-xl border border-indigo-700/50 bg-indigo-950/30 p-4">
+        <h3 className="text-sm font-semibold text-white">
+          Welcome to RKS AI Automation OS — Interactive Training Guide
+        </h3>
+        <p className="mt-1 text-slate-300">
+          Use this built-in guide (also documented in <code className="text-indigo-300">docs/TRAINING_GUIDE.md</code>) to
+          understand each business division, run live workflows, approve AI actions safely, and operate the company from one Command Center.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        {tabs.map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setTab(id)}
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
+              tab === id ? "bg-indigo-600 text-white" : "bg-slate-900 text-slate-300 hover:bg-slate-800"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "quickstart" && (
+        <div className="space-y-4">
+          <div className="grid gap-3 md:grid-cols-3">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-1.5">
+              <p className="font-semibold text-indigo-300">Step 1 — Sign In & Founder Seat</p>
+              <p className="text-slate-300">
+                The Founder logs into seat <strong>H01</strong>. Start solo today or assign up to 10 human supervisors as the team grows.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-1.5">
+              <p className="font-semibold text-indigo-300">Step 2 — Pick a Division on the Left</p>
+              <p className="text-slate-300">
+                CRM, ERP &amp; Delivery, Support, Finance &amp; GST, HR, Corporate Admin, and Platform tools are separated cleanly into divisions.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-1.5">
+              <p className="font-semibold text-indigo-300">Step 3 — Approve Before External Action</p>
+              <p className="text-slate-300">
+                AI agents draft leads, proposals, quotes, GST prep, WhatsApp replies, JDs, and offers—humans click Approve in <strong>Approval Inbox</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
+            <h4 className="text-sm font-semibold text-white">8 Core Business Divisions — Direct Map</h4>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {[
+                { div: "1. Executive Command", desc: "AI CEO objective dispatch & pending human approvals.", mod: "executive" as ModuleId },
+                { div: "2. CRM & Growth", desc: "Lead discovery, Sales CRM pipeline, Proposals, PDF Quotations & Marketing.", mod: "sales" as ModuleId },
+                { div: "3. ERP & Delivery", desc: "Software Development, Data/BI (Fabric/Power BI), Tasks & WF01–WF15 Workflows.", mod: "dev" as ModuleId },
+                { div: "4. Support & Service", desc: "Customer support tickets & sanitized Knowledge Base semantic search.", mod: "support" as ModuleId },
+                { div: "5. Finance & GST", desc: "Client GST invoices, GST Filing Calendar (GSTR-1/3B/9) & ₹50k Budget Control.", mod: "finance" as ModuleId },
+                { div: "6. HR & Organization", desc: "Resume screening, Job Descriptions, Offer Letters, 10 Depts & 100 Agents.", mod: "hr" as ModuleId },
+                { div: "7. Corporate Admin & R&D", desc: "Company Intro Writer, Official WhatsApp Writer (EN/HI), Admin Tasks & OPC Legal.", mod: "adm" as ModuleId },
+                { div: "8. Platform & Security", desc: "Model Router, External Integrations, Security Audit Logs, Health & Settings.", mod: "models" as ModuleId },
+              ].map((item) => (
+                <div key={item.div} className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+                  <div>
+                    <div className="font-semibold text-white">{item.div}</div>
+                    <div className="text-slate-400">{item.desc}</div>
+                  </div>
+                  <button
+                    onClick={() => onNavigate(item.mod)}
+                    className="shrink-0 rounded bg-indigo-600/80 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-indigo-500"
+                  >
+                    Open
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "workflows" && (
+        <div className="space-y-3">
+          {[
+            {
+              title: "Workflow A — Lead to Approved Quotation & Outreach (CRM & Growth)",
+              steps: "1. Open Sales CRM -> 2. Enter company & decision maker -> 3. Click Run Sales-to-Quotation Pipeline -> 4. Review Quotation PDF & approve in Approval Inbox -> 5. Execute Approved Outreach.",
+              mod: "sales" as ModuleId,
+              btn: "Open Sales CRM",
+            },
+            {
+              title: "Workflow B — GST Invoice & Return Verification (Finance & GST)",
+              steps: "1. Open Finance -> Tab 1 creates client GST invoice draft -> Tab 2 manages GSTR-1/3B/9 schedules, flags overdue filings to H08/H01, and marks verified only after you enter an ARN/doc ref.",
+              mod: "finance" as ModuleId,
+              btn: "Open Finance & GST",
+            },
+            {
+              title: "Workflow C — Hiring JD, Screening & Offer Letters (HR & Organization)",
+              steps: "1. Open HR -> Screen candidate resumes safely -> Draft department Job Descriptions (requires H10 approval to publish) -> Create versioned Offer Letters (restricted to H01/H10 with approval gate).",
+              mod: "hr" as ModuleId,
+              btn: "Open HR Workspace",
+            },
+            {
+              title: "Workflow D — Corporate Profiles & Bilingual WhatsApp (Corporate Admin)",
+              steps: "1. Open Corporate Admin -> Generate verified company introductions (.md export) -> Draft English/Hindi WhatsApp responses with HITL gate -> Manage extensible Admin task templates.",
+              mod: "adm" as ModuleId,
+              btn: "Open Corporate Admin",
+            },
+            {
+              title: "Workflow E — Customer Inquiry to Resolution (Support & Service)",
+              steps: "1. Open Customer Support -> Log inquiry -> Agent auto-classifies ticket and pulls Knowledge Base context -> Draft reply waits for human approval before external send.",
+              mod: "support" as ModuleId,
+              btn: "Open Customer Support",
+            },
+          ].map((wf) => (
+            <div key={wf.title} className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1 max-w-3xl">
+                <div className="font-semibold text-white">{wf.title}</div>
+                <div className="text-slate-300">{wf.steps}</div>
+              </div>
+              <button
+                onClick={() => onNavigate(wf.mod)}
+                className="rounded bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-500"
+              >
+                {wf.btn}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "workforce" && (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+            <h4 className="text-sm font-semibold text-white">How 100 Agents Operate Without Wasting Money</h4>
+            <p className="text-slate-300">
+              All <strong>100 specialized agents</strong> are registered in PostgreSQL/SQLite across <strong>10 departments</strong>,
+              but the system does <strong>NOT</strong> run 100 continuous LLM processes. A bounded worker pool (default concurrency = <strong>5</strong>) executes tasks on demand:
+            </p>
+            <div className="grid grid-cols-2 gap-3 pt-2 md:grid-cols-4">
+              <div className="rounded border border-slate-800 bg-slate-950 p-3"><div className="text-lg font-bold text-white">10</div><div className="text-slate-400">Always-On Capable</div></div>
+              <div className="rounded border border-slate-800 bg-slate-950 p-3"><div className="text-lg font-bold text-white">25</div><div className="text-slate-400">Scheduled (Cron)</div></div>
+              <div className="rounded border border-slate-800 bg-slate-950 p-3"><div className="text-lg font-bold text-white">50</div><div className="text-slate-400">On-Demand</div></div>
+              <div className="rounded border border-slate-800 bg-slate-950 p-3"><div className="text-lg font-bold text-white">15</div><div className="text-slate-400">Event-Triggered</div></div>
+            </div>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
+            <h4 className="text-sm font-semibold text-white">10 Human Supervisory Seats (H01–H10)</h4>
+            <p className="text-slate-300">
+              Supervisory seats (H01 Founder, H02 AI Ops, H03 Sales, H04 Marketing, H05 Architect, H06 Dev Lead, H07 Data Lead, H08 Finance/Admin, H09 Customer Success, H10 HR/Quality) can be held by 1 to 10 real employees. One person (e.g., Founder H01) can hold multiple seats while hiring gradually.
+            </p>
+            <div className="flex gap-2 pt-1">
+              <button onClick={() => onNavigate("workforce")} className="rounded bg-slate-800 px-3 py-1.5 text-white hover:bg-slate-700">Browse 100 Agents</button>
+              <button onClick={() => onNavigate("settings")} className="rounded bg-slate-800 px-3 py-1.5 text-white hover:bg-slate-700">Manage Seats &amp; Delegation</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "governance" && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+            <h4 className="text-sm font-semibold text-white">Mandatory Human Approval Gates (Backend-Enforced)</h4>
+            <ul className="list-disc pl-5 space-y-1 text-slate-300">
+              <li>External Sales Emails &amp; Outbound WhatsApp Messages</li>
+              <li>Client Proposals, Quotations &amp; Pricing Discounts</li>
+              <li>Social Media Publishing &amp; Ad Campaigns</li>
+              <li>GST Returns, Statutory Filings, Invoices &amp; Refunds</li>
+              <li>Hiring JD Publishing &amp; Employee Offer Letters (`H01`/`H10`)</li>
+              <li>Production Deployments, Customer Data Exports &amp; Destructive DB Actions</li>
+            </ul>
+            <button onClick={() => onNavigate("approvals")} className="mt-2 rounded bg-indigo-600 px-3 py-1.5 text-white hover:bg-indigo-500">
+              Open Approval Inbox
+            </button>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+            <h4 className="text-sm font-semibold text-white">Monthly Budget Protection (₹50,000 Hard Cap)</h4>
+            <ul className="list-disc pl-5 space-y-1 text-slate-300">
+              <li><strong>₹25,000:</strong> Automated Warning Alert</li>
+              <li><strong>₹35,000:</strong> Non-Essential AI Consumption Review</li>
+              <li><strong>₹42,500:</strong> Explicit Founder (`H01`) Override Required</li>
+              <li><strong>₹50,000:</strong> Absolute Backend Hard Stop (atomic reservation lock prevents parallel workers from overspending)</li>
+            </ul>
+            <button onClick={() => onNavigate("cost")} className="mt-2 rounded bg-slate-800 px-3 py-1.5 text-white hover:bg-slate-700">
+              View Budget &amp; Cost Ledger
+            </button>
+          </div>
+        </div>
+      )}
+
+      {tab === "operations" && (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+          <h4 className="text-sm font-semibold text-white">Running Locally on Windows vs. Moving to AWS</h4>
+          <p className="text-slate-300">
+            Right now you can run the entire 26-module OS locally at <strong>₹0 cloud cost</strong> using SQLite + in-process queue + deterministic execution. External providers (`Gemini`, `OpenAI`, `DeepSeek`, `n8n`, `WhatsApp`, `SMTP`) remain safely disabled until you add keys to <code className="text-indigo-300">.env</code>.
+          </p>
+          <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] text-slate-300 space-y-1">
+            <div># Start Backend: .\.venv\Scripts\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000</div>
+            <div># Start Frontend: cmd /c &quot;cd frontend &amp;&amp; npm.cmd run start -- -H 127.0.0.1 -p 3000&quot;</div>
+            <div># Full Training Reference Doc: docs/TRAINING_GUIDE.md</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
