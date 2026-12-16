@@ -424,8 +424,12 @@ export default function CommandCenterPage() {
         {statusMsg && <div className="mb-4 rounded-lg border border-emerald-700/60 bg-emerald-950/50 p-3 text-xs text-emerald-200">{statusMsg}</div>}
         {errorMsg && <div className="mb-4 rounded-lg border border-rose-700/60 bg-rose-950/50 p-3 text-xs text-rose-200">{errorMsg}</div>}
 
-        {activeModule === "training" ? (
-          <TrainingWorkspace onNavigate={setActiveModule} />
+        {activeModule === "training" || activeModule === "training_doc" ? (
+          <TrainingWorkspace
+            token={token}
+            mode={activeModule === "training_doc" ? "document" : "interactive"}
+            onNavigate={setActiveModule}
+          />
         ) : activeModule === "adm" ? (
           <AdminHrWorkspace
             token={token}

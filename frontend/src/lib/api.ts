@@ -55,7 +55,8 @@ export const COMMAND_CENTER_MODULES = [
   { id: "health", label: "23. System Health" },
   { id: "settings", label: "24. Company Settings" },
   { id: "adm", label: "25. Corporate Admin & Comms" },
-  { id: "training", label: "26. Training & User Guide" },
+  { id: "training", label: "26. Interactive Training" },
+  { id: "training_doc", label: "27. Training Manual (Document)" },
 ] as const;
 
 export type ModuleId = (typeof COMMAND_CENTER_MODULES)[number]["id"];
@@ -119,7 +120,7 @@ export const COMMAND_CENTER_DIVISIONS: readonly DivisionConfig[] = [
   {
     id: "training_guide",
     label: "9. Training & Onboarding",
-    workflowSummary: "5-Min Quick Start → Business Workflows → 100 Agents → Approvals & ₹50K Cap",
-    modules: ["training"],
+    workflowSummary: "Interactive Tour → Workflows → 100 Agents → Official Training Manual",
+    modules: ["training", "training_doc"],
   },
 ] as const;

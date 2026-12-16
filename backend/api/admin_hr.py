@@ -1,6 +1,7 @@
 """Admin, HR & Corporate Affairs (ADM) API endpoints reusing existing HR, Finance, Docs & HITL."""
 
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -770,3 +771,27 @@ async def register_adm_task_template(
     db.add(row)
     await db.commit()
     return {"code": row.code, "title": row.title, "status": row.status}
+
+
+@router.get("/training-guide")
+async def get_training_guide_document(
+    download: bool = False,
+    principal: AuthenticatedPrincipal = Depends(require_permission("dashboard:read")),
+):
+    """Serve the authoritative User & Operator Training Manual from docs/TRAINING_GUIDE.md."""
+    guide_path = Path(__file__).resolve().parents[2] / "docs" / "TRAINING_GUIDE.md"
+    if not guide_path.exists():
+        raise HTTPException(status_code=404, detail="TRAINING_GUIDE.md not found")
+    content = guide_path.read_text(encoding="utf-8")
+    if download:
+        return Response(
+            content=content,
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="RKS_Command_Center_Training_Manual.md"'},
+        )
+    return {
+        "filename": "TRAINING_GUIDE.md",
+        "artifact_name": "RKS_Command_Center_Training_Manual.md",
+        "title": "User & Operator Training Guide — RKS AI Automation OS",
+        "content": content,
+    }

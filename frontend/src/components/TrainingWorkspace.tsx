@@ -1,16 +1,131 @@
 "use client";
 
-import React, { useState } from "react";
-import { ModuleId } from "@/lib/api";
+import React, { useEffect, useState } from "react";
+import { API_BASE, ModuleId } from "@/lib/api";
 
 interface TrainingProps {
+  token: string;
+  mode?: "interactive" | "document";
   onNavigate: (mod: ModuleId) => void;
 }
 
 type TrainingTab = "quickstart" | "workflows" | "workforce" | "governance" | "operations";
 
-export function TrainingWorkspace({ onNavigate }: TrainingProps) {
+function MarkdownDocumentView({ content }: { content: string }) {
+  const lines = content.split(/\r?\n/);
+  return (
+    <div className="space-y-2 text-xs leading-relaxed text-slate-200">
+      {lines.map((line, i) => {
+        if (line.startsWith("# ")) {
+          return <h2 key={i} className="pt-2 text-lg font-bold text-white">{line.slice(2)}</h2>;
+        }
+        if (line.startsWith("## ")) {
+          return <h3 key={i} className="pt-4 border-t border-slate-800 text-sm font-bold text-indigo-300">{line.slice(3)}</h3>;
+        }
+        if (line.startsWith("### ")) {
+          return <h4 key={i} className="pt-2 text-xs font-semibold uppercase tracking-wide text-amber-300">{line.slice(4)}</h4>;
+        }
+        if (line.trim() === "---") {
+          return <hr key={i} className="my-3 border-slate-800" />;
+        }
+        if (line.startsWith("- ") || line.startsWith("   - ")) {
+          return (
+            <div key={i} className={line.startsWith("   ") ? "pl-6 text-slate-300" : "pl-3 text-slate-200"}>
+              • {line.replace(/^\s*-\s+/, "")}
+            </div>
+          );
+        }
+        if (/^\d+\.\s/.test(line)) {
+          return <div key={i} className="pl-3 text-slate-200">{line}</div>;
+        }
+        if (!line.trim()) {
+          return <div key={i} className="h-1" />;
+        }
+        return <p key={i} className="text-slate-300">{line}</p>;
+      })}
+    </div>
+  );
+}
+
+export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: TrainingProps) {
   const [tab, setTab] = useState<TrainingTab>("quickstart");
+  const [docData, setDocData] = useState<{ filename: string; title: string; content: string } | null>(null);
+  const [docErr, setDocErr] = useState<string>("");
+
+  useEffect(() => {
+    if (mode !== "document") return;
+    let active = true;
+    fetch(`${API_BASE}/api/v1/adm/training-guide`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        if (active) {
+          setDocErr("");
+          setDocData(data);
+        }
+      })
+      .catch((e) => {
+        if (active) setDocErr(e.message || "Unable to load training manual");
+      });
+    return () => {
+      active = false;
+    };
+  }, [mode, token]);
+
+  if (mode === "document") {
+    const downloadDoc = async () => {
+      const res = await fetch(`${API_BASE}/api/v1/adm/training-guide?download=true`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "RKS_Command_Center_Training_Manual.md";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-700/50 bg-indigo-950/30 p-4">
+          <div>
+            <h3 className="text-sm font-semibold text-white">
+              Official Training Manual — <code className="text-indigo-300">docs/TRAINING_GUIDE.md</code>
+            </h3>
+            <p className="text-xs text-slate-300">
+              Complete operator handbook covering all 9 Divisions, 26+ modules, workflows, HITL approvals, and the ₹50K hard cap.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <button
+              onClick={downloadDoc}
+              className="rounded bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-500"
+            >
+              Download Manual (.md)
+            </button>
+            <button
+              onClick={() => window.print()}
+              className="rounded border border-slate-700 bg-slate-900 px-3 py-1.5 font-medium text-slate-200 hover:bg-slate-800"
+            >
+              Print / Save PDF
+            </button>
+          </div>
+        </div>
+        {docErr && <div className="rounded border border-rose-700 bg-rose-950/50 p-3 text-xs text-rose-200">{docErr}</div>}
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-6">
+          {docData ? (
+            <MarkdownDocumentView content={docData.content} />
+          ) : (
+            <p className="text-xs text-slate-400">Loading training manual from repository (`docs/TRAINING_GUIDE.md`)...</p>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   const tabs: readonly [TrainingTab, string][] = [
     ["quickstart", "1. Platform Quick Start"],
@@ -22,14 +137,21 @@ export function TrainingWorkspace({ onNavigate }: TrainingProps) {
 
   return (
     <div className="space-y-5 text-xs">
-      <div className="rounded-xl border border-indigo-700/50 bg-indigo-950/30 p-4">
-        <h3 className="text-sm font-semibold text-white">
-          Welcome to RKS AI Automation OS — Interactive Training Guide
-        </h3>
-        <p className="mt-1 text-slate-300">
-          Use this built-in guide (also documented in <code className="text-indigo-300">docs/TRAINING_GUIDE.md</code>) to
-          understand each business division, run live workflows, approve AI actions safely, and operate the company from one Command Center.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-700/50 bg-indigo-950/30 p-4">
+        <div>
+          <h3 className="text-sm font-semibold text-white">
+            Welcome to RKS AI Automation OS — Interactive Training Guide
+          </h3>
+          <p className="mt-1 text-slate-300">
+            Learn each business division, run live workflows, and review human approval &amp; ₹50K budget controls.
+          </p>
+        </div>
+        <button
+          onClick={() => onNavigate("training_doc")}
+          className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+        >
+          Open Full Training Manual Document →
+        </button>
       </div>
 
       <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
@@ -50,7 +172,7 @@ export function TrainingWorkspace({ onNavigate }: TrainingProps) {
         <div className="space-y-4">
           <div className="grid gap-3 md:grid-cols-3">
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-1.5">
-              <p className="font-semibold text-indigo-300">Step 1 — Sign In & Founder Seat</p>
+              <p className="font-semibold text-indigo-300">Step 1 — Sign In &amp; Founder Seat</p>
               <p className="text-slate-300">
                 The Founder logs into seat <strong>H01</strong>. Start solo today or assign up to 10 human supervisors as the team grows.
               </p>
@@ -187,7 +309,7 @@ export function TrainingWorkspace({ onNavigate }: TrainingProps) {
               <li>Client Proposals, Quotations &amp; Pricing Discounts</li>
               <li>Social Media Publishing &amp; Ad Campaigns</li>
               <li>GST Returns, Statutory Filings, Invoices &amp; Refunds</li>
-              <li>Hiring JD Publishing &amp; Employee Offer Letters (`H01`/`H10`)</li>
+              <li>Hiring JD Publishing &amp; Employee Offer Letters (H01/H10)</li>
               <li>Production Deployments, Customer Data Exports &amp; Destructive DB Actions</li>
             </ul>
             <button onClick={() => onNavigate("approvals")} className="mt-2 rounded bg-indigo-600 px-3 py-1.5 text-white hover:bg-indigo-500">
@@ -199,7 +321,7 @@ export function TrainingWorkspace({ onNavigate }: TrainingProps) {
             <ul className="list-disc pl-5 space-y-1 text-slate-300">
               <li><strong>₹25,000:</strong> Automated Warning Alert</li>
               <li><strong>₹35,000:</strong> Non-Essential AI Consumption Review</li>
-              <li><strong>₹42,500:</strong> Explicit Founder (`H01`) Override Required</li>
+              <li><strong>₹42,500:</strong> Explicit Founder (H01) Override Required</li>
               <li><strong>₹50,000:</strong> Absolute Backend Hard Stop (atomic reservation lock prevents parallel workers from overspending)</li>
             </ul>
             <button onClick={() => onNavigate("cost")} className="mt-2 rounded bg-slate-800 px-3 py-1.5 text-white hover:bg-slate-700">
@@ -213,7 +335,7 @@ export function TrainingWorkspace({ onNavigate }: TrainingProps) {
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
           <h4 className="text-sm font-semibold text-white">Running Locally on Windows vs. Moving to AWS</h4>
           <p className="text-slate-300">
-            Right now you can run the entire 26-module OS locally at <strong>₹0 cloud cost</strong> using SQLite + in-process queue + deterministic execution. External providers (`Gemini`, `OpenAI`, `DeepSeek`, `n8n`, `WhatsApp`, `SMTP`) remain safely disabled until you add keys to <code className="text-indigo-300">.env</code>.
+            Right now you can run the entire 27-module OS locally at <strong>₹0 cloud cost</strong> using SQLite + in-process queue + deterministic execution. External providers (Gemini, OpenAI, DeepSeek, n8n, WhatsApp, SMTP) remain safely disabled until you add keys to <code className="text-indigo-300">.env</code>.
           </p>
           <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] text-slate-300 space-y-1">
             <div># Start Backend: .\.venv\Scripts\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000</div>
