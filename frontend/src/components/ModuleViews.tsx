@@ -261,9 +261,25 @@ export function ModuleContent(p: ModuleProps) {
             <h4 className="text-sm font-semibold text-white">CRM Leads ({p.leads.length}) • Customers ({p.customers.length})</h4>
             <div className="mt-2 space-y-2 text-xs">
               {p.leads.map((l) => (
-                <div key={l.id} className="rounded border border-slate-800 p-2">
-                  <div className="font-medium text-white">{l.company_name} ({l.country})</div>
-                  <div className="text-slate-400">ICP: {l.icp_score} • Status: {l.qualification_status} • Est: ₹{Number(l.estimated_value_inr).toLocaleString()}</div>
+                <div key={l.id} className="rounded border border-slate-800 p-2 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="font-medium text-white">{l.company_name} ({l.country})</div>
+                    <div className="text-slate-400">ICP: {l.icp_score} • Status: {l.qualification_status} • Est: ₹{Number(l.estimated_value_inr).toLocaleString()}</div>
+                  </div>
+                  <button
+                    onClick={() =>
+                      p.onAction("onboard_client", {
+                        company_name: l.company_name,
+                        primary_contact: l.contact_name || "Client Sponsor",
+                        billing_email: l.contact_email || "billing@client.com",
+                        country: l.country || "India",
+                        project_name: `${l.company_name} — AI & Data Delivery`,
+                      })
+                    }
+                    className="rounded bg-emerald-700/80 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-600"
+                  >
+                    Onboard Client (WF09)
+                  </button>
                 </div>
               ))}
             </div>
@@ -437,9 +453,17 @@ export function ModuleContent(p: ModuleProps) {
             </div>
             <div className="space-y-2 text-xs">
               {p.invoices.map((i) => (
-                <div key={i.id} className="rounded border border-slate-800 bg-slate-900/60 p-3 flex justify-between">
+                <div key={i.id} className="rounded border border-slate-800 bg-slate-900/60 p-3 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-white">{i.invoice_number} — ₹{Number(i.total_inr).toLocaleString()} (GST ₹{Number(i.gst_amount_inr).toLocaleString()})</span>
-                  <span className="uppercase text-amber-300">{i.status}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="uppercase text-amber-300">{i.status}</span>
+                    <button
+                      onClick={() => p.onAction("invoice_followup", i.id)}
+                      className="rounded bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-indigo-300 hover:bg-slate-700"
+                    >
+                      Payment Follow-up (WF12)
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

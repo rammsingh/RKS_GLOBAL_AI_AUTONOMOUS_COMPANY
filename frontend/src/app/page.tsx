@@ -274,6 +274,13 @@ export default function CommandCenterPage() {
       } else if (action === "create_invoice") {
         const res = await apiFetch(`/api/v1/finance/invoices?subtotal_inr=${payload.subtotal_inr}`, { method: "POST" }, token);
         setStatusMsg(`GST Invoice ${res.invoice_number} (₹${res.total_inr}) awaiting human verification`);
+      } else if (action === "invoice_followup") {
+        const res = await apiFetch(`/api/v1/finance/invoices/${payload}/follow-up`, { method: "POST" }, token);
+        setStatusMsg(`AR Payment Follow-up (WF12) queued for HITL approval (${res.approval_id || "pending"})`);
+      } else if (action === "onboard_client") {
+        const qs = new URLSearchParams(payload).toString();
+        const res = await apiFetch(`/api/v1/workflows/client-onboarding?${qs}`, { method: "POST" }, token);
+        setStatusMsg(`Client onboarded (${res.customer_id || "created"}) + Delivery Project & Welcome Email queued`);
       } else if (action === "screen_candidate") {
         const qs = new URLSearchParams(payload).toString();
         const res = await apiFetch(`/api/v1/workflows/recruitment?${qs}`, { method: "POST" }, token);

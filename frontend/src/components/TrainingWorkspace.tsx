@@ -196,13 +196,13 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
             <div className="grid gap-2 sm:grid-cols-2">
               {[
                 { div: "1. Executive Command", desc: "AI CEO objective dispatch & pending human approvals.", mod: "executive" as ModuleId },
-                { div: "2. CRM & Growth", desc: "Lead discovery, Sales CRM pipeline, Proposals, PDF Quotations & Marketing.", mod: "sales" as ModuleId },
-                { div: "3. ERP & Delivery", desc: "Software Development, Data/BI (Fabric/Power BI), Tasks & WF01–WF15 Workflows.", mod: "dev" as ModuleId },
-                { div: "4. Support & Service", desc: "Customer support tickets & sanitized Knowledge Base semantic search.", mod: "support" as ModuleId },
-                { div: "5. Finance & GST", desc: "Client GST invoices, GST Filing Calendar (GSTR-1/3B/9) & ₹50k Budget Control.", mod: "finance" as ModuleId },
-                { div: "6. HR & Organization", desc: "Resume screening, Job Descriptions, Offer Letters, 10 Depts & 100 Agents.", mod: "hr" as ModuleId },
-                { div: "7. Corporate Admin & R&D", desc: "Company Intro Writer, Official WhatsApp Writer (EN/HI), Admin Tasks & OPC Legal.", mod: "adm" as ModuleId },
-                { div: "8. Platform & Security", desc: "Model Router, External Integrations, Security Audit Logs, Health & Settings.", mod: "models" as ModuleId },
+                { div: "2. Marketing, Pre-Sales & CRM", desc: "Marketing campaigns FIRST -> Lead CRM -> Proposals -> Commercial Quotations.", mod: "marketing" as ModuleId },
+                { div: "3. Delivery & Engineering", desc: "Software Practice, Data/Fabric/BI, Task Ops & WF01–WF15 Workflows.", mod: "dev" as ModuleId },
+                { div: "4. Client Support & Service", desc: "SLA Service Desk, Client Onboarding & Sanitized Knowledge Base.", mod: "support" as ModuleId },
+                { div: "5. Finance, Billing & GST", desc: "Client Invoices, Payment Follow-up (WF12), GST Calendar & ₹50k FinOps.", mod: "finance" as ModuleId },
+                { div: "6. HR & Workforce Ops (RMG)", desc: "Resume screening, Job Descriptions, Offer Letters, 10 Depts & 100 Agents.", mod: "hr" as ModuleId },
+                { div: "7. Strategy, R&D & Corp Admin", desc: "Market Research & OPC Legal + Company Profiles & WhatsApp Comms.", mod: "research" as ModuleId },
+                { div: "8. Enterprise IT & Security", desc: "Model Router, Integrations, Security Audit Trail, SRE Health & Settings.", mod: "models" as ModuleId },
               ].map((item) => (
                 <div key={item.div} className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
                   <div>
@@ -226,10 +226,10 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
         <div className="space-y-3">
           {[
             {
-              title: "Workflow A — Lead to Approved Quotation & Outreach (CRM & Growth)",
-              steps: "1. Open Sales CRM -> 2. Enter company & decision maker -> 3. Click Run Sales-to-Quotation Pipeline -> 4. Review Quotation PDF & approve in Approval Inbox -> 5. Execute Approved Outreach.",
-              mod: "sales" as ModuleId,
-              btn: "Open Sales CRM",
+              title: "Workflow A — Demand Gen (Marketing) -> CRM -> Quote -> Client Onboarding",
+              steps: "1. Start in Marketing & Demand Gen to create LinkedIn/Blog/Media campaigns -> 2. Qualify leads in Sales & Lead CRM -> 3. Review Technical Proposal -> 4. Export Commercial Quotation PDF & approve Outreach -> 5. Click Onboard Client (WF09) to spin up Delivery & Support.",
+              mod: "marketing" as ModuleId,
+              btn: "Open Marketing (Funnel Start)",
             },
             {
               title: "Workflow B — GST Invoice & Return Verification (Finance & GST)",
