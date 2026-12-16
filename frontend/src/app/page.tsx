@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Menu, ShieldAlert, X } from "lucide-react";
+import { ArrowLeft, Menu, RefreshCw, ShieldAlert, X } from "lucide-react";
 import { apiFetch, COMMAND_CENTER_DIVISIONS, COMMAND_CENTER_MODULES, ModuleId } from "@/lib/api";
 import { ModuleContent } from "@/components/ModuleViews";
 import { AdminHrWorkspace } from "@/components/AdminHrWorkspace";
@@ -26,9 +26,27 @@ const stripModuleNumber = (label: string) => label.replace(/^\d+\.\s*/, "");
 export default function CommandCenterPage() {
   const [token, setToken] = useState<string | null>(null);
   const [activeModule, setActiveModule] = useState<ModuleId>("executive");
+  const [navHistory, setNavHistory] = useState<ModuleId[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navigateTo = useCallback(
+    (nextMod: ModuleId) => {
+      if (nextMod === activeModule) return;
+      setNavHistory((hist) => [...hist, activeModule].slice(-10));
+      setActiveModule(nextMod);
+    },
+    [activeModule]
+  );
+
+  const goBack = useCallback(() => {
+    if (navHistory.length === 0) return;
+    const previous = navHistory[navHistory.length - 1];
+    setNavHistory((hist) => hist.slice(0, -1));
+    setActiveModule(previous);
+  }, [navHistory]);
   const [statusMsg, setStatusMsg] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string>("");
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const [email, setEmail] = useState("ramakant@rksglobalai.com");
   const [password, setPassword] = useState("");
@@ -78,7 +96,11 @@ export default function CommandCenterPage() {
     contact_email: "priya@globalfabric.in",
   });
 
-  const refreshAll = useCallback(async (jwt: string) => {
+  const refreshAll = useCallback(async (jwt: string, notifyUser = false) => {
+    setIsRefreshing(true);
+    if (notifyUser) {
+      setErrorMsg("");
+    }
     try {
       const [
         dExec, dDepts, dAgents, dTasks, dWfs, dApps, dLeads, dProps, dQuotes,
@@ -160,8 +182,13 @@ export default function CommandCenterPage() {
         offers: aOff.offer_letters || [],
         tasks: aTask.tasks || [],
       });
+      if (notifyUser) {
+        setStatusMsg(`Live data refreshed at ${new Date().toLocaleTimeString()}`);
+      }
     } catch (e: any) {
       setErrorMsg(e.message || "Failed to load dashboard data");
+    } finally {
+      setIsRefreshing(false);
     }
   }, []);
 
@@ -336,7 +363,7 @@ export default function CommandCenterPage() {
                 key={div.id}
                 onClick={() => {
                   if (!div.modules.includes(activeModule)) {
-                    setActiveModule(div.modules[0]);
+                    navigateTo(div.modules[0]);
                   }
                   setMobileMenuOpen(false);
                 }}
@@ -369,9 +396,6 @@ export default function CommandCenterPage() {
             <button onClick={() => setMobileMenuOpen(true)} className="rounded border border-slate-700 p-2 lg:hidden">
               <Menu className="h-4 w-4" />
             </button>
-            <div className="hidden sm:flex items-center border-r border-slate-800 pr-3.5">
-              <RksBrandLogo compact />
-            </div>
             <div>
               <p className="text-[11px] font-medium uppercase tracking-wider text-indigo-400">
                 {activeDivision.label}
@@ -388,8 +412,32 @@ export default function CommandCenterPage() {
                 <ShieldAlert className="h-3.5 w-3.5" /> EMERGENCY STOP
               </span>
             )}
-            <button onClick={() => refreshAll(token)} className="rounded border border-slate-700 px-3 py-1.5 text-xs hover:bg-slate-800">Refresh</button>
-            <button onClick={() => { window.sessionStorage.removeItem("rks_token"); setToken(null); }} className="rounded border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800">Sign Out</button>
+            <button
+              onClick={goBack}
+              disabled={navHistory.length === 0}
+              title={
+                navHistory.length > 0
+                  ? `Back to ${stripModuleNumber(COMMAND_CENTER_MODULES.find((m) => m.id === navHistory[navHistory.length - 1])?.label || "")} (${navHistory.length}/10)`
+                  : "No previous menu in history (tracks up to 10 steps)"
+              }
+              className={`inline-flex items-center gap-1.5 rounded border px-3 py-1.5 text-xs font-medium transition ${
+                navHistory.length > 0
+                  ? "border-slate-600 bg-slate-900 text-white hover:bg-slate-800"
+                  : "border-slate-800 bg-slate-950 text-slate-600 cursor-not-allowed"
+              }`}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back{navHistory.length > 0 ? ` (${navHistory.length})` : ""}</span>
+            </button>
+            <button
+              onClick={() => refreshAll(token, true)}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-1.5 rounded border border-slate-700 px-3 py-1.5 text-xs hover:bg-slate-800 disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+              <span>{isRefreshing ? "Refreshing..." : "Refresh"}</span>
+            </button>
+            <button onClick={() => { window.sessionStorage.removeItem("rks_token"); setToken(null); setNavHistory([]); }} className="rounded border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800">Sign Out</button>
           </div>
         </header>
 
@@ -403,7 +451,7 @@ export default function CommandCenterPage() {
                 key={modId}
                 role="tab"
                 aria-selected={isTabActive}
-                onClick={() => setActiveModule(modId)}
+                onClick={() => navigateTo(modId)}
                 className={`inline-flex items-center gap-1.5 rounded-t-lg border-b-2 px-3 py-2 text-xs transition ${
                   isTabActive
                     ? "border-indigo-400 bg-indigo-600/20 font-semibold text-white"
@@ -428,7 +476,7 @@ export default function CommandCenterPage() {
           <TrainingWorkspace
             token={token}
             mode={activeModule === "training_doc" ? "document" : "interactive"}
-            onNavigate={setActiveModule}
+            onNavigate={navigateTo}
           />
         ) : activeModule === "adm" ? (
           <AdminHrWorkspace
@@ -438,7 +486,7 @@ export default function CommandCenterPage() {
             whatsappTemplates={admData.wa}
             admTasks={admData.tasks}
             approvals={approvals}
-            onNavigate={setActiveModule}
+            onNavigate={navigateTo}
             onRefresh={() => refreshAll(token)}
             setStatusMsg={setStatusMsg}
             setErrorMsg={setErrorMsg}
