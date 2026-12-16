@@ -1,0 +1,369 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { Menu, ShieldAlert, X } from "lucide-react";
+import { apiFetch, COMMAND_CENTER_MODULES, ModuleId } from "@/lib/api";
+import { ModuleContent } from "@/components/ModuleViews";
+
+export default function CommandCenterPage() {
+  const [token, setToken] = useState<string | null>(null);
+  const [activeModule, setActiveModule] = useState<ModuleId>("executive");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string>("");
+  const [errorMsg, setErrorMsg] = useState<string>("");
+
+  const [email, setEmail] = useState("ramakant@rksglobalai.com");
+  const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("Ramakant Singh");
+  const [bootstrapMode, setBootstrapMode] = useState(false);
+
+  const [execData, setExecData] = useState<any>(null);
+  const [departments, setDepartments] = useState<any[]>([]);
+  const [agents, setAgents] = useState<any[]>([]);
+  const [tasks, setTasks] = useState<any[]>([]);
+  const [workflows, setWorkflows] = useState<any[]>([]);
+  const [approvals, setApprovals] = useState<any[]>([]);
+  const [leads, setLeads] = useState<any[]>([]);
+  const [proposals, setProposals] = useState<any[]>([]);
+  const [quotations, setQuotations] = useState<any[]>([]);
+  const [projects, setProjects] = useState<any[]>([]);
+  const [campaigns, setCampaigns] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<any[]>([]);
+  const [catalog, setCatalog] = useState<{ services: any[]; rate_cards: any[] }>({ services: [], rate_cards: [] });
+  const [products, setProducts] = useState<any[]>([]);
+  const [opcItems, setOpcItems] = useState<any[]>([]);
+  const [tickets, setTickets] = useState<any[]>([]);
+  const [invoices, setInvoices] = useState<any[]>([]);
+  const [hrData, setHrData] = useState<{ job_openings: any[]; candidates: any[] }>({ job_openings: [], candidates: [] });
+  const [integrations, setIntegrations] = useState<any[]>([]);
+  const [providers, setProviders] = useState<any[]>([]);
+  const [modelUsage, setModelUsage] = useState<any[]>([]);
+  const [kbResults, setKbResults] = useState<any[]>([]);
+  const [budget, setBudget] = useState<any>(null);
+  const [ledger, setLedger] = useState<any[]>([]);
+  const [auditLogs, setAuditLogs] = useState<any[]>([]);
+  const [incidents, setIncidents] = useState<any[]>([]);
+  const [org, setOrg] = useState<any>(null);
+  const [mediaStatus, setMediaStatus] = useState<any>(null);
+  const [sysHealth, setSysHealth] = useState<any>(null);
+  const [selectedAgent, setSelectedAgent] = useState<any>(null);
+
+  const [deptFilter, setDeptFilter] = useState("");
+  const [execFilter, setExecFilter] = useState("");
+  const [ceoObjective, setCeoObjective] = useState("");
+  const [s2qForm, setS2qForm] = useState({
+    company_name: "Global Fabric Corp",
+    industry: "FinTech",
+    country: "India",
+    contact_name: "Priya Sharma",
+    contact_email: "priya@globalfabric.in",
+  });
+
+  const refreshAll = useCallback(async (jwt: string) => {
+    try {
+      const [
+        dExec, dDepts, dAgents, dTasks, dWfs, dApps, dLeads, dProps, dQuotes,
+        dProj, dCamp, dCust, dCat, dProd, dOpc, dTix, dInv, dHr, dInt, dProv,
+        dUsage, dBud, dLed, dAud, dInc, dOrg, dMedia, dSysHealth
+      ] = await Promise.all([
+        apiFetch("/api/v1/dashboard/executive", {}, jwt),
+        apiFetch("/api/v1/departments", {}, jwt),
+        apiFetch("/api/v1/agents", {}, jwt),
+        apiFetch("/api/v1/tasks", {}, jwt),
+        apiFetch("/api/v1/workflows", {}, jwt),
+        apiFetch("/api/v1/approvals", {}, jwt),
+        apiFetch("/api/v1/crm/leads", {}, jwt),
+        apiFetch("/api/v1/proposals", {}, jwt),
+        apiFetch("/api/v1/quotations", {}, jwt),
+        apiFetch("/api/v1/projects", {}, jwt),
+        apiFetch("/api/v1/campaigns", {}, jwt),
+        apiFetch("/api/v1/customers", {}, jwt),
+        apiFetch("/api/v1/catalog", {}, jwt),
+        apiFetch("/api/v1/products", {}, jwt),
+        apiFetch("/api/v1/opc-compliance", {}, jwt),
+        apiFetch("/api/v1/support/tickets", {}, jwt),
+        apiFetch("/api/v1/finance/invoices", {}, jwt),
+        apiFetch("/api/v1/hr/overview", {}, jwt),
+        apiFetch("/api/v1/integrations", {}, jwt),
+        apiFetch("/api/v1/models/providers", {}, jwt),
+        apiFetch("/api/v1/models/usage", {}, jwt),
+        apiFetch("/api/v1/budget/status", {}, jwt),
+        apiFetch("/api/v1/budget/ledger", {}, jwt),
+        apiFetch("/api/v1/audit/logs", {}, jwt),
+        apiFetch("/api/v1/incidents", {}, jwt),
+        apiFetch("/api/v1/auth/organization", {}, jwt),
+        apiFetch("/api/v1/integrations/media-studio/status", {}, jwt),
+        apiFetch("/api/v1/system/health", {}, jwt),
+      ]);
+      setExecData(dExec);
+      setDepartments(dDepts.departments || []);
+      setAgents(dAgents.agents || []);
+      setTasks(dTasks.tasks || []);
+      setWorkflows(dWfs.workflows || []);
+      setApprovals(dApps.approvals || []);
+      setLeads(dLeads.leads || []);
+      setProposals(dProps.proposals || []);
+      setQuotations(dQuotes.quotations || []);
+      setProjects(dProj.projects || []);
+      setCampaigns(dCamp.campaigns || []);
+      setCustomers(dCust.customers || []);
+      setCatalog(dCat);
+      setProducts(dProd.products || []);
+      setOpcItems(dOpc.items || []);
+      setTickets(dTix.tickets || []);
+      setInvoices(dInv.invoices || []);
+      setHrData(dHr);
+      setIntegrations(dInt.integrations || []);
+      setProviders(dProv.providers || []);
+      setModelUsage(dUsage.usage || []);
+      setBudget(dBud);
+      setLedger(dLed.entries || []);
+      setAuditLogs(dAud.logs || []);
+      setIncidents(dInc.incidents || []);
+      setOrg(dOrg);
+      setMediaStatus(dMedia);
+      setSysHealth(dSysHealth);
+    } catch (e: any) {
+      setErrorMsg(e.message || "Failed to load dashboard data");
+    }
+  }, []);
+
+  useEffect(() => {
+    const saved = window.sessionStorage.getItem("rks_token");
+    if (saved) {
+      setToken(saved);
+      refreshAll(saved);
+    }
+  }, [refreshAll]);
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      if (bootstrapMode) {
+        await apiFetch("/api/v1/auth/bootstrap-founder", {
+          method: "POST",
+          body: JSON.stringify({ email, full_name: fullName, password }),
+        });
+      }
+      const res = await apiFetch("/api/v1/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+      window.sessionStorage.setItem("rks_token", res.access_token);
+      setToken(res.access_token);
+      await refreshAll(res.access_token);
+    } catch (err: any) {
+      setErrorMsg(err.message);
+    }
+  };
+
+  const handleSelectAgent = async (code: string) => {
+    if (!code || !token) {
+      setSelectedAgent(null);
+      return;
+    }
+    const profile = await apiFetch(`/api/v1/agents/${code}`, {}, token);
+    setSelectedAgent(profile);
+  };
+
+  const handleAction = async (action: string, payload?: any) => {
+    if (!token) return;
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      if (action === "run_ceo") {
+        const res = await apiFetch("/api/v1/ceo/objectives", { method: "POST", body: JSON.stringify({ objective: ceoObjective, execute_now: true }) }, token);
+        setStatusMsg(`AI CEO orchestrated ${res.child_task_ids?.length || 0} tasks in ${res.department_code}`);
+        setCeoObjective("");
+      } else if (action === "toggle_dept_pause") {
+        await apiFetch(`/api/v1/departments/${payload.code}/pause?paused=${payload.paused}`, { method: "POST" }, token);
+      } else if (action === "toggle_agent_pause") {
+        await apiFetch(`/api/v1/agents/${payload.code}/pause?paused=${payload.paused}`, { method: "POST" }, token);
+      } else if (action === "decide_approval") {
+        await apiFetch(`/api/v1/approvals/${payload.id}/decide`, { method: "POST", body: JSON.stringify({ decision: payload.decision, comment: "Decided in Command Center" }) }, token);
+        setStatusMsg(`Approval ${payload.decision}`);
+      } else if (action === "run_sales_to_quotation") {
+        const res = await apiFetch("/api/v1/workflows/sales-to-quotation", { method: "POST", body: JSON.stringify(s2qForm) }, token);
+        setStatusMsg(`Quotation ${res.quote_number} created (₹${Number(res.total_inr).toLocaleString()}) — Pending Human Approval`);
+      } else if (action === "execute_approved_quote") {
+        const res = await apiFetch(`/api/v1/workflows/sales-to-quotation/${payload.quotation_id}/execute-approved?approval_id=${payload.approval_id}`, { method: "POST" }, token);
+        setStatusMsg(`Approved outreach prepared for ${res.quote_number}`);
+      } else if (action === "emergency_stop") {
+        await apiFetch("/api/v1/system/emergency-stop", { method: "POST", body: JSON.stringify({ enabled: payload.enabled, reason: "Command Center Toggle" }) }, token);
+      } else if (action === "probe_integration") {
+        const res = await apiFetch(`/api/v1/integrations/${payload}/health`, { method: "POST" }, token);
+        setStatusMsg(`${payload}: ${res.health_status} (${res.detail})`);
+      } else if (action === "create_campaign") {
+        const qs = new URLSearchParams(payload).toString();
+        const res = await apiFetch(`/api/v1/workflows/marketing-content?${qs}`, { method: "POST" }, token);
+        setStatusMsg(`Campaign queued for HITL publish approval (${res.approval_id})`);
+      } else if (action === "create_project") {
+        const qs = new URLSearchParams(payload).toString();
+        await apiFetch(`/api/v1/projects?${qs}`, { method: "POST" }, token);
+        setStatusMsg(`Project created in ${payload.department_code}`);
+      } else if (action === "create_ticket") {
+        const qs = new URLSearchParams(payload).toString();
+        const res = await apiFetch(`/api/v1/support/tickets?${qs}`, { method: "POST" }, token);
+        setStatusMsg(`Ticket classified (${res.category}/${res.priority}) — Pending reply approval`);
+      } else if (action === "create_invoice") {
+        const res = await apiFetch(`/api/v1/finance/invoices?subtotal_inr=${payload.subtotal_inr}`, { method: "POST" }, token);
+        setStatusMsg(`GST Invoice ${res.invoice_number} (₹${res.total_inr}) awaiting human verification`);
+      } else if (action === "screen_candidate") {
+        const qs = new URLSearchParams(payload).toString();
+        const res = await apiFetch(`/api/v1/workflows/recruitment?${qs}`, { method: "POST" }, token);
+        setStatusMsg(`Candidate scored ${res.score}/100 — Interview invite pending H10/H01 approval`);
+      } else if (action === "ingest_kb") {
+        const qs = new URLSearchParams(payload).toString();
+        const res = await apiFetch(`/api/v1/knowledge/ingest?${qs}`, { method: "POST" }, token);
+        setStatusMsg(`Ingested ${res.chunks_created} chunks into Knowledge Center`);
+      } else if (action === "search_kb") {
+        const res = await apiFetch(`/api/v1/knowledge/search?q=${encodeURIComponent(payload)}`, {}, token);
+        setKbResults(res.results || []);
+        setStatusMsg(`KB Search returned ${res.results?.length || 0} matching chunks`);
+      } else if (action === "create_employee") {
+        await apiFetch("/api/v1/auth/users", {
+          method: "POST",
+          body: JSON.stringify({ email: payload.email, full_name: payload.full_name, password: payload.password, seat_codes: [payload.seat_code] }),
+        }, token);
+        setStatusMsg(`Added ${payload.full_name} to seat ${payload.seat_code}`);
+      } else if (action === "scheduler_tick") {
+        const res = await apiFetch("/api/v1/scheduler/tick", { method: "POST" }, token);
+        setStatusMsg(`Scheduler checked ${res.checked_schedules} schedules; enqueued ${res.enqueued_agents?.length || 0}`);
+      } else if (action === "recover_runs") {
+        const res = await apiFetch("/api/v1/tasks/recover", { method: "POST" }, token);
+        setStatusMsg(`Recovered ${res.recovered_runs} interrupted runs`);
+      }
+      await refreshAll(token);
+    } catch (err: any) {
+      setErrorMsg(err.message);
+    }
+  };
+
+  if (!token) {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-4">
+        <form onSubmit={handleAuth} className="w-full max-w-md space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl">
+          <div>
+            <p className="text-xs font-mono uppercase text-indigo-400">RKS Global AI Consulting Pvt. Ltd.</p>
+            <h1 className="mt-1 text-xl font-bold text-white">RKS AI Automation OS</h1>
+            <p className="text-xs text-slate-400">100 AI Agents • 10 Human Supervisory Seats • INR 50K Hard Cap</p>
+          </div>
+          {errorMsg && <div className="rounded bg-rose-950/70 p-2 text-xs text-rose-300">{errorMsg}</div>}
+          {bootstrapMode && (
+            <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Founder Full Name" required className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          )}
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (min 10 chars)" required className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          <button type="submit" className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">
+            {bootstrapMode ? "Bootstrap Founder (H01) & Enter" : "Sign In to Command Center"}
+          </button>
+          <button type="button" onClick={() => setBootstrapMode(!bootstrapMode)} className="w-full text-center text-xs text-slate-400 hover:text-white">
+            {bootstrapMode ? "Already initialized? Sign in" : "First-time setup? Bootstrap Founder (H01)"}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen bg-[#090d16] text-slate-100">
+      <aside className={`${mobileMenuOpen ? "fixed inset-y-0 left-0 z-50 block" : "hidden"} w-64 shrink-0 border-r border-slate-800 bg-slate-950 p-4 lg:block`}>
+        <div className="flex items-center justify-between pb-4">
+          <div>
+            <p className="text-[11px] font-mono text-indigo-400">RKS AI AUTOMATION OS</p>
+            <h2 className="text-sm font-bold text-white">Command Center (24)</h2>
+          </div>
+          <button onClick={() => setMobileMenuOpen(false)} className="lg:hidden"><X className="h-5 w-5" /></button>
+        </div>
+        <nav className="max-h-[calc(100vh-7rem)] space-y-1 overflow-y-auto pr-1">
+          {COMMAND_CENTER_MODULES.map((m) => (
+            <button
+              key={m.id}
+              onClick={() => { setActiveModule(m.id); setMobileMenuOpen(false); }}
+              className={`w-full rounded-lg px-3 py-2 text-left text-xs transition ${
+                activeModule === m.id ? "bg-indigo-600 font-semibold text-white" : "text-slate-300 hover:bg-slate-900"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </nav>
+      </aside>
+
+      <main className="flex-1 p-4 md:p-6">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setMobileMenuOpen(true)} className="rounded border border-slate-700 p-2 lg:hidden">
+              <Menu className="h-4 w-4" />
+            </button>
+            <div>
+              <h1 className="text-lg font-bold text-white">
+                {COMMAND_CENTER_MODULES.find((m) => m.id === activeModule)?.label}
+              </h1>
+              <p className="text-xs text-slate-400">RKS Global AI Consulting Pvt. Ltd. • Live Database Telemetry</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {budget?.emergency_stop_active && (
+              <span className="inline-flex items-center gap-1 rounded bg-rose-700 px-2.5 py-1 text-xs font-semibold text-white">
+                <ShieldAlert className="h-3.5 w-3.5" /> EMERGENCY STOP
+              </span>
+            )}
+            <button onClick={() => refreshAll(token)} className="rounded border border-slate-700 px-3 py-1.5 text-xs hover:bg-slate-800">Refresh</button>
+            <button onClick={() => { window.sessionStorage.removeItem("rks_token"); setToken(null); }} className="rounded border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800">Sign Out</button>
+          </div>
+        </header>
+
+        {statusMsg && <div className="mb-4 rounded-lg border border-emerald-700/60 bg-emerald-950/50 p-3 text-xs text-emerald-200">{statusMsg}</div>}
+        {errorMsg && <div className="mb-4 rounded-lg border border-rose-700/60 bg-rose-950/50 p-3 text-xs text-rose-200">{errorMsg}</div>}
+
+        <ModuleContent
+          active={activeModule}
+          token={token}
+          execData={execData}
+          departments={departments}
+          agents={agents}
+          tasks={tasks}
+          workflows={workflows}
+          approvals={approvals}
+          leads={leads}
+          proposals={proposals}
+          quotations={quotations}
+          projects={projects}
+          campaigns={campaigns}
+          customers={customers}
+          catalog={catalog}
+          products={products}
+          opcItems={opcItems}
+          tickets={tickets}
+          invoices={invoices}
+          hrData={hrData}
+          integrations={integrations}
+          providers={providers}
+          modelUsage={modelUsage}
+          kbResults={kbResults}
+          budget={budget}
+          ledger={ledger}
+          auditLogs={auditLogs}
+          incidents={incidents}
+          org={org}
+          mediaStatus={mediaStatus}
+          sysHealth={sysHealth}
+          selectedAgent={selectedAgent}
+          onSelectAgent={handleSelectAgent}
+          onAction={handleAction}
+          deptFilter={deptFilter}
+          setDeptFilter={setDeptFilter}
+          execFilter={execFilter}
+          setExecFilter={setExecFilter}
+          ceoObjective={ceoObjective}
+          setCeoObjective={setCeoObjective}
+          s2qForm={s2qForm}
+          setS2qForm={setS2qForm}
+        />
+      </main>
+    </div>
+  );
+}

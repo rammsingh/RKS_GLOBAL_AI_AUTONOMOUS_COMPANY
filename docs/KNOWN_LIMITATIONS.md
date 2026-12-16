@@ -1,0 +1,7 @@
+# Known Limitations & Honest Scope Boundaries — RKS AI Automation OS
+
+1. **Simulated vs. Live External Integrations:** All `15` pytest suites verified real FastAPI APIs, SQLAlchemy persistence, LangGraph AI CEO planning, atomic INR budget locking, HITL execution gates, SSRF/SQLi/CSRF security, bounded concurrency, and backup/restore recovery. Because no live `GEMINI_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `N8N_API_KEY`, `WHATSAPP_ACCESS_TOKEN`, `SMTP_*`, `GITHUB_TOKEN`, or AWS credentials exist locally, external provider calls executed via the **deterministic engine (`₹0`)** and **unconfigured adapter status checks**.
+2. **Playwright Browser E2E:** `playwright` is not installed in the local `.venv`; live HTTP smoke probes (`:8000` + `:3000`) passed, while full headless browser click-through awaits Playwright installation in CI/staging.
+3. **Commercial Autonomy vs. Live Revenue:** Workflow validation proves software correctness—not commercial revenue. Live customer acquisition and financial results must be measured post-launch.
+4. **Local Workstation Constraints:** Local Windows dev (`7.68 GB RAM`) lacks Docker, Redis, and local `pgvector` DLLs; production requires AWS EC2 (`t3.medium` / `t3.large`) with Docker Compose (`pgvector/pgvector:pg16` + `redis:7-alpine`).
+5. **Remote `t3.micro` Audit Pending:** Existing remote AWS `t3.micro`, n8n workflows, and production PostgreSQL remain untouched until remote audit credentials are provided.
