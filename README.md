@@ -1,7 +1,7 @@
 # RKS AI Automation OS (v1.0)
 **RKS Global AI Consulting Pvt. Ltd.** — *One Company. One Platform. One AI Workforce.*
 
-Production-grade Autonomous Company Operating System powered by **100 specialized AI agents**, **10 business departments**, **10 configurable human supervisory seats (`H01`–`H10`)**, central **AI CEO (`MGT-001`)** on LangGraph, **FastAPI** control plane, **Next.js 16** 24-module Command Center, **PostgreSQL + `pgvector`**, **Redis**, **n8n (`WF01`–`WF15`)**, and backend-enforced **INR 50,000** monthly hard budget & Human-in-the-Loop (HITL) governance.
+Production-grade Autonomous Company Operating System powered by **100 specialized AI agents**, **10 business departments**, **10 configurable human supervisory seats (`H01`–`H10`)**, central **AI CEO (`MGT-001`)** on LangGraph, **FastAPI** control plane, **Next.js 16** 25-module Command Center (including Module 25 `ADM`: Admin, HR & Corporate Affairs), **PostgreSQL + `pgvector`**, **Redis**, **n8n (`WF01`–`WF15`)**, and backend-enforced **INR 50,000** monthly hard budget & Human-in-the-Loop (HITL) governance.
 
 ## Quick Start (Local Development)
 ```powershell

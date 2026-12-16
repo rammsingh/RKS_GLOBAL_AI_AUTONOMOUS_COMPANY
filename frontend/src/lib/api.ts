@@ -54,6 +54,7 @@ export const COMMAND_CENTER_MODULES = [
   { id: "integrations", label: "22. Integrations" },
   { id: "health", label: "23. System Health" },
   { id: "settings", label: "24. Settings" },
+  { id: "adm", label: "25. Admin, HR & Corporate (ADM)" },
 ] as const;
 
 export type ModuleId = (typeof COMMAND_CENTER_MODULES)[number]["id"];

@@ -1,9 +1,8 @@
 # Database Design Specification (PostgreSQL + pgvector)
 
 **Engine:** PostgreSQL 16+ / 18 with `pgvector` extension (SQLite WAL supported in local dev/tests via `EmbeddingVector` TypeDecorator)  
-**ORM / Migrations:** SQLAlchemy 2.x + Alembic (`migrations/versions/d23b6a6344b1_initial_schema.py`)  
-**Current Implemented Tables:** **41 tables** (reconciling the original 35 conceptual entities + 2 RBAC join tables + 4 operational business tables).  
-**Planned Phase 2 Tables:** **7 tables** (`service_catalog_items`, `rate_cards`, `quotations`, `quotation_versions`, `products`, `corporate_compliance_items`, `expenses`) → **48 total target tables**. See [DATABASE_SCHEMA_INVENTORY.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/DATABASE_SCHEMA_INVENTORY.md) for the complete column/FK/index audit.
+**ORM / Migrations:** SQLAlchemy 2.x + Alembic (`migrations/versions/d23b6a6344b1_initial_schema.py` → `27f54f643f6f_phase2_quotation_product_opc_expense_models.py` → `e252293d7d8a_add_adm_admin_hr_module.py`)  
+**Current Implemented Tables:** **54 tables** (`41` core foundation tables + `7` Phase 2 quotation/product/OPC/expense tables + `6` Module 25 ADM tables). See [DATABASE_SCHEMA_INVENTORY.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/DATABASE_SCHEMA_INVENTORY.md) for the complete inventory.
 
 ---
 
@@ -64,7 +63,7 @@
 
 ---
 
-## 2. Planned Phase 2 Schema Extensions (7 Tables → 48 Total)
+## 2. Implemented Phase 2 Schema Extensions (7 Tables → 48 Cumulative)
 
 1. `service_catalog_items` — RKS IT Services & Consulting portfolio catalog
 2. `rate_cards` — Role/vertical hourly & fixed pricing tiers
@@ -76,7 +75,18 @@
 
 ---
 
-## 3. Indexing, Retention & Isolation Rules
+## 3. Implemented Module 25 (ADM) Schema Extensions (6 Tables → 54 Total)
+
+49. `adm_company_profiles` — Verified RKS Global AI company profile drafts, edits, and versions
+50. `adm_gst_reminders` — GST filing calendar (`GSTR-1`, `GSTR-3B`, `GSTR-9`), due dates, escalations, and human verification refs
+51. `adm_whatsapp_templates` — English & Hindi WhatsApp templates linked to mandatory HITL approvals
+52. `adm_offer_letters` — Restricted employee offer letters linked to `candidates`, `job_openings`, and HITL approvals
+53. `adm_offer_letter_versions` — Immutable offer letter revision history
+54. `adm_task_registry` — Extensible Admin & HR task registry (tracks verified tasks and `pending_discovery` placeholders)
+
+---
+
+## 4. Indexing, Retention & Isolation Rules
 
 - **Tenant & Product Isolation:** Business, task, knowledge, and ledger tables enforce `tenant_id` filtering in repositories; product/customer boundaries prevent cross-product leakage.
 - **Budget Atomicity:** `cost_ledger` reservations lock `budget_policies` (`SELECT ... FOR UPDATE`) before any paid LLM call.

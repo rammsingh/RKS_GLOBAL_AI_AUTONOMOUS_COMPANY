@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Menu, ShieldAlert, X } from "lucide-react";
 import { apiFetch, COMMAND_CENTER_MODULES, ModuleId } from "@/lib/api";
 import { ModuleContent } from "@/components/ModuleViews";
+import { AdminHrWorkspace } from "@/components/AdminHrWorkspace";
 
 export default function CommandCenterPage() {
   const [token, setToken] = useState<string | null>(null);
@@ -46,6 +47,7 @@ export default function CommandCenterPage() {
   const [org, setOrg] = useState<any>(null);
   const [mediaStatus, setMediaStatus] = useState<any>(null);
   const [sysHealth, setSysHealth] = useState<any>(null);
+  const [admData, setAdmData] = useState<any>({ overview: null, profiles: [], gst: [], wa: [], jds: [], offers: [], tasks: [] });
   const [selectedAgent, setSelectedAgent] = useState<any>(null);
 
   const [deptFilter, setDeptFilter] = useState("");
@@ -123,6 +125,24 @@ export default function CommandCenterPage() {
       setOrg(dOrg);
       setMediaStatus(dMedia);
       setSysHealth(dSysHealth);
+      const [aOv, aProf, aGst, aWa, aJd, aOff, aTask] = await Promise.all([
+        apiFetch("/api/v1/adm/overview", {}, jwt).catch(() => null),
+        apiFetch("/api/v1/adm/company-profiles", {}, jwt).catch(() => ({ profiles: [] })),
+        apiFetch("/api/v1/adm/gst-reminders", {}, jwt).catch(() => ({ reminders: [] })),
+        apiFetch("/api/v1/adm/whatsapp", {}, jwt).catch(() => ({ templates: [] })),
+        apiFetch("/api/v1/adm/job-descriptions", {}, jwt).catch(() => ({ job_descriptions: [] })),
+        apiFetch("/api/v1/adm/offer-letters", {}, jwt).catch(() => ({ offer_letters: [] })),
+        apiFetch("/api/v1/adm/tasks", {}, jwt).catch(() => ({ tasks: [] })),
+      ]);
+      setAdmData({
+        overview: aOv,
+        profiles: aProf.profiles || [],
+        gst: aGst.reminders || [],
+        wa: aWa.templates || [],
+        jds: aJd.job_descriptions || [],
+        offers: aOff.offer_letters || [],
+        tasks: aTask.tasks || [],
+      });
     } catch (e: any) {
       setErrorMsg(e.message || "Failed to load dashboard data");
     }
@@ -319,7 +339,23 @@ export default function CommandCenterPage() {
         {statusMsg && <div className="mb-4 rounded-lg border border-emerald-700/60 bg-emerald-950/50 p-3 text-xs text-emerald-200">{statusMsg}</div>}
         {errorMsg && <div className="mb-4 rounded-lg border border-rose-700/60 bg-rose-950/50 p-3 text-xs text-rose-200">{errorMsg}</div>}
 
-        <ModuleContent
+        {activeModule === "adm" ? (
+          <AdminHrWorkspace
+            token={token}
+            overview={admData.overview}
+            profiles={admData.profiles}
+            gstReminders={admData.gst}
+            whatsappTemplates={admData.wa}
+            jobDescriptions={admData.jds}
+            offerLetters={admData.offers}
+            admTasks={admData.tasks}
+            approvals={approvals}
+            onRefresh={() => refreshAll(token)}
+            setStatusMsg={setStatusMsg}
+            setErrorMsg={setErrorMsg}
+          />
+        ) : (
+          <ModuleContent
           active={activeModule}
           token={token}
           execData={execData}
@@ -363,6 +399,7 @@ export default function CommandCenterPage() {
           s2qForm={s2qForm}
           setS2qForm={setS2qForm}
         />
+        )}
       </main>
     </div>
   );

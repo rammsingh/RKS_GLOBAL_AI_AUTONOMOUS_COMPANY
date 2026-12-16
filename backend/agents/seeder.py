@@ -18,6 +18,7 @@ from backend.agents.seed_data import (
     build_agent_definitions,
 )
 from backend.core.config import get_settings
+from backend.models.admin_hr import AdmGstReminder, AdmTaskRegistry
 from backend.models.commercial import (
     CorporateComplianceItem,
     Product,
@@ -91,6 +92,15 @@ OPC_COMPLIANCE_SEED: list[dict[str, Any]] = [
     {"code": "OPC-01-ELIGIBILITY", "title": "Review current Pvt. Ltd. shareholding & OPC eligibility", "authority": "MCA / CS", "notes": "Read-only assessment; no entity change without Founder sign-off."},
     {"code": "OPC-02-TAX-CONTINUITY", "title": "Assess GST, PAN, bank accounts & DPIIT Startup continuity impact", "authority": "CA / Tax", "notes": "Verify statutory continuity prior to any filing."},
     {"code": "OPC-03-BOARD-FILINGS", "title": "Prepare MCA board resolution & statutory documentation checklist", "authority": "MCA / Legal", "notes": "Requires formal legal approval and Founder authorization."},
+]
+
+ADM_TASKS_SEED: list[dict[str, Any]] = [
+    {"code": "ADM-01-COMPANY-INTRO", "title": "Company Introduction Writer", "category": "corporate_docs", "assigned_agent_code": "OPS-004", "status": "active", "description": "Generate and export verified RKS Global AI company profiles (short, detailed, proposal, email, website, presentation)."},
+    {"code": "ADM-02-GST-REMINDER", "title": "GST Return Filing Reminder", "category": "finance_compliance", "assigned_agent_code": "FIN-006", "status": "active", "description": "Maintain GSTR-1/GSTR-3B/GSTR-9 calendars, alerts, and escalations without auto-filing."},
+    {"code": "ADM-03-WHATSAPP-WRITER", "title": "WhatsApp Response Writer", "category": "communications", "assigned_agent_code": "SUP-003", "status": "active", "description": "Generate English/Hindi WhatsApp responses with tone presets and HITL approval gate."},
+    {"code": "ADM-04-INTERN-JD", "title": "Sales Intern Job Description", "category": "hr_recruitment", "assigned_agent_code": "HR-002", "status": "active", "description": "Create and update hiring JDs with HR/Founder approval before publishing."},
+    {"code": "ADM-05-OFFER-LETTER", "title": "Offer Letter Management", "category": "hr_onboarding", "assigned_agent_code": "HR-007", "status": "active", "description": "Create, version, approve, and issue employee offer letters under HITL control."},
+    {"code": "ADM-06-SHOW-MORE-DISCOVERY", "title": "Additional Show-More Admin/HR Tasks (Pending Discovery)", "category": "extensible_registry", "assigned_agent_code": "HR-001", "status": "pending_discovery", "description": "Placeholder slot for remaining tasks from 'RKS Global AI - Admin HR Account' Show More menu once source files/screenshots are supplied."},
 ]
 
 _PRIVILEGED_TOOLS = {
@@ -371,6 +381,17 @@ async def seed_core_organization(db: AsyncSession, tenant_id: str | None = None)
     for opc in OPC_COMPLIANCE_SEED:
         if not await db.scalar(select(CorporateComplianceItem).where(CorporateComplianceItem.tenant_id == tid, CorporateComplianceItem.code == opc["code"])):
             db.add(CorporateComplianceItem(tenant_id=tid, **opc))
+    for adm in ADM_TASKS_SEED:
+        if not await db.scalar(select(AdmTaskRegistry).where(AdmTaskRegistry.tenant_id == tid, AdmTaskRegistry.code == adm["code"])):
+            db.add(AdmTaskRegistry(tenant_id=tid, **adm))
+    # Seed initial upcoming GST schedule entries cleanly (idempotent)
+    now_dt = datetime.now(timezone.utc)
+    month_key = now_dt.strftime("%Y-%m")
+    for ret_type, due_day in [("GSTR-1", 11), ("GSTR-3B", 20)]:
+        if not await db.scalar(select(AdmGstReminder).where(AdmGstReminder.tenant_id == tid, AdmGstReminder.return_type == ret_type, AdmGstReminder.filing_period == month_key)):
+            due_dt = now_dt.replace(day=due_day, hour=18, minute=0, second=0, microsecond=0)
+            status_val = "overdue" if due_dt < now_dt else "upcoming"
+            db.add(AdmGstReminder(tenant_id=tid, return_type=ret_type, filing_period=month_key, due_date=due_dt, status=status_val, notes="Auto-seeded monthly GST return schedule (verification required by H08/H01)."))
 
     await db.commit()
     total_agents = await db.scalar(select(func.count(Agent.id)).where(Agent.tenant_id == tid)) or 0

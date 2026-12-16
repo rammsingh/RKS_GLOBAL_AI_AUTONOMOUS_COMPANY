@@ -1,8 +1,7 @@
-# Authoritative Database Schema Inventory (v1.0)
+# Authoritative Database Schema Inventory (v1.0 + Module 25 ADM)
 
-**Alembic Head Revision:** `d23b6a6344b1_initial_schema.py`  
-**Verified SQLAlchemy Table Count:** **41 Implemented Tables**  
-**Planned Phase 2 Extension:** **7 Tables** (**48 Total Target Schema**)  
+**Alembic Head Revision:** `e252293d7d8a_add_adm_admin_hr_module.py`  
+**Verified SQLAlchemy Table Count:** **54 Implemented Tables** (`41` core + `7` Phase 2 commercial/OPC + `6` Module 25 ADM tables)  
 **Vector Column Standard:** `knowledge_chunks.embedding` uses `EmbeddingVector(384)` (`pgvector` `VECTOR(384)` on PostgreSQL; `JSON` on SQLite).
 
 ---
@@ -61,9 +60,9 @@
 
 ---
 
-## 3. Missing Planned Tables (7 Tables Scheduled for Phase 2 Migration)
+## 3. Implemented Phase 2 Commercial, Product & OPC Tables (7 Tables → 48 Cumulative)
 
-| # | Planned Table | Purpose |
+| # | Table Name | Purpose |
 | :---: | :--- | :--- |
 | 42 | `service_catalog_items` | IT Services & Consulting service catalogue |
 | 43 | `rate_cards` | Role/vertical hourly & fixed pricing rate cards |
@@ -72,3 +71,16 @@
 | 46 | `products` | RKS AI Products Ecosystem registry & logical product boundaries |
 | 47 | `corporate_compliance_items` | OPC legal feasibility & MCA/GST/PAN/DPIIT checklist |
 | 48 | `expenses` | Non-AI operational expense tracking (AWS, storage, SaaS) |
+
+---
+
+## 4. Implemented Module 25 (ADM) Tables (6 Additive Tables → 54 Total)
+
+| # | Table Name | Purpose | Columns | FKs | Tenant Col | Soft Delete |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
+| 49 | `adm_company_profiles` | Verified RKS Global AI company introduction drafts & versions | 12 | 1 (`users`) | Yes | Yes |
+| 50 | `adm_gst_reminders` | GST filing calendar (`GSTR-1`/`GSTR-3B`/`GSTR-9`), escalations, verification refs | 13 | 1 (`users`) | Yes | No |
+| 51 | `adm_whatsapp_templates` | Bilingual EN/HI WhatsApp templates gated by HITL approvals | 13 | 1 (`approvals`) | Yes | Yes |
+| 52 | `adm_offer_letters` | Restricted HR/Founder offer letters with CTC & HITL gate | 18 | 3 (`candidates`, `job_openings`, `approvals`) | Yes | Yes |
+| 53 | `adm_offer_letter_versions` | Offer letter version snapshots | 6 | 1 (`adm_offer_letters`) | No | No |
+| 54 | `adm_task_registry` | Extensible Admin/HR task registry (`active` + `pending_discovery`) | 11 | 0 | Yes | No |

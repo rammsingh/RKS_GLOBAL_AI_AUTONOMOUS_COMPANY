@@ -5,7 +5,7 @@
 
 | Integration | Adapter / Module | Local Test Status | Live Prod Status | Missing Requirement / Notes |
 | :--- | :--- | :---: | :---: | :--- |
-| **PostgreSQL + pgvector** | `backend/core/database.py`, Alembic `d23b6a6344b1` + `27f54f643f6f` | **Verified** (SQLite WAL parity + `EmbeddingVector(384)`) | **Pending Remote** | Remote prod `DATABASE_URL` + `pgvector` extension needed |
+| **PostgreSQL + pgvector** | `backend/core/database.py`, Alembic `d23b6a6344b1` + `27f54f643f6f` + `e252293d7d8a` (`54` tables) | **Verified** (SQLite WAL parity + `EmbeddingVector(384)`) | **Pending Remote** | Remote prod `DATABASE_URL` + `pgvector` extension needed |
 | **Redis Queue** | `backend/orchestration/queue_engine.py` | **Verified** (DB-backed fallback active) | **Pending Remote** | `REDIS_URL` needed (Docker Compose provides `redis:7-alpine`) |
 | **Self-Hosted n8n (`WF01`–`WF15`)** | `backend/integrations/n8n_adapter.py` | **Verified** (HMAC signing + unconfigured guard) | **Unconfigured** | `N8N_BASE_URL`, `N8N_API_KEY`, `N8N_WEBHOOK_SECRET` |
 | **RKS AI Media Studio 2.0** | `backend/integrations/media_studio_adapter.py` | **Verified** (Independent REST adapter; sibling repo untouched) | **Standby** | Reachable when Media Studio started on `http://127.0.0.1:8000` (separate port when running alongside OS) |

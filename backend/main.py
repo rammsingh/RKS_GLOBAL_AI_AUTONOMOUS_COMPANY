@@ -11,7 +11,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_
 from sqlalchemy import text
 
 from backend.agents.seeder import seed_core_organization
-from backend.api import approvals, auth, commercial, governance, orchestration, workforce
+from backend.api import admin_hr, approvals, auth, commercial, governance, orchestration, workforce
 from backend.core.config import get_settings
 from backend.core.database import get_session_factory
 from backend.core.logging import configure_logging, get_logger
@@ -104,6 +104,7 @@ def create_app() -> FastAPI:
     app.include_router(approvals.router)
     app.include_router(commercial.router)
     app.include_router(governance.router)
+    app.include_router(admin_hr.router)
 
     return app
 

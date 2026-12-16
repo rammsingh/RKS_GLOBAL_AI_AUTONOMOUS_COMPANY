@@ -33,3 +33,12 @@
 7. **[SECURITY_AND_GOVERNANCE.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/SECURITY_AND_GOVERNANCE.md):** Added quotation/discount/OPC legal approval rules, `valid_from <= now <= valid_until` delegation check, and clarified critical approval authority (`H01` final authority).
 8. **[IMPLEMENTATION_ROADMAP.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/IMPLEMENTATION_ROADMAP.md):** Explicitly prioritized the complete revenue workflow (`Lead Discovery → Research → Qualification → CRM → Proposal → Quotation → Human Approval → Outreach → Follow-up`) and separate OPC legal workflow.
 9. **[PROJECT_STATUS.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/PROJECT_STATUS.md):** Synchronized verified Git, 41-table DB, calibrated 100-agent registry, and audit report links.
+
+---
+
+## 3. Module 25 — Admin, HR & Corporate Affairs (`ADM`) Release Addition
+
+- **Schema & Migrations (`+6` tables -> `54` total):** Added `e252293d7d8a_add_adm_admin_hr_module.py` (`adm_company_profiles`, `adm_gst_reminders`, `adm_whatsapp_templates`, `adm_offer_letters`, `adm_offer_letter_versions`, `adm_task_registry`).
+- **Backend & Approvals:** Added `backend/api/admin_hr.py` (`/api/v1/adm/*` — 16 routes), registered in `backend/main.py`, added `hr_jd_publish` and `offer_letter_issue` HITL categories in `backend/approvals/service.py`, and extended `backend/agents/seeder.py` while keeping registered AI agents strictly at `100`.
+- **Frontend UI (25 Modules):** Appended `25. Admin, HR & Corporate (ADM)` to `COMMAND_CENTER_MODULES` in `frontend/src/lib/api.ts` (`frontend/src/components/AdminHrWorkspace.tsx`, `frontend/src/app/page.tsx`).
+- **Testing & Docs:** Added `tests/test_adm_admin_hr_module.py`, updated table count check (`54`) in `tests/test_phase2_foundation_and_governance.py`, and synchronized project docs & acceptance reports.

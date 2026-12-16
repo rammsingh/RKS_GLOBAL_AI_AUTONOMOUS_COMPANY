@@ -30,7 +30,7 @@
 ```mermaid
 flowchart TB
     subgraph L1["L1: RKS Command Center (Next.js / React / TypeScript / Tailwind)"]
-        UI["24-Module Responsive Dashboard<br/>Executive Overview • Approvals • Workforce • CRM • Quotations • Cost & Health"]
+        UI["25-Module Responsive Dashboard<br/>Executive Overview • Approvals • Workforce • CRM • Quotations • ADM • Cost & Health"]
     end
 
     subgraph L2["L2: API Gateway & Identity (FastAPI)"]
@@ -99,7 +99,7 @@ flowchart TB
 
 | ID | Subsystem | Responsibility | Primary Technology |
 | :--- | :--- | :--- | :--- |
-| **A** | **RKS Command Center** | 24-module responsive web dashboard for Founder & 10 seats | Next.js, React, TypeScript, Tailwind CSS |
+| **A** | **RKS Command Center** | 25-module responsive web dashboard (24 Core + Module 25 ADM) for Founder & 10 seats | Next.js, React, TypeScript, Tailwind CSS |
 | **B** | **Authentication & Authorization** | MFA-ready login, 10 supervisory seats, multi-role mapping, delegation | FastAPI, JWT/HttpOnly cookies, Argon2id, RBAC |
 | **C** | **AI CEO Orchestrator** | Objective decomposition, planning, routing, verification, consolidation | LangGraph, PostgreSQL checkpointer, `MGT-001` |
 | **D** | **Agent Registry** | 100 versioned agent definitions, schemas, tools, evaluations, status | PostgreSQL (`agents`, `agent_versions`, `agent_tools`) |

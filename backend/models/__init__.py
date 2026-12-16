@@ -40,6 +40,14 @@ from backend.models.orchestration import (
     WorkflowDefinition,
     WorkflowExecution,
 )
+from backend.models.admin_hr import (
+    AdmCompanyProfile,
+    AdmGstReminder,
+    AdmOfferLetter,
+    AdmOfferLetterVersion,
+    AdmTaskRegistry,
+    AdmWhatsappTemplate,
+)
 from backend.models.commercial import (
     CorporateComplianceItem,
     Expense,
@@ -109,4 +117,10 @@ __all__ = [
     "Product",
     "CorporateComplianceItem",
     "Expense",
+    "AdmCompanyProfile",
+    "AdmGstReminder",
+    "AdmWhatsappTemplate",
+    "AdmOfferLetter",
+    "AdmOfferLetterVersion",
+    "AdmTaskRegistry",
 ]

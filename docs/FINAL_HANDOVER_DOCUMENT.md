@@ -11,7 +11,7 @@
 - **Independent Sibling Application (Preserved):** `c:\Projects\Github\RKS_AI_Media_Studio-` (integrated via REST APIs only)
 - **Excluded Projects (Untouched):** `Real Estate AI Agent-2`, `TelegramView`, `Telegram`
 - **Backend Entrypoint:** `backend.main:app` (FastAPI + LangGraph + SQLAlchemy 2.x + Alembic)
-- **Frontend Entrypoint:** `frontend/` (Next.js `15.5.31` + TypeScript + Tailwind CSS, 24 modules)
+- **Frontend Entrypoint:** `frontend/` (Next.js `16.5.2` + TypeScript + Tailwind CSS, 25 modules incl. Module 25 `ADM`)
 
 ## 2. Day-1 Operational Procedure (Staging / Authorized Production)
 1. Copy `.env.example` to `.env` and populate production secrets (`JWT_SECRET_KEY`, `CSRF_SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, and only authorized AI/channel API keys).

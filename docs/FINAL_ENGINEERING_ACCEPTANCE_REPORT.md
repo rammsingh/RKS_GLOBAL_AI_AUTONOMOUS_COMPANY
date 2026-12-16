@@ -3,7 +3,7 @@
 **Audit Date:** 2026-12-16  
 **Auditor:** Principal Solution Architect, CTO & Security Auditor  
 **Verdict / Go-No-Go Recommendation:**  
-- **Local & Staging Release Candidate:** **GO** (All 15 automated test suites passed, Next.js `16.5.2` production build passed, `0` npm audit vulnerabilities, `pip check` clean, live `:8000` + `:3000` HTTP 200 verified).  
+- **Local & Staging Release Candidate:** **GO** (All 16 automated test suites passed including Module 25 `ADM`, Next.js `16.5.2` production build passed, `0` npm audit vulnerabilities, `pip check` clean, live `:8000` + `:3000` HTTP 200 verified with `16` `/api/v1/adm*` routes).  
 - **Live Production Launch:** **NO-GO PENDING EXTERNAL PREREQUISITES** (Requires Founder launch sign-off, initial Git commit/push authorization, remote `t3.micro`/n8n/Prod PostgreSQL read-only audit, `t3.medium`/`t3.large` provisioning, and live provider/channel credentials).
 
 ---
@@ -15,7 +15,7 @@
 
 ---
 
-## 2. Module-by-Module Completion Status (All 24 Command Center Modules)
+## 2. Module-by-Module Completion Status (24 Core + Module 25 ADM Command Center Modules)
 
 | # | Module | Backend Endpoint(s) | Frontend UI & DB Persistence | Status |
 | :---: | :--- | :--- | :--- | :---: |
@@ -43,6 +43,7 @@
 | 22 | Integrations | `/api/v1/integrations`, `/integrations/{code}/health` | Live honest health probe per adapter | **Complete (Verified)** |
 | 23 | System Health | `/api/v1/system/health`, `/scheduler/tick`, `/tasks/recover` | Queue depth, concurrency, scheduler tick, recovery | **Complete (Verified)** |
 | 24 | Settings | `/api/v1/auth/organization`, `/users`, `/system/emergency-stop` | 10 employees vs 10 seats, add employee, global kill switch, RKS AI Products | **Complete (Verified)** |
+| 25 | Admin, HR & Corporate Affairs (`ADM`) | `/api/v1/adm/overview`, `/company-profiles`, `/gst-reminders`, `/whatsapp`, `/job-descriptions`, `/offer-letters`, `/tasks` | 7-tab ADM workspace, EN/HI WhatsApp HITL, GST calendar & H08/H01 escalation, Offer Letter RBAC+HITL, `pending_discovery` Show-More placeholder | **Complete (Verified)** |
 
 ---
 
@@ -80,8 +81,8 @@
 ---
 
 ## 5. Exact Passed Commands & Evidence
-- `.\.venv\Scripts\python.exe -m pytest -v` → **15 passed in 23.47s** (`0 failed`, `0 skipped`)
+- `.\.venv\Scripts\python.exe -m pytest -v` → **16 passed in 32.29s** (`0 failed`, `0 skipped`)
 - `.\.venv\Scripts\pip.exe check` → **No broken requirements found**
 - `cmd /c "cd frontend && npm.cmd audit --audit-level=high"` → **found 0 vulnerabilities**
 - `cmd /c "cd frontend && npm.cmd run build"` → **Passed (`Next.js 16.5.2 Turbopack`)**
-- Live `uvicorn` (`:8000`) + `next start` (`:3000`) probe → **HTTP 200** on `/health`, `/ready`, `/metrics`, `/`
+- Live `uvicorn` (`:8000`) + `next start` (`:3000`) probe → **HTTP 200** on `/health`, `/ready`, `/metrics`, `/` (`16` `/api/v1/adm*` paths live)

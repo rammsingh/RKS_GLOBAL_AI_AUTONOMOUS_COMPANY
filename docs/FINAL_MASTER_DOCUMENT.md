@@ -199,12 +199,12 @@ The Quotation & Proposal engine supports:
 
 ## 9. Database, Semantic Memory & Data Governance
 
-Implemented in SQLAlchemy 2.x (`backend/models/`) and Alembic (`migrations/versions/d23b6a6344b1_initial_schema.py`) with **41 normalized tables** across Identity/RBAC, Workforce/Short-Term Memory, Orchestration/Workflows, Approvals/Budget/Audit, Business CRM/Proposals/Projects/Invoices/Tickets/HR, and `pgvector` Knowledge Chunks.
+Implemented in SQLAlchemy 2.x (`backend/models/`) and Alembic (`migrations/versions/d23b6a6344b1_initial_schema.py` → `27f54f643f6f` → `e252293d7d8a`) with **54 normalized tables** (`41` core foundation tables + `7` Phase 2 quotation/product/OPC/expense tables + `6` Module 25 ADM tables) across Identity/RBAC, Workforce/Short-Term Memory, Orchestration/Workflows, Approvals/Budget/Audit, Business CRM/Proposals/Projects/Invoices/Tickets/HR/ADM, and `pgvector` Knowledge Chunks.
 
 - **Logical Boundaries:** Every table carries `tenant_id`; product/customer records maintain logical separation so customer data is never leaked across products or tenants.
 - **Memory Separation:** Short-term `agent_memory` (TTL-bound) is strictly isolated from `agent_versions.system_instructions` and confidential customer data.
 
-*(Planned Phase 2 schema extension: add 7 tables—`service_catalog_items`, `rate_cards`, `quotations`, `quotation_versions`, `products`, `corporate_compliance_items`, and `expenses`—via Alembic migration for a 48-table target schema. See [DATABASE_SCHEMA_INVENTORY.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/DATABASE_SCHEMA_INVENTORY.md).)*
+*(All `54` tables—including the `7` Phase 2 commercial/OPC tables and `6` Module 25 ADM tables—are implemented in Alembic migrations. See [DATABASE_SCHEMA_INVENTORY.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/DATABASE_SCHEMA_INVENTORY.md).)*
 
 ---
 
@@ -219,8 +219,8 @@ Implemented in SQLAlchemy 2.x (`backend/models/`) and Alembic (`migrations/versi
 ## 11. Central Command Center UI (Next.js + TypeScript + Tailwind)
 
 Unified responsive dashboard backed strictly by live database metrics (zero fake KPIs or decorative mock charts):
-- **Navigation Modules (24 Consolidated Modules):**  
-  1. Executive Overview • 2. AI Workforce • 3. Departments • 4. Agent Registry (with detailed agent profiles) • 5. Task Center • 6. Workflow Automation (`n8n` `WF01`–`WF15` + LangGraph) • 7. Approval Inbox • 8. Sales CRM • 9. Quotation & Proposal • 10. Marketing Center • 11. Development Projects • 12. Data & BI • 13. Customer Support • 14. Finance & GST • 15. HR & Recruitment • 16. Research & Innovation • 17. Corporate & OPC Governance • 18. Knowledge Center • 19. AI Products • 20. Integrations • 21. AI Model Management • 22. Cost & Usage • 23. Audit, Security & System Health • 24. Settings.
+- **Navigation Modules (25 Consolidated Modules — 24 Core + Module 25 ADM):**  
+  1. Executive Overview • 2. AI Workforce • 3. Departments • 4. Agent Registry (with detailed agent profiles) • 5. Task Center • 6. Workflow Automation (`n8n` `WF01`–`WF15` + LangGraph) • 7. Approval Inbox • 8. Sales CRM • 9. Quotation & Proposal • 10. Marketing Center • 11. Development Projects • 12. Data & BI • 13. Customer Support • 14. Finance & GST • 15. HR & Recruitment • 16. Research & Innovation • 17. Corporate & OPC Governance • 18. Knowledge Center • 19. AI Products • 20. Integrations • 21. AI Model Management • 22. Cost & Usage • 23. Audit, Security & System Health • 24. Settings • 25. Admin, HR & Corporate Affairs (`ADM`: Company Introduction Writer, GST Return Filing Reminder, Bilingual EN/HI WhatsApp Writer, Hiring/Sales Intern JD Workspace, Offer Letter Management, Extensible Task Registry).
 
 ---
 
