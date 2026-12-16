@@ -293,7 +293,7 @@ export default function CommandCenterPage() {
         <div className="flex items-center justify-between pb-4">
           <div>
             <p className="text-[11px] font-mono text-indigo-400">RKS AI AUTOMATION OS</p>
-            <h2 className="text-sm font-bold text-white">Command Center (24)</h2>
+            <h2 className="text-sm font-bold text-white">Command Center ({COMMAND_CENTER_MODULES.length})</h2>
           </div>
           <button onClick={() => setMobileMenuOpen(false)} className="lg:hidden"><X className="h-5 w-5" /></button>
         </div>
