@@ -1,7 +1,7 @@
-# Authoritative Database Schema Inventory (v1.0 + Module 25 ADM)
+# Authoritative Database Schema Inventory (v1.0 + ADM + Enterprise 50Cr)
 
-**Alembic Head Revision:** `e252293d7d8a_add_adm_admin_hr_module.py`  
-**Verified SQLAlchemy Table Count:** **54 Implemented Tables** (`41` core + `7` Phase 2 commercial/OPC + `6` Module 25 ADM tables)  
+**Alembic Head Revision:** `d7c7365693f3_add_enterprise_mission_memory_50cr_.py`  
+**Verified SQLAlchemy Table Count:** **64 Implemented Tables** (`41` core + `7` Phase 2 commercial/OPC + `6` Module 25 ADM + `10` Enterprise Mission/Memory/50Cr tables)  
 **Vector Column Standard:** `knowledge_chunks.embedding` uses `EmbeddingVector(384)` (`pgvector` `VECTOR(384)` on PostgreSQL; `JSON` on SQLite).
 
 ---
@@ -84,3 +84,20 @@
 | 52 | `adm_offer_letters` | Restricted HR/Founder offer letters with CTC & HITL gate | 18 | 3 (`candidates`, `job_openings`, `approvals`) | Yes | Yes |
 | 53 | `adm_offer_letter_versions` | Offer letter version snapshots | 6 | 1 (`adm_offer_letters`) | No | No |
 | 54 | `adm_task_registry` | Extensible Admin/HR task registry (`active` + `pending_discovery`) | 11 | 0 | Yes | No |
+
+---
+
+## 5. Implemented Enterprise Mission, 4-Layer Memory & 50-Crore Revenue Tables (10 Tables → 64 Total)
+
+| # | Table Name | Purpose | Tenant Col | Soft Delete |
+| :---: | :--- | :--- | :---: | :---: |
+| 55 | `memory_entries` | 4-Layer company memory (`L1–L4`), versioning, dedup & isolation | Yes | Yes |
+| 56 | `missions` | Durable 16-state mission execution engine + checkpoints | Yes | Yes |
+| 57 | `mission_steps` | Hierarchical delegation & 7-stage `TAO` trace | Yes | No |
+| 58 | `skill_definitions` | 12-domain sandboxed enterprise skills registry | Yes | No |
+| 59 | `revenue_engines` | 3-engine ₹50 Cr targets + incubated FitNex isolation | Yes | No |
+| 60 | `revenue_contracts` | Signed contracts with FY1 proration, collections & H01 HITL link | Yes | Yes |
+| 61 | `delivery_milestones` | Delivery milestones, QA gate & client acceptance | Yes | No |
+| 62 | `client_health_records` | Customer SLA health, CSAT & recurring MRR | Yes | No |
+| 63 | `execution_roadmap_items` | 30-Day Execution Control Tower (`Week 1–4`) | Yes | No |
+| 64 | `deal_model_assumptions` | Configurable deal planning assumptions | Yes | No |

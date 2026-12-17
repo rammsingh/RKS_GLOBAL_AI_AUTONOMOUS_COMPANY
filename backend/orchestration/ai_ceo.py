@@ -19,6 +19,7 @@ from backend.models.orchestration import (
     TaskDependency,
 )
 from backend.models.workforce import Agent, AgentVersion
+from backend.orchestration.memory_service import retrieve_mission_context
 from backend.orchestration.queue_engine import execute_run_with_retry
 from backend.routing.model_router import RoutingRequest, route_and_execute
 from backend.security.prompt_defense import detect_prompt_injection, isolate_untrusted_content
@@ -162,6 +163,9 @@ async def orchestrate_objective(
 
     injections = detect_prompt_injection(objective)
     safe_objective = isolate_untrusted_content(objective, source="ceo_objective")
+    mem_ctx = await retrieve_mission_context(db, tenant_id, objective)
+    mem_banner = "\n".join(f"[{m['layer']}] {m['summary']}" for m in mem_ctx["entries"])
+    contextual_payload = f"{mem_banner}\n\n{safe_objective}" if mem_banner else safe_objective
 
     parent_task = Task(
         tenant_id=tenant_id,
@@ -261,7 +265,7 @@ async def orchestrate_objective(
                         system_instructions=(
                             _version.system_instructions if _version else f"You are {_agent.agent_code}"
                         ),
-                        user_payload=safe_objective,
+                        user_payload=contextual_payload,
                         intelligence_level=_child.intelligence_level,
                         complexity=_child.complexity,
                         max_token_budget=_child.max_token_budget,

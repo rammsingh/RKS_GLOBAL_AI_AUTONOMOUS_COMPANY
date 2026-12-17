@@ -33,6 +33,7 @@ class ServiceCatalogItem(Base, TenantMixin, TimestampMixin):
     default_currency: Mapped[str] = mapped_column(String(8), default="INR", nullable=False)
     base_price_inr: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    metadata_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
 
 
 class RateCard(Base, TenantMixin, TimestampMixin):

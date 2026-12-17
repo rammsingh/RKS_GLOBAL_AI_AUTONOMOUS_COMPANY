@@ -11,7 +11,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_
 from sqlalchemy import text
 
 from backend.agents.seeder import seed_core_organization
-from backend.api import admin_hr, approvals, auth, commercial, governance, orchestration, workforce
+from backend.api import admin_hr, approvals, auth, commercial, enterprise, governance, orchestration, workforce
 from backend.core.config import get_settings
 from backend.core.database import get_session_factory
 from backend.core.logging import configure_logging, get_logger
@@ -62,12 +62,13 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def rate_limit_and_metrics(request: Request, call_next):
-        client_ip = request.client.host if request.client else "unknown"
+        forwarded_for = request.headers.get("x-forwarded-for", "")
+        client_ip = forwarded_for.split(",")[0].strip() if forwarded_for else (request.client.host if request.client else "unknown")
         now = time.time()
         bucket = _RATE_LIMIT_BUCKETS[client_ip]
         while bucket and now - bucket[0] > 60.0:
             bucket.popleft()
-        if len(bucket) >= 180 and request.url.path not in {"/health", "/metrics"}:
+        if len(bucket) >= 600 and request.url.path not in {"/health", "/metrics"}:
             return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded"})
         bucket.append(now)
 
@@ -105,6 +106,7 @@ def create_app() -> FastAPI:
     app.include_router(commercial.router)
     app.include_router(governance.router)
     app.include_router(admin_hr.router)
+    app.include_router(enterprise.router)
 
     return app
 

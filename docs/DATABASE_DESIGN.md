@@ -1,8 +1,8 @@
 # Database Design Specification (PostgreSQL + pgvector)
 
 **Engine:** PostgreSQL 16+ / 18 with `pgvector` extension (SQLite WAL supported in local dev/tests via `EmbeddingVector` TypeDecorator)  
-**ORM / Migrations:** SQLAlchemy 2.x + Alembic (`migrations/versions/d23b6a6344b1_initial_schema.py` → `27f54f643f6f_phase2_quotation_product_opc_expense_models.py` → `e252293d7d8a_add_adm_admin_hr_module.py`)  
-**Current Implemented Tables:** **54 tables** (`41` core foundation tables + `7` Phase 2 quotation/product/OPC/expense tables + `6` Module 25 ADM tables). See [DATABASE_SCHEMA_INVENTORY.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/DATABASE_SCHEMA_INVENTORY.md) for the complete inventory.
+**ORM / Migrations:** SQLAlchemy 2.x + Alembic (`d23b6a6344b1` → `27f54f643f6f` → `e252293d7d8a` → `d7c7365693f3`)  
+**Current Implemented Tables:** **64 tables** (`41` core + `7` Phase 2 commercial/OPC + `6` Module 25 ADM + `10` Enterprise Mission/Memory/50Cr tables). See [DATABASE_SCHEMA_INVENTORY.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/DATABASE_SCHEMA_INVENTORY.md) for the complete inventory.
 
 ---
 
@@ -86,7 +86,22 @@
 
 ---
 
-## 4. Indexing, Retention & Isolation Rules
+## 4. Implemented Enterprise Mission, 4-Layer Memory & ₹50 Cr Revenue Tables (10 Tables → 64 Total)
+
+55. `memory_entries` — 4-layer company memory (`L1_SESSION`..`L4_PREFERENCE`), SHA-256 dedup, `supersedes_id` versioning, customer/project isolation
+56. `missions` — Durable mission state machine (`16` states incl. `RECOVERY_AFTER_RESTART`)
+57. `mission_steps` — Hierarchical CEO→Director→Specialist steps & 7-stage TAO execution trace
+58. `skill_definitions` — 12-domain sandboxed & permission-controlled enterprise skills
+59. `revenue_engines` — Configurable ₹50 Cr 3-engine targets (`ENG-01..03`) + isolated `FITNEX-INC`
+60. `revenue_contracts` — Multi-year FY1-prorated contract bookings, recognized revenue, cash collected, HITL link
+61. `delivery_milestones` — Project deliverables, change requests, QA evidence & customer acceptance
+62. `client_health_records` — Account health, SLA status, CSAT & recurring MRR
+63. `execution_roadmap_items` — 30-Day Execution Control Tower (`Weeks 1–4`)
+64. `deal_model_assumptions` — Configurable planning assumptions (`PLANNING_MODEL_NOT_BOOKINGS`)
+
+---
+
+## 5. Indexing, Retention & Isolation Rules
 
 - **Tenant & Product Isolation:** Business, task, knowledge, and ledger tables enforce `tenant_id` filtering in repositories; product/customer boundaries prevent cross-product leakage.
 - **Budget Atomicity:** `cost_ledger` reservations lock `budget_policies` (`SELECT ... FOR UPDATE`) before any paid LLM call.

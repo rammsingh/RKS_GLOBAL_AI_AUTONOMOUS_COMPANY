@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.agents.enterprise_seed import seed_enterprise_extensions
 from backend.agents.seed_data import (
     DEPARTMENTS,
     HUMAN_SEATS,
@@ -392,6 +393,8 @@ async def seed_core_organization(db: AsyncSession, tenant_id: str | None = None)
             due_dt = now_dt.replace(day=due_day, hour=18, minute=0, second=0, microsecond=0)
             status_val = "overdue" if due_dt < now_dt else "upcoming"
             db.add(AdmGstReminder(tenant_id=tid, return_type=ret_type, filing_period=month_key, due_date=due_dt, status=status_val, notes="Auto-seeded monthly GST return schedule (verification required by H08/H01)."))
+
+    await seed_enterprise_extensions(db, tid)
 
     await db.commit()
     total_agents = await db.scalar(select(func.count(Agent.id)).where(Agent.tenant_id == tid)) or 0

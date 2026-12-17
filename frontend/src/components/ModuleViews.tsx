@@ -3,6 +3,12 @@
 import React, { useState } from "react";
 import { API_BASE, ModuleId } from "@/lib/api";
 import { GstCalendarSection, HiringJdSection, OfferLettersSection } from "@/components/AdminHrWorkspace";
+import {
+  DeliveryMilestonesAndCustomerSuccessPanel,
+  EnterpriseSalesOffersAndContractsPanel,
+  FourLayerMemoryAndSkillsPanel,
+  RevenueAndMissionControlPanel,
+} from "@/components/EnterpriseModules";
 
 interface ModuleProps {
   active: ModuleId;
@@ -50,6 +56,7 @@ interface ModuleProps {
   gstReminders: any[];
   jobDescriptions: any[];
   offerLetters: any[];
+  entData: any;
   onRefresh: () => Promise<void>;
   setStatusMsg: (m: string) => void;
   setErrorMsg: (m: string) => void;
@@ -111,6 +118,16 @@ export function ModuleContent(p: ModuleProps) {
             </button>
           </div>
         </div>
+
+        <RevenueAndMissionControlPanel
+          token={p.token}
+          revenueCenter={p.entData?.revenue}
+          missions={p.entData?.missions || []}
+          roadmap={p.entData?.roadmap || []}
+          onRefresh={p.onRefresh}
+          setStatusMsg={p.setStatusMsg}
+          setErrorMsg={p.setErrorMsg}
+        />
       </div>
     );
   }
@@ -209,6 +226,17 @@ export function ModuleContent(p: ModuleProps) {
             <p className="mt-2 text-xs text-slate-400">Allowed Tools: {(p.selectedAgent.tools || []).map((t: any) => t.tool_name).join(", ")}</p>
           </div>
         )}
+
+        <FourLayerMemoryAndSkillsPanel
+          token={p.token}
+          mode="workforce_perf"
+          memoryEntries={p.entData?.memory || []}
+          skills={p.entData?.skills || []}
+          performance={p.entData?.performance || []}
+          onRefresh={p.onRefresh}
+          setStatusMsg={p.setStatusMsg}
+          setErrorMsg={p.setErrorMsg}
+        />
       </div>
     );
   }
@@ -328,6 +356,15 @@ export function ModuleContent(p: ModuleProps) {
             ))}
           </div>
         </div>
+
+        <EnterpriseSalesOffersAndContractsPanel
+          token={p.token}
+          offers={p.entData?.offers || []}
+          contracts={p.entData?.contracts || []}
+          onRefresh={p.onRefresh}
+          setStatusMsg={p.setStatusMsg}
+          setErrorMsg={p.setErrorMsg}
+        />
       </div>
     );
   }
@@ -398,6 +435,16 @@ export function ModuleContent(p: ModuleProps) {
             ))}
           </div>
         )}
+        <DeliveryMilestonesAndCustomerSuccessPanel
+          token={p.token}
+          mode="delivery"
+          projects={p.projects}
+          customers={p.customers}
+          customerHealth={p.entData?.customerSuccess || []}
+          onRefresh={p.onRefresh}
+          setStatusMsg={p.setStatusMsg}
+          setErrorMsg={p.setErrorMsg}
+        />
       </div>
     );
   }
@@ -423,6 +470,16 @@ export function ModuleContent(p: ModuleProps) {
             </div>
           ))}
         </div>
+        <DeliveryMilestonesAndCustomerSuccessPanel
+          token={p.token}
+          mode="support"
+          projects={p.projects}
+          customers={p.customers}
+          customerHealth={p.entData?.customerSuccess || []}
+          onRefresh={p.onRefresh}
+          setStatusMsg={p.setStatusMsg}
+          setErrorMsg={p.setErrorMsg}
+        />
       </div>
     );
   }
@@ -570,6 +627,16 @@ export function ModuleContent(p: ModuleProps) {
             </div>
           )}
         </div>
+        <FourLayerMemoryAndSkillsPanel
+          token={p.token}
+          mode="memory"
+          memoryEntries={p.entData?.memory || []}
+          skills={p.entData?.skills || []}
+          performance={p.entData?.performance || []}
+          onRefresh={p.onRefresh}
+          setStatusMsg={p.setStatusMsg}
+          setErrorMsg={p.setErrorMsg}
+        />
       </div>
     );
   }

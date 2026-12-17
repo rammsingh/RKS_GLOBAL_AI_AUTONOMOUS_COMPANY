@@ -31,7 +31,7 @@ from backend.security.prompt_defense import detect_prompt_injection, isolate_unt
 
 @pytest.mark.asyncio
 async def test_schema_and_100_agent_seeder(isolated_db):
-    assert len(Base.metadata.tables) == 54
+    assert len(Base.metadata.tables) == 64
     async with isolated_db() as db:
         res1 = await seed_core_organization(db, "rks-global-internal")
         res2 = await seed_core_organization(db, "rks-global-internal")

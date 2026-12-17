@@ -83,6 +83,17 @@ export default function CommandCenterPage() {
   const [mediaStatus, setMediaStatus] = useState<any>(null);
   const [sysHealth, setSysHealth] = useState<any>(null);
   const [admData, setAdmData] = useState<any>({ overview: null, profiles: [], gst: [], wa: [], jds: [], offers: [], tasks: [] });
+  const [entData, setEntData] = useState<any>({
+    revenue: null,
+    offers: [],
+    contracts: [],
+    missions: [],
+    roadmap: [],
+    memory: [],
+    skills: [],
+    performance: [],
+    customerSuccess: [],
+  });
   const [selectedAgent, setSelectedAgent] = useState<any>(null);
 
   const [deptFilter, setDeptFilter] = useState("");
@@ -181,6 +192,28 @@ export default function CommandCenterPage() {
         jds: aJd.job_descriptions || [],
         offers: aOff.offer_letters || [],
         tasks: aTask.tasks || [],
+      });
+      const [eRev, eOff, eCtr, eMsn, eRoad, eMem, eSkl, ePerf, eCs] = await Promise.all([
+        apiFetch("/api/v1/revenue/command-center", {}, jwt).catch(() => null),
+        apiFetch("/api/v1/revenue/offers", {}, jwt).catch(() => ({ offers: [] })),
+        apiFetch("/api/v1/revenue/contracts", {}, jwt).catch(() => ({ contracts: [] })),
+        apiFetch("/api/v1/enterprise/missions", {}, jwt).catch(() => ({ missions: [] })),
+        apiFetch("/api/v1/enterprise/execution-plan", {}, jwt).catch(() => ({ items: [] })),
+        apiFetch("/api/v1/enterprise/memory", {}, jwt).catch(() => ({ entries: [] })),
+        apiFetch("/api/v1/enterprise/skills", {}, jwt).catch(() => ({ skills: [] })),
+        apiFetch("/api/v1/enterprise/performance", {}, jwt).catch(() => ({ agents: [] })),
+        apiFetch("/api/v1/enterprise/customer-success", {}, jwt).catch(() => ({ accounts: [] })),
+      ]);
+      setEntData({
+        revenue: eRev,
+        offers: eOff.offers || [],
+        contracts: eCtr.contracts || [],
+        missions: eMsn.missions || [],
+        roadmap: eRoad.items || [],
+        memory: eMem.entries || [],
+        skills: eSkl.skills || [],
+        performance: ePerf.agents || [],
+        customerSuccess: eCs.accounts || [],
       });
       if (notifyUser) {
         setStatusMsg(`Live data refreshed at ${new Date().toLocaleTimeString()}`);
@@ -545,6 +578,7 @@ export default function CommandCenterPage() {
           gstReminders={admData.gst}
           jobDescriptions={admData.jds}
           offerLetters={admData.offers}
+          entData={entData}
           onRefresh={() => refreshAll(token)}
           setStatusMsg={setStatusMsg}
           setErrorMsg={setErrorMsg}

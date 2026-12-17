@@ -29,6 +29,8 @@ secrets/
 
 # Local SQLite / dev artifacts
 *.db
+*.db.*
+*.bak
 *.sqlite
 *.sqlite3
 data/

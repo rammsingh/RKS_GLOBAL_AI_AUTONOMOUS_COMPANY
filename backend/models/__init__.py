@@ -48,6 +48,18 @@ from backend.models.admin_hr import (
     AdmTaskRegistry,
     AdmWhatsappTemplate,
 )
+from backend.models.enterprise import (
+    ClientHealthRecord,
+    DealModelAssumption,
+    DeliveryMilestone,
+    ExecutionRoadmapItem,
+    MemoryEntry,
+    Mission,
+    MissionStep,
+    RevenueContract,
+    RevenueEngine,
+    SkillDefinition,
+)
 from backend.models.commercial import (
     CorporateComplianceItem,
     Expense,
@@ -123,4 +135,14 @@ __all__ = [
     "AdmOfferLetter",
     "AdmOfferLetterVersion",
     "AdmTaskRegistry",
+    "MemoryEntry",
+    "Mission",
+    "MissionStep",
+    "SkillDefinition",
+    "RevenueEngine",
+    "RevenueContract",
+    "DeliveryMilestone",
+    "ClientHealthRecord",
+    "ExecutionRoadmapItem",
+    "DealModelAssumption",
 ]
