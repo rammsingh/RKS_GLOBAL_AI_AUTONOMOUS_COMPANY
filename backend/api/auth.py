@@ -128,6 +128,13 @@ async def login(
     }
 
 
+@router.post("/logout")
+async def logout(response: Response):
+    """Clear HttpOnly session cookie cleanly."""
+    response.delete_cookie(key="rks_access_token")
+    return {"status": "logged_out"}
+
+
 @router.get("/me")
 async def get_me(principal: AuthenticatedPrincipal = Depends(get_current_principal)):
     return {
@@ -263,10 +270,37 @@ async def assign_seat(
     role = await db.scalar(
         select(Role).where(Role.tenant_id == principal.tenant_id, Role.code == body.seat_code)
     )
-    user = await db.get(User, body.user_id)
+    user = await db.scalar(
+        select(User).where(
+            User.tenant_id == principal.tenant_id,
+            User.id == body.user_id,
+            User.is_active.is_(True),
+            User.deleted_at.is_(None),
+        )
+    )
     if not role or not user:
         raise HTTPException(status_code=404, detail="User or seat not found")
-    db.add(UserRole(tenant_id=principal.tenant_id, user_id=user.id, role_id=role.id))
+    existing = await db.scalar(
+        select(UserRole).where(
+            UserRole.tenant_id == principal.tenant_id,
+            UserRole.user_id == user.id,
+            UserRole.role_id == role.id,
+            UserRole.delegated_to_user_id.is_(None),
+        )
+    )
+    if not existing:
+        db.add(UserRole(tenant_id=principal.tenant_id, user_id=user.id, role_id=role.id))
+    db.add(
+        AuditLog(
+            tenant_id=principal.tenant_id,
+            actor_type="user",
+            actor_id=principal.user_id,
+            action="seat_assigned",
+            resource_type="role",
+            resource_id=role.id,
+            metadata_json={"seat_code": body.seat_code, "user_id": user.id},
+        )
+    )
     await db.commit()
     return {"status": "assigned", "seat_code": body.seat_code, "user_id": user.id}
 
@@ -277,11 +311,28 @@ async def delegate_seat(
     principal: AuthenticatedPrincipal = Depends(require_permission("users:manage")),
     db: AsyncSession = Depends(get_db),
 ):
+    if body.valid_until <= body.valid_from:
+        raise HTTPException(status_code=422, detail="valid_until must be after valid_from")
     role = await db.scalar(
         select(Role).where(Role.tenant_id == principal.tenant_id, Role.code == body.seat_code)
     )
-    if not role:
-        raise HTTPException(status_code=404, detail="Seat not found")
+    from_user = await db.scalar(
+        select(User).where(
+            User.tenant_id == principal.tenant_id,
+            User.id == body.from_user_id,
+            User.deleted_at.is_(None),
+        )
+    )
+    to_user = await db.scalar(
+        select(User).where(
+            User.tenant_id == principal.tenant_id,
+            User.id == body.to_user_id,
+            User.is_active.is_(True),
+            User.deleted_at.is_(None),
+        )
+    )
+    if not role or not from_user or not to_user:
+        raise HTTPException(status_code=404, detail="Seat or active tenant users not found")
     db.add(
         UserRole(
             tenant_id=principal.tenant_id,

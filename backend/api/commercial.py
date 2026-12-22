@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.api.schemas import CreateQuotationRequest
-from backend.approvals.service import create_approval_request
+from backend.approvals.service import assert_approved_at_execution, create_approval_request
 from backend.core.database import get_db
 from backend.models.business import BusinessLead, Campaign, Customer, Project, Proposal
 from backend.models.commercial import (
@@ -19,10 +19,11 @@ from backend.models.commercial import (
     RateCard,
     ServiceCatalogItem,
 )
+from backend.models.governance import AuditLog
 from backend.models.operations import Candidate, Invoice, JobOpening, SupportTicket
 from backend.models.workforce import Agent
 from backend.integrations.media_studio_adapter import MediaStudioAdapter
-from backend.security.rbac import AuthenticatedPrincipal, require_permission
+from backend.security.rbac import AuthenticatedPrincipal, require_permission, require_seats
 from backend.services.quotation_pdf import render_quotation_pdf
 from backend.workflows.department_workflows import (
     ingest_knowledge_document,
@@ -507,6 +508,53 @@ async def create_gst_invoice(
     db: AsyncSession = Depends(get_db),
 ):
     return await run_invoice_gst_workflow(db, principal.tenant_id, subtotal_inr, gst_rate_pct)
+
+
+@router.post("/finance/invoices/{invoice_id}/verify-and-issue")
+async def verify_and_issue_invoice(
+    invoice_id: str,
+    approval_id: str,
+    principal: AuthenticatedPrincipal = Depends(require_seats(["H01", "H08"])),
+    db: AsyncSession = Depends(get_db),
+):
+    """Verify GST/invoice calculation via HITL statutory_filing approval and mark invoice issued."""
+    try:
+        app = await assert_approved_at_execution(db, approval_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    invoice = await db.scalar(
+        select(Invoice).where(Invoice.tenant_id == principal.tenant_id, Invoice.id == invoice_id, Invoice.deleted_at.is_(None))
+    )
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    if app.tenant_id != principal.tenant_id or app.action_category != "statutory_filing" or (invoice.approval_id and app.id != invoice.approval_id):
+        raise HTTPException(status_code=403, detail="Approval record does not authorize this invoice")
+    invoice.status = "issued"
+    app.status = "executed"
+    db.add(AuditLog(tenant_id=principal.tenant_id, actor_type="user", actor_id=principal.user_id, action="invoice_verified_and_issued", resource_type="invoice", resource_id=invoice.id, metadata_json={"invoice_number": invoice.invoice_number}))
+    await db.commit()
+    return {"id": invoice.id, "invoice_number": invoice.invoice_number, "status": invoice.status}
+
+
+@router.post("/finance/invoices/{invoice_id}/record-payment")
+async def record_invoice_payment(
+    invoice_id: str,
+    payment_ref: str = "NEFT-SETTLED",
+    principal: AuthenticatedPrincipal = Depends(require_seats(["H01", "H08"])),
+    db: AsyncSession = Depends(get_db),
+):
+    """Record cash collection against an issued/overdue GST invoice."""
+    invoice = await db.scalar(
+        select(Invoice).where(Invoice.tenant_id == principal.tenant_id, Invoice.id == invoice_id, Invoice.deleted_at.is_(None))
+    )
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    if invoice.status not in {"issued", "overdue"}:
+        raise HTTPException(status_code=403, detail="Invoice must be verified and issued before recording payment")
+    invoice.status = "paid"
+    db.add(AuditLog(tenant_id=principal.tenant_id, actor_type="user", actor_id=principal.user_id, action="invoice_payment_recorded", resource_type="invoice", resource_id=invoice.id, metadata_json={"invoice_number": invoice.invoice_number, "payment_ref": payment_ref, "amount_inr": invoice.total_inr}))
+    await db.commit()
+    return {"id": invoice.id, "invoice_number": invoice.invoice_number, "status": invoice.status, "paid_amount_inr": invoice.total_inr}
 
 
 @router.post("/finance/invoices/{invoice_id}/follow-up")

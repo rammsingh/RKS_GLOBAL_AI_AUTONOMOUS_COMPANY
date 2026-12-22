@@ -481,6 +481,8 @@ async def execute_approved_whatsapp_send(
     tpl = await db.get(AdmWhatsappTemplate, template_id)
     if not tpl or tpl.tenant_id != principal.tenant_id:
         raise HTTPException(status_code=404, detail="WhatsApp template not found")
+    if app.tenant_id != principal.tenant_id or app.action_category != "whatsapp_outbound" or (tpl.approval_id and app.id != tpl.approval_id):
+        raise HTTPException(status_code=403, detail="Approval record does not authorize this WhatsApp message")
     tpl.status = "approved"
     app.status = "executed"
     db.add(AuditLog(tenant_id=principal.tenant_id, actor_type="user", actor_id=principal.user_id, action="adm_whatsapp_approved_ready", resource_type="adm_whatsapp_template", resource_id=tpl.id))
@@ -571,6 +573,9 @@ async def publish_adm_jd(
     job = await db.get(JobOpening, job_id)
     if not job or job.tenant_id != principal.tenant_id:
         raise HTTPException(status_code=404, detail="Job description not found")
+    linked_job_id = (app.supporting_data_json or {}).get("job_opening_id")
+    if app.tenant_id != principal.tenant_id or app.action_category != "hr_jd_publish" or (linked_job_id and linked_job_id != job_id):
+        raise HTTPException(status_code=403, detail="Approval record does not authorize this job description")
     job.status = "published"
     app.status = "executed"
     db.add(AuditLog(tenant_id=principal.tenant_id, actor_type="user", actor_id=principal.user_id, action="adm_jd_published", resource_type="job_opening", resource_id=job.id))
@@ -716,6 +721,8 @@ async def issue_offer_letter(
     offer = await db.get(AdmOfferLetter, offer_id)
     if not offer or offer.tenant_id != principal.tenant_id:
         raise HTTPException(status_code=404, detail="Offer letter not found")
+    if app.tenant_id != principal.tenant_id or app.action_category != "offer_letter_issue" or (offer.approval_id and app.id != offer.approval_id):
+        raise HTTPException(status_code=403, detail="Approval record does not authorize this offer letter")
     offer.status = "issued"
     offer.issued_at = datetime.now(timezone.utc)
     app.status = "executed"

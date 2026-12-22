@@ -1,8 +1,12 @@
-# Project Status — RKS AI Automation OS (v1.0 + Module 25 ADM + ClawCompany & ₹50 Cr Upgrade)
+# Project Status — RKS AI Automation OS (v1.0)
 
-**Last Updated:** 2026-12-17  
-**Acceptance Verdict:** **Local & Staging Release Candidate PASSED (`17 / 17` Pytest, `Next.js 16.5.2` Build, `64` DB tables at Alembic head `d7c7365693f3`, `100` agents / `10` depts / `10` seats / `25` Command Center modules preserved + Enterprise Mission & ₹50 Cr Revenue Overlay, `98` OpenAPI paths, Live `:8000`+`:3000` Smoke OK) — Production Deployment & External API Credentials Awaiting Founder Authorization**
+**Last Updated:** 2026-12-22  
+**Explicit Readiness Verdict:** **`READY FOR AWS STAGING`** (`19 / 19` Pytest PASSED in `32.27s`, `tsc --noEmit` Clean, `Next.js 16.5.2` Build Clean, `64` DB Tables at Alembic Head `d7c7365693f3`, `101` OpenAPI Paths, Live `:3010 -> :8010` Proxy Smoke `200 OK`, Safe Cleanup Completed)
 
-See:
-- [RKS_FINAL_IMPLEMENTATION_REPORT.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/RKS_FINAL_IMPLEMENTATION_REPORT.md) for the complete A–P Gap Analysis, ClawCompany comparison, ₹50 Crore Revenue Mission, Database Migration, API, UI, Test, Risk, and Founder Approval summary.
-- [FINAL_ENGINEERING_ACCEPTANCE_REPORT.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/FINAL_ENGINEERING_ACCEPTANCE_REPORT.md) for the core v1.0 module-by-module, workflow-by-workflow (`WF01`–`WF15`), and security audit.
+- **Canonical Organization Preserved:** `100` registered specialized AI agents (`10` always-on / `25` scheduled / `15` event-triggered / `50` on-demand), `10` canonical departments, `10` supervisory seats (`H01`–`H10`), `25` business Command Center modules (`+2` Academy/Training views), `MGT-001` AI CEO, INR `50,000` atomic hard budget limit.
+- **Founder Approvals Pending:**
+  1. Approval to push local closure commit on `main` to GitHub `origin/main`
+  2. Dedicated AWS `t3.large` staging host provisioning (preserving legacy `t3.micro` untouched)
+  3. API & channel credentials (`GEMINI_API_KEY`, `SMTP_*`, `WHATSAPP_*`, `N8N_*`) for controlled 5-agent revenue POC
+
+See [PRODUCTION_READINESS_REPORT.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/PRODUCTION_READINESS_REPORT.md) and [TESTING_AND_QA_REPORT.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/TESTING_AND_QA_REPORT.md) for complete evidence.

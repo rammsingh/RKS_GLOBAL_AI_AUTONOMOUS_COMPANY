@@ -297,6 +297,12 @@ async def resume_sales_outreach_after_approval(
     quotation = await db.get(Quotation, quotation_id)
     if not quotation or quotation.tenant_id != tenant_id:
         raise ValueError("Quotation not found")
+    if (
+        approval.tenant_id != tenant_id
+        or approval.action_category not in {"quotation_commitment", "discount_approval"}
+        or (quotation.approval_id and approval.id != quotation.approval_id)
+    ):
+        raise PermissionError("Approval record does not authorize this quotation")
 
     sal009 = await db.scalar(
         select(Agent).where(Agent.tenant_id == tenant_id, Agent.agent_code == "SAL-009")

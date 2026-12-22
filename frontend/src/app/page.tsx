@@ -477,7 +477,7 @@ export default function CommandCenterPage() {
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
               <span>{isRefreshing ? "Refreshing..." : "Refresh"}</span>
             </button>
-            <button onClick={() => { window.sessionStorage.removeItem("rks_token"); setToken(null); setNavHistory([]); }} className="rounded border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800">Sign Out</button>
+            <button onClick={() => { apiFetch("/api/v1/auth/logout", { method: "POST" }, token).catch(() => {}); window.sessionStorage.removeItem("rks_token"); setToken(null); setNavHistory([]); }} className="rounded border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800">Sign Out</button>
           </div>
         </header>
 

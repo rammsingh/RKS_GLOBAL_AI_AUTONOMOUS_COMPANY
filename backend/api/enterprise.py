@@ -213,7 +213,7 @@ async def get_revenue_command_center(
     cash_from_paid_invoices = sum(i.total_inr for i in invoices if i.status == "paid")
     cash_collected = round(cash_from_contracts + cash_from_paid_invoices, 2)
     outstanding_receivables = round(
-        max(0.0, sum(i.total_inr for i in invoices if i.status in {"issued", "overdue", "pending_human_verification"}) - cash_from_contracts),
+        sum(i.total_inr for i in invoices if i.status in {"issued", "overdue", "pending_human_verification"}),
         2,
     )
 
@@ -453,7 +453,7 @@ async def execute_signed_contract(
         app = await assert_approved_at_execution(db, approval_id)
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
-    if app.tenant_id != principal.tenant_id or app.action_category != "contract":
+    if app.tenant_id != principal.tenant_id or app.action_category != "contract" or (contract.approval_id and app.id != contract.approval_id):
         raise HTTPException(status_code=403, detail="Approval record does not authorize this contract")
     contract.status = "signed"
     app.status = "executed"

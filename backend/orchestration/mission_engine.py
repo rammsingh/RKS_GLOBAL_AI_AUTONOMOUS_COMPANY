@@ -480,6 +480,12 @@ async def decide_mission(
             t = await db.get(Task, mission.parent_task_id)
             if t:
                 t.status = "completed"
+        if mission.approval_id:
+            app = await db.get(Approval, mission.approval_id)
+            if app and app.status == "pending":
+                app.status = "executed"
+                app.decision_comment = notes or "Approved via Mission Control"
+                app.decided_at = datetime.now(timezone.utc)
         await store_memory_entry(
             db,
             tenant_id=tenant_id,
@@ -497,8 +503,24 @@ async def decide_mission(
     elif act == "override":
         mission.status = "APPROVED"
         mission.checkpoint_json = {**(mission.checkpoint_json or {}), "founder_override": True, "notes": notes}
+        if mission.approval_id:
+            app = await db.get(Approval, mission.approval_id)
+            if app and app.status == "pending":
+                app.status = "approved"
+                app.decision_comment = notes or "Founder override in Mission Control"
+                app.decided_at = datetime.now(timezone.utc)
     elif act == "cancel":
         mission.status = "CANCELLED"
+        if mission.parent_task_id:
+            t = await db.get(Task, mission.parent_task_id)
+            if t and t.status not in {"completed", "cancelled"}:
+                t.status = "cancelled"
+        if mission.approval_id:
+            app = await db.get(Approval, mission.approval_id)
+            if app and app.status == "pending":
+                app.status = "rejected"
+                app.decision_comment = notes or "Mission cancelled"
+                app.decided_at = datetime.now(timezone.utc)
     elif act == "suspend":
         mission.status = "SUSPENDED"
     else:
@@ -526,36 +548,58 @@ async def recover_missions_after_restart(db: AsyncSession, tenant_id: str) -> in
 
 
 async def compute_agent_performance(db: AsyncSession, tenant_id: str, limit: int = 50) -> list[dict[str, Any]]:
-    """Aggregate strict, real persisted execution & governance performance metrics per agent."""
+    """Aggregate strict, real persisted execution & governance performance metrics in batched queries."""
     agents = (
         await db.scalars(select(Agent).where(Agent.tenant_id == tenant_id).order_by(Agent.agent_code).limit(limit))
     ).all()
+    if not agents:
+        return []
+
+    agent_ids = [ag.id for ag in agents]
+    agent_codes = [ag.agent_code for ag in agents]
+
+    runs_by_agent: dict[str, list[AgentRun]] = {aid: [] for aid in agent_ids}
+    for r in (await db.scalars(select(AgentRun).where(AgentRun.tenant_id == tenant_id, AgentRun.agent_id.in_(agent_ids)))).all():
+        runs_by_agent.setdefault(r.agent_id, []).append(r)
+
+    steps_by_code: dict[str, list[MissionStep]] = {ac: [] for ac in agent_codes}
+    for s in (await db.scalars(select(MissionStep).where(MissionStep.tenant_id == tenant_id, MissionStep.agent_code.in_(agent_codes)))).all():
+        steps_by_code.setdefault(s.agent_code, []).append(s)
+
+    approval_counts: dict[str, tuple[int, int]] = {}
+    for ag_id, st_val, cnt in (
+        await db.execute(
+            select(Approval.requesting_agent_id, Approval.status, func.count(Approval.id))
+            .where(Approval.tenant_id == tenant_id, Approval.requesting_agent_id.in_(agent_ids))
+            .group_by(Approval.requesting_agent_id, Approval.status)
+        )
+    ).all():
+        tot, rej = approval_counts.get(ag_id, (0, 0))
+        tot += int(cnt)
+        if st_val == "rejected":
+            rej += int(cnt)
+        approval_counts[ag_id] = (tot, rej)
+
+    usage_stats: dict[str, tuple[float, int]] = {}
+    for ag_id, st_val, cost_sum, cnt in (
+        await db.execute(
+            select(ModelUsage.agent_id, ModelUsage.status, func.coalesce(func.sum(ModelUsage.actual_cost_inr), 0.0), func.count(ModelUsage.id))
+            .where(ModelUsage.tenant_id == tenant_id, ModelUsage.agent_id.in_(agent_ids))
+            .group_by(ModelUsage.agent_id, ModelUsage.status)
+        )
+    ).all():
+        sp, fail_cnt = usage_stats.get(ag_id, (0.0, 0))
+        sp += float(cost_sum or 0.0)
+        if st_val != "success":
+            fail_cnt += int(cnt)
+        usage_stats[ag_id] = (sp, fail_cnt)
+
     out: list[dict[str, Any]] = []
     for ag in agents:
-        runs = (await db.scalars(select(AgentRun).where(AgentRun.tenant_id == tenant_id, AgentRun.agent_id == ag.id))).all()
-        steps = (await db.scalars(select(MissionStep).where(MissionStep.tenant_id == tenant_id, MissionStep.agent_code == ag.agent_code))).all()
-        rejections = await db.scalar(
-            select(func.count(Approval.id)).where(
-                Approval.tenant_id == tenant_id,
-                Approval.requesting_agent_id == ag.id,
-                Approval.status == "rejected",
-            )
-        ) or 0
-        total_approvals = await db.scalar(
-            select(func.count(Approval.id)).where(
-                Approval.tenant_id == tenant_id, Approval.requesting_agent_id == ag.id
-            )
-        ) or 0
-        spent = await db.scalar(
-            select(func.coalesce(func.sum(ModelUsage.actual_cost_inr), 0.0)).where(
-                ModelUsage.tenant_id == tenant_id, ModelUsage.agent_id == ag.id
-            )
-        ) or 0.0
-        provider_failures = await db.scalar(
-            select(func.count(ModelUsage.id)).where(
-                ModelUsage.tenant_id == tenant_id, ModelUsage.agent_id == ag.id, ModelUsage.status != "success"
-            )
-        ) or 0
+        runs = runs_by_agent.get(ag.id, [])
+        steps = steps_by_code.get(ag.agent_code, [])
+        total_approvals, rejections = approval_counts.get(ag.id, (0, 0))
+        spent, provider_failures = usage_stats.get(ag.id, (0.0, 0))
 
         assigned = len(runs) + len(steps)
         completed = sum(1 for r in runs if r.status == "completed") + sum(1 for s in steps if s.status == "completed")
