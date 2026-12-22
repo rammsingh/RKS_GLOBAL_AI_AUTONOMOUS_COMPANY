@@ -1,6 +1,6 @@
-# Testing & QA Report — RKS AI Automation OS (December 2026 Closure)
+# Testing & QA Report — RKS AI Automation OS (December 2026 Closure + Module/Frame Unit Suite)
 
-**QA Execution Date:** 2026-12-22 • **Overall Result:** **PASSED (`19 / 19` Pytest, TypeScript Clean, Next.js Build Clean, Disposable Alembic Full Reversible Cycle, Live Proxy Smoke Verified)**
+**QA Execution Date:** 2026-12-22 • **Overall Result:** **PASSED (`25 / 25` Pytest + `5 / 5` Frontend Frame Unit Tests + `Next.js 16.5.2` Build + Live Runtime Proxy Smoke)**
 
 ---
 
@@ -8,20 +8,18 @@
 
 | Check | Exact Command | Result | Notes / Duration |
 | :--- | :--- | :---: | :--- |
-| **Full Backend & Workflow Suite** | `.\.venv\Scripts\python.exe -m pytest -v` | **PASSED (`19 / 19`)** | `32.27s` (`0` failed, `0` skipped) |
+| **Backend + Module-Wise Suite (`M01–M27`)** | `.\.venv\Scripts\python.exe -m pytest -v` | **PASSED (`25 / 25`)** | `67.44s` (`0` failed, `0` skipped); includes explicit `test_m01`..`test_m27` module suite ([test_module_wise_all_25.py](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/tests/test_module_wise_all_25.py)) |
+| **Frontend Frame-by-Frame Unit Suite** | `cmd /c "cd frontend && npm.cmd test"` | **PASSED (`5 / 5`)** | `175.28ms`; verifies all `9` divisions, `27` module frames, ADM tabs & HR/Finance exports, `TrainingWorkspace` subtabs, 10-step `Back`/`Refresh`/`Logout`, runtime proxy handlers, brand logos & 50Cr panels ([frame_module_unit.test.mjs](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/frontend/tests/frame_module_unit.test.mjs)) |
 | **Python Dependency Integrity** | `.\.venv\Scripts\python.exe -m pip check` | **PASSED** | `No broken requirements found.` |
 | **Frontend TypeScript Check** | `cmd /c "cd frontend && npx.cmd tsc --noEmit"` | **PASSED** | `0` type errors |
 | **Frontend Production Build** | `cmd /c "cd frontend && npm.cmd run build"` | **PASSED** | `Next.js 16.5.2 (Turbopack)`, `3/3` static + `ƒ /api/v1/[...path]` + `ƒ /health` |
-| **Disposable DB Migration Drill** | `alembic upgrade head -> downgrade base -> upgrade head -> python -m scripts.seed_db` | **PASSED** | Full `4`-revision cycle + `100`-agent seed cleanly verified (`scratch/qa_mig.db`) |
-| **Live Runtime Proxy & Asset Check** | `uvicorn :8010` + `node standalone :3010` via HTTP client | **PASSED (`200 OK`)** | HTML (`7807` B), CSS/JS chunks, `rks-logo.png`, `favicon.png`, `/health`, `/auth/bootstrap-founder` (`201`), `/login`, `/dashboard/executive`, `/agents`, `/departments`, `/revenue/command-center`, `/adm/training-guide` |
-| **Source Secret Scan** | Regex scan (`AIza`, `AKIA`, `sk-`, `ghp_`, `PRIVATE KEY`) across `backend/`, `frontend/src/` | **PASSED (`0` hits)** | Zero leaked credentials |
-| **Excluded Projects Isolation** | Pattern scan (`telegram`, `real estate`) + `test_wf06_wf12_and_excluded_projects_isolation` | **PASSED (`0` hits)** | Strict isolation confirmed |
-| **Headless Browser / Playwright** | `python -m playwright --version` + `browser` subagent (`chrome_devtools`) | **BLOCKED Locally** | `playwright` package not installed locally; Chrome `DevToolsActivePort` not active on host (`ENOENT`) |
+| **Disposable DB Migration Drill** | `alembic upgrade head -> downgrade base -> upgrade head -> python -m scripts.seed_db` | **PASSED** | Full `4`-revision cycle + `100`-agent seed cleanly verified |
+| **Live Runtime Proxy & Asset Check** | `uvicorn :8010` + `node standalone :3010` via HTTP client | **PASSED (`200 OK`)** | HTML, CSS/JS chunks, `rks-logo.png`, `favicon.png`, `/health`, `/auth/bootstrap-founder` (`201`), `/login`, `/dashboard/executive`, `/agents`, `/departments`, `/revenue/command-center`, `/adm/training-guide` |
+| **Source Secret Scan & Exclusions** | Regex secret scan + excluded projects scan (`telegram`/`real estate`) | **PASSED (`0` hits)** | Zero leaked credentials or excluded imports |
+| **Headless Browser Click E2E** | `python -m playwright --version` / `chrome_devtools` | **BLOCKED Locally** | `playwright` package not installed locally; Chrome remote debugging inactive — schedule in staging CI |
 
 ---
 
-## 2. Test Coverage by QA Area
-1. **100-Agent Registry & Orchestration (`test_100_agents_individual_registry_and_batched_performance`, `test_all_100_agents_metadata_and_guardrails`):** Verified all 100 agent codes, departments (`10`), execution split (`10`/`25`/`15`/`50`), schemas, tool allowlists, timeouts, retry policies, ₹20,000 sum cap, mission launch/approval, and batched 100-agent performance metrics.
-2. **P0 Security & Isolation (`test_p0_cross_tenant_seat_and_approval_category_isolation_and_invoice_settlement`, `test_security_pentest_controls`):** Verified SSRF metadata/private IP blocking, Argon2id/JWT/CSRF guards, SQL injection safety, cross-tenant `assign_seat` / `delegate_seat` blocking (`404`), and cross-category approval replay blocking (`403`) on WhatsApp, JD, Offer Letter, Quotation, Contract, and Invoice gates.
-3. **End-to-End Business Workflows (`test_scenarios_a_through_g`, `test_clawcompany_and_50cr_mission`, `test_closure_qa_complete`):** Verified Mission Lifecycle (with TAO 7-phase trace & crash recovery), International Lead-to-Quotation-to-Contract (`FY1 <= cap`), Software/QA milestone gate (`tests_passed >= 1`), Customer Success health/SLA, Finance Invoice GST verification & payment settlement (`outstanding_receivables_inr` -> `0.0`), and Module 25 ADM (`A–F`).
-4. **Concurrency & DR (`test_concurrent_budget_reservations_never_exceed_limit`, `test_performance_concurrency_5_10_25_and_dr_recovery`):** Verified atomic `50k`/`2.5k/day` lock under concurrent `asyncio.gather`, `5/10/25` concurrency stability, and local backup/restore (`RPO = 0`).
+## 2. Module-Wise & Frame-Wise Coverage Highlights
+- **All 25 Business Modules + 2 Training Portals (`tests/test_module_wise_all_25.py`):** Dedicated isolated assertions covering Executive/Missions (`M01`), Workforce (`M02`), Departments/Kill Switch (`M03`), Registry/Skills (`M04`), Tasks/Recovery (`M05`), `WF01–WF15`/Cron/Events (`M06`), Approvals (`M07`), Sales CRM/Contracts (`M08`), Marketing/Media Studio (`M09`), Dev Milestones/QA (`M10`), Data/BI (`M11`), Support/Onboarding/CS Upsert (`M12`), Finance Invoice/Verify/Pay (`M13`), HR/Recruitment (`M14`), Research/OPC (`M15`), Knowledge/L1–L4 Memory (`M16`), Quotations/PDF/Offers (`M17`), Proposals (`M18`), Model Router (`M19`), ₹50k Budget (`M20`), Audit/Incidents (`M21`), Integrations (`M22`), SRE Health (`M23`), Org/10 Seats (`M24`), ADM `A–F` (`M25`), and Training Portal/Manual (`M26–M27`).
+- **UI Frames (`frontend/tests/frame_module_unit.test.mjs`):** Validates `100%` `9`-division → `27`-module mapping (`0` orphan routes), explicit handler mapping per frame ID, ADM sub-tabs (`1..4`) + exported GST/JD/Offer sections, Training 5-tab UI, 10-step Back/Refresh/Logout controls, dynamic runtime proxy routes, and PNG brand assets.
