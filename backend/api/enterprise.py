@@ -35,6 +35,7 @@ from backend.orchestration.memory_service import (
     store_memory_entry,
 )
 from backend.orchestration.signal_prefilter import prefilter_signals_zero_cost
+from backend.orchestration.seo_auditor import audit_seo_zero_cost
 from backend.orchestration.skill_importer import import_skill_markdown
 from backend.orchestration.mission_engine import (
     compute_agent_performance,
@@ -89,6 +90,12 @@ class SignalPrefilterRequest(BaseModel):
     signals: list[SignalPrefilterItem] = Field(..., min_length=1, max_length=50)
     min_score: float = Field(default=0.35, ge=0.0, le=1.0)
     store_qualified: bool = True
+
+
+class SeoAuditRequest(BaseModel):
+    url: str | None = Field(default=None, max_length=500)
+    html_content: str | None = Field(default=None, max_length=250000)
+    save_to_memory: bool = True
 
 
 class EngineUpdateRequest(BaseModel):
@@ -944,6 +951,27 @@ async def prefilter_signals_endpoint(
         min_score=body.min_score,
         store_qualified=body.store_qualified,
     )
+
+
+@router.post("/enterprise/seo/audit")
+async def seo_audit_endpoint(
+    body: SeoAuditRequest,
+    principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        return await audit_seo_zero_cost(
+            db=db,
+            tenant_id=principal.tenant_id,
+            actor_user_id=principal.user_id,
+            url=body.url,
+            html_content=body.html_content,
+            save_to_memory=body.save_to_memory,
+        )
+    except (ValueError, PermissionError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"SEO fetch error: {exc}") from exc
 
 
 @router.post("/enterprise/memory/purge")

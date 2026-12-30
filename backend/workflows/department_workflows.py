@@ -19,6 +19,7 @@ from backend.models.operations import Candidate, Invoice, JobOpening, SupportTic
 from backend.models.orchestration import Task, TaskAssignment
 from backend.models.paperclip import ToolGatewayRule
 from backend.models.workforce import Agent
+from backend.orchestration.claim_verifier import verify_marketing_claims
 from backend.routing.model_router import RoutingRequest, route_and_execute
 from backend.security.prompt_defense import isolate_untrusted_content
 
@@ -354,6 +355,8 @@ async def run_marketing_content_workflow(
     db.add(campaign)
     await db.flush()
 
+    claim_receipt = await verify_marketing_claims(db, tenant_id, campaign.content_draft)
+
     approval = await create_approval_request(
         db=db,
         tenant_id=tenant_id,
@@ -361,10 +364,22 @@ async def run_marketing_content_workflow(
         requested_action=f"Publish {channel} campaign ({resolved_code}): {campaign_name}",
         action_category="social_publish",
         business_reason="External social publishing requires Marketing/Founder approval.",
-        supporting_data={"campaign_id": campaign.id, "channel": channel, "skill_code": resolved_code, "draft": campaign.content_draft},
+        supporting_data={
+            "campaign_id": campaign.id,
+            "channel": channel,
+            "skill_code": resolved_code,
+            "draft": campaign.content_draft,
+            "claim_verification": claim_receipt,
+        },
     )
     await db.commit()
-    return {"campaign_id": campaign.id, "status": campaign.status, "approval_id": approval.id, "skill_code": resolved_code}
+    return {
+        "campaign_id": campaign.id,
+        "status": campaign.status,
+        "approval_id": approval.id,
+        "skill_code": resolved_code,
+        "claim_verification": claim_receipt,
+    }
 
 
 async def run_recruitment_screening_workflow(

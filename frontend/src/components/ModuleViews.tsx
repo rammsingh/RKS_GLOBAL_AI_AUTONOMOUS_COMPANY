@@ -89,6 +89,9 @@ export function ModuleContent(p: ModuleProps) {
   const [campForm, setCampForm] = useState({ campaign_name: "", channel: "linkedin", topic: "", skill_code: "SKL-MKT-AI-SEO" });
   const [skillPlaybook, setSkillPlaybook] = useState<{ code: string; name?: string; playbook: string; requires_approval?: boolean; risk_tier?: string } | null>(null);
   const [loadingPlaybook, setLoadingPlaybook] = useState(false);
+  const [seoAuditUrl, setSeoAuditUrl] = useState("https://rksglobal.co.in");
+  const [seoAuditResult, setSeoAuditResult] = useState<any>(null);
+  const [runningSeoAudit, setRunningSeoAudit] = useState(false);
   const [projForm, setProjForm] = useState({ name: "", department_code: "DEV", scope_summary: "" });
   const [hrForm, setHrForm] = useState({ job_title: "Senior Fabric Engineer", department_code: "DAT", candidate_name: "", candidate_email: "", resume_text: "" });
   const [empForm, setEmpForm] = useState({ full_name: "", email: "", password: "", seat_code: "H03" });
@@ -286,6 +289,21 @@ export function ModuleContent(p: ModuleProps) {
                 <span className="text-xs font-mono text-amber-400">{a.requesting_agent} • {a.action_category} • Risk: {a.risk_level} • Seat: {a.assigned_seat_code}</span>
                 <h4 className="text-sm font-semibold text-white">{a.requested_action}</h4>
                 <p className="mt-1 text-xs text-slate-400">{a.business_reason}</p>
+                {a.supporting_data?.claim_verification && (
+                  <div className="mt-2 rounded border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 text-[11px]">
+                    <span className={`font-semibold uppercase ${a.supporting_data.claim_verification.status === "clean" ? "text-emerald-400" : "text-amber-300"}`}>
+                      Claim Ledger: {a.supporting_data.claim_verification.status}
+                    </span>
+                    <span className="ml-2 text-slate-400">
+                      • Grounded: {a.supporting_data.claim_verification.verified_count ?? 0} • Flagged: {a.supporting_data.claim_verification.flagged_count ?? 0}
+                    </span>
+                    {(a.supporting_data.claim_verification.flagged_claims || []).length > 0 && (
+                      <div className="mt-1 text-rose-300">
+                        {a.supporting_data.claim_verification.flagged_claims.join(" | ")}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <span className="rounded bg-slate-800 px-2 py-1 text-xs uppercase">{a.status}</span>
@@ -539,6 +557,64 @@ export function ModuleContent(p: ModuleProps) {
                 <span className="text-[11px] text-slate-400">Risk: {skillPlaybook.risk_tier} • HITL Approval: {skillPlaybook.requires_approval ? "Required" : "Optional"}</span>
               </div>
               <p className="text-slate-300 whitespace-pre-wrap">{skillPlaybook.playbook}</p>
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-white">₹0 Deterministic SEO &amp; AI-Search (AEO) Site Auditor</span>
+            <span className="text-[11px] text-emerald-300">SSRF-Guarded • ₹0.00 AI Cost</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <input
+              value={seoAuditUrl}
+              onChange={(e) => setSeoAuditUrl(e.target.value)}
+              placeholder="Public URL or sitemap.xml (e.g., https://rksglobal.co.in)"
+              className="flex-1 min-w-[220px] rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5"
+            />
+            <button
+              type="button"
+              onClick={async () => {
+                if (!seoAuditUrl.trim()) return;
+                setRunningSeoAudit(true);
+                p.setErrorMsg("");
+                try {
+                  const res = await apiFetch(
+                    "/api/v1/enterprise/seo/audit",
+                    { method: "POST", body: JSON.stringify({ url: seoAuditUrl.trim(), save_to_memory: true }) },
+                    p.token
+                  );
+                  setSeoAuditResult(res);
+                  p.setStatusMsg(`SEO Audit finished at ₹0 AI cost (Score: ${res.average_seo_score}/100)`);
+                  await p.onRefresh();
+                } catch (err: any) {
+                  p.setErrorMsg(err.message || "SEO Audit failed");
+                } finally {
+                  setRunningSeoAudit(false);
+                }
+              }}
+              className="rounded bg-indigo-600 px-3 py-1.5 text-white"
+            >
+              {runningSeoAudit ? "Auditing..." : "Run ₹0 SEO Audit"}
+            </button>
+          </div>
+          {seoAuditResult?.primary_report && (
+            <div className="rounded border border-slate-800 bg-slate-950/80 p-3 space-y-1.5">
+              <div className="flex flex-wrap justify-between gap-2 font-semibold text-white">
+                <span>{seoAuditResult.primary_report.url}</span>
+                <span className="text-indigo-300">SEO/AEO Score: {seoAuditResult.primary_report.seo_score}/100 • JSON-LD: {seoAuditResult.primary_report.checks?.jsonld_schema_count ?? 0}</span>
+              </div>
+              <div className="text-slate-400">
+                Title ({seoAuditResult.primary_report.checks?.title_length}ch) • Meta Desc ({seoAuditResult.primary_report.checks?.meta_description_length}ch) • H1: {seoAuditResult.primary_report.checks?.h1_count} • Canonical: {seoAuditResult.primary_report.checks?.has_canonical ? "Yes" : "No"}
+              </div>
+              {(seoAuditResult.primary_report.issues || []).length > 0 && (
+                <div className="space-y-0.5 pt-1">
+                  {seoAuditResult.primary_report.issues.map((iss: any, idx: number) => (
+                    <div key={idx} className="text-amber-300">[{iss.severity.toUpperCase()}] {iss.code}: {iss.detail}</div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
