@@ -11,37 +11,73 @@ interface TrainingProps {
 
 type TrainingTab = "quickstart" | "workflows" | "workforce" | "governance" | "operations";
 
+function renderCodeAndItalic(text: string): React.ReactNode {
+  const parts = text.split(/(`[^`]+`|\*[^*]+\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return <code key={idx} className="rounded bg-slate-800 px-1 py-0.5 font-mono text-[11px] text-indigo-300">{part.slice(1, -1)}</code>;
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return <em key={idx} className="italic text-slate-300">{part.slice(1, -1)}</em>;
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function renderInlineMarkdown(text: string): React.ReactNode {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return <strong key={idx} className="font-semibold text-white">{renderCodeAndItalic(part.slice(2, -2))}</strong>;
+    }
+    return <React.Fragment key={idx}>{renderCodeAndItalic(part)}</React.Fragment>;
+  });
+}
+
 function MarkdownDocumentView({ content }: { content: string }) {
   const lines = content.split(/\r?\n/);
   return (
     <div className="space-y-2 text-xs leading-relaxed text-slate-200">
       {lines.map((line, i) => {
         if (line.startsWith("# ")) {
-          return <h2 key={i} className="pt-2 text-lg font-bold text-white">{line.slice(2)}</h2>;
+          return <h2 key={i} className="pt-2 text-lg font-bold text-white">{renderInlineMarkdown(line.slice(2))}</h2>;
         }
         if (line.startsWith("## ")) {
-          return <h3 key={i} className="pt-4 border-t border-slate-800 text-sm font-bold text-indigo-300">{line.slice(3)}</h3>;
+          return <h3 key={i} className="pt-4 border-t border-slate-800 text-sm font-bold text-indigo-300">{renderInlineMarkdown(line.slice(3))}</h3>;
         }
         if (line.startsWith("### ")) {
-          return <h4 key={i} className="pt-2 text-xs font-semibold uppercase tracking-wide text-amber-300">{line.slice(4)}</h4>;
+          return <h4 key={i} className="pt-2 text-xs font-semibold uppercase tracking-wide text-amber-300">{renderInlineMarkdown(line.slice(4))}</h4>;
         }
         if (line.trim() === "---") {
           return <hr key={i} className="my-3 border-slate-800" />;
         }
+        if (/^\s*\|[-\s|:]+\|\s*$/.test(line)) {
+          return null;
+        }
+        if (line.trim().startsWith("|") && line.trim().endsWith("|")) {
+          const cells = line.trim().slice(1, -1).split("|").map((c) => c.trim());
+          return (
+            <div key={i} className="grid gap-2 rounded border border-slate-800/80 bg-slate-950/60 px-3 py-1.5" style={{ gridTemplateColumns: `repeat(${Math.max(1, cells.length)}, minmax(0, 1fr))` }}>
+              {cells.map((cell, ci) => (
+                <div key={ci} className="text-slate-200">{renderInlineMarkdown(cell)}</div>
+              ))}
+            </div>
+          );
+        }
         if (line.startsWith("- ") || line.startsWith("   - ")) {
           return (
             <div key={i} className={line.startsWith("   ") ? "pl-6 text-slate-300" : "pl-3 text-slate-200"}>
-              • {line.replace(/^\s*-\s+/, "")}
+              • {renderInlineMarkdown(line.replace(/^\s*-\s+/, ""))}
             </div>
           );
         }
         if (/^\d+\.\s/.test(line)) {
-          return <div key={i} className="pl-3 text-slate-200">{line}</div>;
+          return <div key={i} className="pl-3 text-slate-200">{renderInlineMarkdown(line)}</div>;
         }
         if (!line.trim()) {
           return <div key={i} className="h-1" />;
         }
-        return <p key={i} className="text-slate-300">{line}</p>;
+        return <p key={i} className="text-slate-300">{renderInlineMarkdown(line)}</p>;
       })}
     </div>
   );

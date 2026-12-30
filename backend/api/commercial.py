@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -742,15 +742,19 @@ async def list_campaigns(
 
 @router.post("/workflows/marketing-content")
 async def trigger_marketing_content(
-    campaign_name: str,
-    channel: str,
-    topic: str,
+    campaign_name: str = Query(..., min_length=2, max_length=200),
+    channel: str = Query(..., min_length=2, max_length=60),
+    topic: str = Query(..., min_length=2, max_length=500),
     skill_code: str = "SKL-MARKETING",
     principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
     db: AsyncSession = Depends(get_db),
 ):
+    if not campaign_name.strip() or not topic.strip():
+        raise HTTPException(status_code=422, detail="Campaign name and topic must not be blank")
     try:
-        return await run_marketing_content_workflow(db, principal.tenant_id, campaign_name, channel, topic, skill_code=skill_code)
+        return await run_marketing_content_workflow(
+            db, principal.tenant_id, campaign_name.strip(), channel.strip(), topic.strip(), skill_code=skill_code
+        )
     except RuntimeError as exc:
         raise HTTPException(status_code=403 if "disabled" in str(exc).lower() else 400, detail=str(exc)) from exc
 

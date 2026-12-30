@@ -179,7 +179,7 @@ export function ModuleContent(p: ModuleProps) {
     );
   }
 
-  if (active === "workforce" || active === "agents") {
+  if (active === "workforce") {
     const filtered = p.agents.filter(
       (a) =>
         (!p.deptFilter || a.department_code === p.deptFilter) &&
@@ -244,7 +244,13 @@ export function ModuleContent(p: ModuleProps) {
             <p className="mt-2 text-xs text-slate-400">Allowed Tools: {(p.selectedAgent.tools || []).map((t: any) => t.tool_name).join(", ")}</p>
           </div>
         )}
+      </div>
+    );
+  }
 
+  if (active === "agents") {
+    return (
+      <div className="space-y-4">
         <FourLayerMemoryAndSkillsPanel
           token={p.token}
           mode="workforce_perf"
@@ -297,7 +303,7 @@ export function ModuleContent(p: ModuleProps) {
     );
   }
 
-  if (active === "sales" || active === "quotations") {
+  if (active === "sales") {
     return (
       <div className="space-y-6">
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
@@ -312,74 +318,29 @@ export function ModuleContent(p: ModuleProps) {
           </button>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-            <h4 className="text-sm font-semibold text-white">CRM Leads ({p.leads.length}) • Customers ({p.customers.length})</h4>
-            <div className="mt-2 space-y-2 text-xs">
-              {p.leads.map((l) => (
-                <div key={l.id} className="rounded border border-slate-800 p-2 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="font-medium text-white">{l.company_name} ({l.country})</div>
-                    <div className="text-slate-400">ICP: {l.icp_score} • Status: {l.qualification_status} • Est: ₹{Number(l.estimated_value_inr).toLocaleString()}</div>
-                  </div>
-                  <button
-                    onClick={() =>
-                      p.onAction("onboard_client", {
-                        company_name: l.company_name,
-                        primary_contact: l.contact_name || "Client Sponsor",
-                        billing_email: l.contact_email || "billing@client.com",
-                        country: l.country || "India",
-                        project_name: `${l.company_name} — AI & Data Delivery`,
-                      })
-                    }
-                    className="rounded bg-emerald-700/80 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-600"
-                  >
-                    Onboard Client (WF09)
-                  </button>
+        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+          <h4 className="text-sm font-semibold text-white">CRM Leads ({p.leads.length}) • Customers ({p.customers.length})</h4>
+          <div className="mt-2 grid gap-2 md:grid-cols-2 text-xs">
+            {p.leads.map((l) => (
+              <div key={l.id} className="rounded border border-slate-800 p-2 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="font-medium text-white">{l.company_name} ({l.country})</div>
+                  <div className="text-slate-400">ICP: {l.icp_score} • Status: {l.qualification_status} • Est: ₹{Number(l.estimated_value_inr).toLocaleString()}</div>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-            <h4 className="text-sm font-semibold text-white">Quotations ({p.quotations.length})</h4>
-            <div className="mt-2 space-y-2 text-xs">
-              {p.quotations.map((q) => (
-                <div key={q.id} className="rounded border border-slate-800 p-2 space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-indigo-400">{q.quote_number} (v{q.current_version})</span>
-                    <span className="uppercase text-amber-300">{q.status}</span>
-                  </div>
-                  <div className="text-white">{q.title} — ₹{Number(q.total_inr).toLocaleString()}</div>
-                  <div className="flex gap-3 pt-1">
-                    <button
-                      onClick={async () => {
-                        const res = await fetch(`${API_BASE}/api/v1/quotations/${q.id}/pdf`, { headers: { Authorization: `Bearer ${p.token}` } });
-                        const blob = await res.blob();
-                        window.open(URL.createObjectURL(blob), "_blank");
-                      }}
-                      className="text-indigo-400 hover:underline"
-                    >
-                      Download PDF
-                    </button>
-                    {q.status === "pending_approval" && q.approval_id && (
-                      <button onClick={() => p.onAction("execute_approved_quote", { quotation_id: q.id, approval_id: q.approval_id })} className="text-emerald-400 hover:underline">
-                        Execute Approved Outreach
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
-          <h4 className="text-sm font-semibold text-white mb-2">Service Rate Cards ({p.catalog.rate_cards.length})</h4>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {p.catalog.rate_cards.map((rc) => (
-              <div key={rc.code} className="rounded border border-slate-800 p-2">
-                <div className="font-semibold text-white">{rc.role_title} ({rc.code})</div>
-                <div className="text-slate-400">₹{rc.hourly_rate_inr}/hr • ${rc.hourly_rate_usd}/hr • Retainer ₹{Number(rc.monthly_retainer_inr).toLocaleString()}/mo</div>
+                <button
+                  onClick={() =>
+                    p.onAction("onboard_client", {
+                      company_name: l.company_name,
+                      primary_contact: l.contact_name || "Client Sponsor",
+                      billing_email: l.contact_email || "billing@client.com",
+                      country: l.country || "India",
+                      project_name: `${l.company_name} — AI & Data Delivery`,
+                    })
+                  }
+                  className="rounded bg-emerald-700/80 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-600"
+                >
+                  Onboard Client (WF09)
+                </button>
               </div>
             ))}
           </div>
@@ -393,6 +354,67 @@ export function ModuleContent(p: ModuleProps) {
           setStatusMsg={p.setStatusMsg}
           setErrorMsg={p.setErrorMsg}
         />
+      </div>
+    );
+  }
+
+  if (active === "quotations") {
+    return (
+      <div className="space-y-6">
+        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+          <h4 className="text-sm font-semibold text-white">Commercial Quotations &amp; PDF Exports ({p.quotations.length})</h4>
+          <div className="mt-2 space-y-2 text-xs">
+            {p.quotations.length === 0 && <p className="text-slate-400">No quotations created yet. Run the Sales-to-Quotation pipeline in Sales &amp; Lead CRM.</p>}
+            {p.quotations.map((q) => (
+              <div key={q.id} className="rounded border border-slate-800 p-3 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-indigo-400">{q.quote_number} (v{q.current_version})</span>
+                  <span className="uppercase text-amber-300">{q.status}</span>
+                </div>
+                <div className="text-white">{q.title} — ₹{Number(q.total_inr).toLocaleString()}</div>
+                <div className="flex gap-3 pt-1">
+                  <button
+                    onClick={async () => {
+                      const res = await fetch(`${API_BASE}/api/v1/quotations/${q.id}/pdf`, { headers: { Authorization: `Bearer ${p.token}` } });
+                      const blob = await res.blob();
+                      window.open(URL.createObjectURL(blob), "_blank");
+                    }}
+                    className="text-indigo-400 hover:underline"
+                  >
+                    Download PDF
+                  </button>
+                  {q.status === "pending_approval" && q.approval_id && (
+                    <button onClick={() => p.onAction("execute_approved_quote", { quotation_id: q.id, approval_id: q.approval_id })} className="text-emerald-400 hover:underline">
+                      Execute Approved Outreach
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+          <h4 className="text-sm font-semibold text-white mb-2">Service Rate Cards ({p.catalog.rate_cards.length})</h4>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {p.catalog.rate_cards.map((rc) => (
+              <div key={rc.code} className="rounded border border-slate-800 p-2">
+                <div className="font-semibold text-white">{rc.role_title} ({rc.code})</div>
+                <div className="text-slate-400">₹{rc.hourly_rate_inr}/hr • ${rc.hourly_rate_usd}/hr • Retainer ₹{Number(rc.monthly_retainer_inr).toLocaleString()}/mo</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+          <h4 className="text-sm font-semibold text-white mb-2">Service Catalog Items ({p.catalog.services.length})</h4>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {p.catalog.services.map((sv) => (
+              <div key={sv.code} className="rounded border border-slate-800 p-2">
+                <div className="font-semibold text-white">{sv.code} — {sv.name}</div>
+                <div className="text-slate-400">{sv.vertical} • {sv.delivery_model} • Base ₹{Number(sv.base_price_inr).toLocaleString()}</div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -493,7 +515,16 @@ export function ModuleContent(p: ModuleProps) {
             <input value={campForm.topic} onChange={(e) => setCampForm({ ...campForm, topic: e.target.value })} placeholder="Topic / Offer (e.g., Microsoft Fabric AEO)" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
           </div>
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => p.onAction("create_campaign", campForm)} className="rounded bg-indigo-600 px-3 py-1.5 text-white">
+            <button
+              onClick={() => {
+                if (!campForm.campaign_name.trim() || !campForm.topic.trim()) {
+                  p.setErrorMsg("Please enter both Campaign Name and Topic before drafting.");
+                  return;
+                }
+                p.onAction("create_campaign", campForm);
+              }}
+              className="rounded bg-indigo-600 px-3 py-1.5 text-white"
+            >
               Draft Campaign with Selected Skill (HITL Publish Gate)
             </button>
             <button type="button" onClick={() => loadPlaybook(campForm.skill_code)} className="rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200 hover:border-slate-500">
@@ -886,29 +917,150 @@ export function ModuleContent(p: ModuleProps) {
     );
   }
 
-  const viewDataMap: Record<string, { title: string; rows: any[] }> = {
-    tasks: { title: "Task Management", rows: p.tasks },
-    workflows: { title: "Workflow Automation (WF01–WF15)", rows: p.workflows },
-    research: { title: "Research & Innovation + OPC Legal Checklist", rows: [...p.agents.filter((a) => a.department_code === "RND"), ...p.opcItems] },
-    models: { title: `AI Model Router (${p.providers.length} Providers • ${p.modelUsage.length} Usage Logs)`, rows: [...p.providers, ...p.modelUsage.slice(0, 20)] },
-    audit: { title: `Security & Audit Logs (${p.auditLogs.length}) • Incidents (${p.incidents.length})`, rows: [...p.incidents, ...p.auditLogs.slice(0, 25)] },
-  };
-
-  const view = viewDataMap[active] || { title: active, rows: [] };
-  return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-      <h3 className="text-sm font-semibold text-white">{view.title}</h3>
-      {view.rows.length === 0 ? (
-        <p className="mt-3 text-xs text-slate-400">No live database records yet for this view.</p>
-      ) : (
-        <div className="mt-3 space-y-2 text-xs">
-          {view.rows.map((row, idx) => (
-            <pre key={idx} className="overflow-x-auto rounded border border-slate-800 bg-slate-950 p-2 text-slate-300">
-              {JSON.stringify(row, null, 2)}
-            </pre>
+  if (active === "workflows") {
+    return (
+      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3 text-xs">
+        <h3 className="text-sm font-semibold text-white">Workflow Automation (WF01–WF15 • {p.workflows.length} Configured)</h3>
+        <div className="grid gap-2.5 md:grid-cols-3">
+          {p.workflows.map((wf: any) => (
+            <div key={wf.code || wf.id} className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-indigo-300 font-semibold">{wf.code}</span>
+                <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase text-emerald-300">{wf.status || "ready"}</span>
+              </div>
+              <div className="font-medium text-white">{wf.name}</div>
+              <div className="text-slate-400">Trigger: {wf.trigger_type || "hybrid"} • Owner: {wf.owner_agent_code || wf.department_code || "OPS"}</div>
+            </div>
           ))}
         </div>
-      )}
+      </div>
+    );
+  }
+
+  if (active === "research") {
+    const rndAgents = p.agents.filter((a) => a.department_code === "RND");
+    return (
+      <div className="space-y-4 text-xs">
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+          <h3 className="text-sm font-semibold text-white">Research &amp; Innovation Workforce ({rndAgents.length} Agents)</h3>
+          <div className="grid gap-2.5 md:grid-cols-2">
+            {rndAgents.map((ag: any) => (
+              <div key={ag.agent_code} className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 flex items-center justify-between">
+                <div>
+                  <div className="font-mono text-indigo-300">{ag.agent_code} • {ag.execution_type}</div>
+                  <div className="font-medium text-white">{ag.name}</div>
+                  <div className="text-slate-400">Model: {ag.model_preference} • Cap: ₹{ag.monthly_budget_inr}/mo</div>
+                </div>
+                <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] uppercase text-emerald-300">{ag.is_paused ? "paused" : ag.status}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+          <h3 className="text-sm font-semibold text-white">OPC Corporate Structure &amp; Compliance Workstream ({p.opcItems.length})</h3>
+          {p.opcItems.map((opc: any) => (
+            <div key={opc.code || opc.id} className="rounded border border-slate-800 bg-slate-950/70 p-2.5 flex items-center justify-between">
+              <div>
+                <div className="font-semibold text-white">{opc.code} — {opc.title}</div>
+                <div className="text-slate-400">{opc.description}</div>
+              </div>
+              <span className="rounded bg-amber-950/60 border border-amber-700/50 px-2 py-0.5 text-[10px] uppercase text-amber-300">{opc.status}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (active === "models") {
+    return (
+      <div className="space-y-4 text-xs">
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+          <h3 className="text-sm font-semibold text-white">AI Model Router Providers ({p.providers.length})</h3>
+          <div className="grid gap-2.5 md:grid-cols-3">
+            {p.providers.map((pr: any) => (
+              <div key={pr.code} className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-indigo-300 font-semibold">{pr.code}</span>
+                  <span className={`rounded px-1.5 py-0.5 text-[10px] uppercase ${pr.is_enabled ? "bg-emerald-950/70 text-emerald-300" : "bg-slate-800 text-slate-400"}`}>
+                    {pr.is_enabled ? "enabled" : "disabled"}
+                  </span>
+                </div>
+                <div className="font-medium text-white">{pr.display_name || pr.code}</div>
+                <div className="text-slate-400">
+                  Credentials: {pr.has_valid_credentials ? "Configured" : "Standby"} • Limit: {pr.rate_limit_rpm ?? 60} RPM
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+          <h3 className="text-sm font-semibold text-white">Recent Model Execution &amp; Cache Savings ({p.modelUsage.length})</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-800 text-slate-400">
+                <tr><th className="p-2">Provider</th><th className="p-2">Model</th><th className="p-2">Tokens</th><th className="p-2">Cost ₹</th><th className="p-2">Latency</th><th className="p-2">Status</th></tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                {p.modelUsage.slice(0, 25).map((u: any, idx: number) => (
+                  <tr key={idx}>
+                    <td className="p-2 font-mono text-indigo-300">{u.provider_code}</td>
+                    <td className="p-2 text-white">{u.model_name}</td>
+                    <td className="p-2">{(u.prompt_tokens || 0) + (u.completion_tokens || 0)}</td>
+                    <td className="p-2">₹{u.actual_cost_inr}</td>
+                    <td className="p-2">{u.latency_ms} ms</td>
+                    <td className="p-2 text-emerald-300">{u.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (active === "audit") {
+    return (
+      <div className="space-y-4 text-xs">
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+          <h3 className="text-sm font-semibold text-white">Security Incidents ({p.incidents.length})</h3>
+          {p.incidents.length === 0 ? (
+            <p className="text-emerald-400">Zero active security incidents recorded.</p>
+          ) : (
+            p.incidents.map((inc: any, idx: number) => (
+              <div key={idx} className="rounded border border-rose-800 bg-rose-950/40 p-2.5 text-rose-200">{inc.title} ({inc.severity})</div>
+            ))
+          )}
+        </div>
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+          <h3 className="text-sm font-semibold text-white">Immutable Audit Trail ({p.auditLogs.length})</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-800 text-slate-400">
+                <tr><th className="p-2">Action</th><th className="p-2">Actor</th><th className="p-2">Resource</th><th className="p-2">Timestamp</th></tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                {p.auditLogs.slice(0, 30).map((log: any, idx: number) => (
+                  <tr key={log.id || idx}>
+                    <td className="p-2 font-mono text-indigo-300">{log.action}</td>
+                    <td className="p-2 text-white">{log.actor_type}:{log.actor_id}</td>
+                    <td className="p-2 text-slate-300">{log.resource_type} ({log.resource_id})</td>
+                    <td className="p-2 text-slate-400">{log.created_at}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+      <h3 className="text-sm font-semibold text-white">{active}</h3>
+      <p className="mt-3 text-xs text-slate-400">Select a division or submenu tab above.</p>
     </div>
   );
 }

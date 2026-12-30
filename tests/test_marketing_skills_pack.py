@@ -75,6 +75,14 @@ async def test_marketing_skills_pack_playbook_workflow_and_safe_importer(isolate
             assert wf_data["skill_code"] == "SKL-MKT-AI-SEO"
             assert wf_data["approval_id"]
 
+            # 3b. Verify empty/blank campaign name or topic is rejected with HTTP 422
+            blank_wf = await client.post(
+                "/api/v1/workflows/marketing-content",
+                params={"campaign_name": " ", "channel": "linkedin", "topic": " "},
+                headers=h01,
+            )
+            assert blank_wf.status_code == 422
+
             # 4. Verify ToolGatewayRule 'off' blocks disabled marketing skill cleanly
             blk = await client.put(
                 "/api/v1/paperclip/tool-gateway",

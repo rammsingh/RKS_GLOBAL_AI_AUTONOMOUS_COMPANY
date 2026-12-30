@@ -32,6 +32,8 @@ export default function CommandCenterPage() {
   const navigateTo = useCallback(
     (nextMod: ModuleId) => {
       if (nextMod === activeModule) return;
+      setStatusMsg("");
+      setErrorMsg("");
       setNavHistory((hist) => [...hist, activeModule].slice(-10));
       setActiveModule(nextMod);
     },
@@ -40,6 +42,8 @@ export default function CommandCenterPage() {
 
   const goBack = useCallback(() => {
     if (navHistory.length === 0) return;
+    setStatusMsg("");
+    setErrorMsg("");
     const previous = navHistory[navHistory.length - 1];
     setNavHistory((hist) => hist.slice(0, -1));
     setActiveModule(previous);
