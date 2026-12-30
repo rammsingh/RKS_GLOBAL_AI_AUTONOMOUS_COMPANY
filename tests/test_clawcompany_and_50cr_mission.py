@@ -107,9 +107,9 @@ async def test_clawcompany_upgrades_and_50cr_business_mission(isolated_db):
             purged = await client.post("/api/v1/enterprise/memory/purge", headers=h01)
             assert purged.json()["purged"] >= 1
 
-            # 3. 12 Reusable Skills & Durable Mission Lifecycle + Hierarchical Delegation + TAO Trace
+            # 3. 18+ Reusable Skills (12 Core + 6 High-Value Marketing Playbooks) & Durable Mission Lifecycle
             skills = (await client.get("/api/v1/enterprise/skills", headers=h01)).json()["skills"]
-            assert len(skills) == 12
+            assert len(skills) >= 18
 
             mission_res = await client.post(
                 "/api/v1/enterprise/missions",

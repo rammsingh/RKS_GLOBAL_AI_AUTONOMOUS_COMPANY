@@ -68,7 +68,9 @@ async def test_m02_m03_m04_workforce_departments_and_registry(isolated_db):
             assert (await client.post("/api/v1/agents/SAL-002/pause?paused=true", headers=h)).status_code == 200
             assert (await client.post("/api/v1/agents/SAL-002/pause?paused=false", headers=h)).status_code == 200
             skills = await client.get("/api/v1/enterprise/skills", headers=h)
-            assert skills.status_code == 200 and len(skills.json()["skills"]) == 12
+            skill_codes = {s["code"] for s in skills.json()["skills"]}
+            assert skills.status_code == 200 and len(skill_codes) >= 18
+            assert {"SKL-RESEARCH", "SKL-MARKETING", "SKL-MKT-AI-SEO", "SKL-MKT-COLD-EMAIL"}.issubset(skill_codes)
         finally:
             await client.__aexit__(None, None, None)
 

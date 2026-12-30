@@ -398,46 +398,133 @@ export function FourLayerMemoryAndSkillsPanel(
     performance: any[];
   }
 ) {
-  const [memForm, setMemForm] = useState({ title: "", raw_text: "", layer: "L3_KNOWLEDGE", partition: "decisions", access_scope: "internal" });
+  const [memForm, setMemForm] = useState({ title: "", raw_text: "", layer: "L3_KNOWLEDGE", partition: "decisions", access_scope: "internal", confidence_score: 0.7 });
+  const [signalForm, setSignalForm] = useState({ title: "", summary: "", url: "" });
+  const [skillDomainFilter, setSkillDomainFilter] = useState<string>("all");
+  const [importForm, setImportForm] = useState({ code: "", domain: "marketing", markdown_content: "" });
 
   if (p.mode === "memory") {
     return (
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs space-y-3">
-        <div className="font-semibold text-white">4-Layer Company Memory (L1 Session • L2 Archive • L3 Knowledge • L4 Founder Preferences)</div>
-        <div className="grid gap-2 sm:grid-cols-3">
-          <input value={memForm.title} onChange={(e) => setMemForm({ ...memForm, title: e.target.value })} placeholder="Memory Title" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
-          <select value={memForm.layer} onChange={(e) => setMemForm({ ...memForm, layer: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5">
-            <option value="L1_SESSION">L1_SESSION</option><option value="L2_ARCHIVE">L2_ARCHIVE</option><option value="L3_KNOWLEDGE">L3_KNOWLEDGE</option><option value="L4_PREFERENCE">L4_PREFERENCE</option>
-          </select>
-          <select value={memForm.access_scope} onChange={(e) => setMemForm({ ...memForm, access_scope: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5">
-            <option value="internal">Internal</option><option value="founder_only">Founder Only</option><option value="project_scoped">Project Scoped</option>
-          </select>
+      <div className="space-y-4 text-xs">
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+          <div className="font-semibold text-white">4-Layer Company Memory &amp; Confidence-Scored Learnings (L1–L4)</div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <input value={memForm.title} onChange={(e) => setMemForm({ ...memForm, title: e.target.value })} placeholder="Memory / Learning Title" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+            <select value={memForm.layer} onChange={(e) => setMemForm({ ...memForm, layer: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5">
+              <option value="L1_SESSION">L1_SESSION</option><option value="L2_ARCHIVE">L2_ARCHIVE</option><option value="L3_KNOWLEDGE">L3_KNOWLEDGE</option><option value="L4_PREFERENCE">L4_PREFERENCE</option>
+            </select>
+            <select value={memForm.access_scope} onChange={(e) => setMemForm({ ...memForm, access_scope: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5">
+              <option value="internal">Internal</option><option value="founder_only">Founder Only</option><option value="project_scoped">Project Scoped</option>
+            </select>
+          </div>
+          <textarea value={memForm.raw_text} onChange={(e) => setMemForm({ ...memForm, raw_text: e.target.value })} placeholder="Memory content (auto-deduplicated, versioned, secret-redacted)..." className="w-full rounded border border-slate-700 bg-slate-950 px-2 py-1.5" rows={2} />
+          <button onClick={() => postEnterprise(p, "/api/v1/enterprise/memory", memForm).catch((e) => p.setErrorMsg(e.message))} className="rounded bg-indigo-600 px-3 py-1.5 text-white">Store Versioned Memory</button>
+          <div className="space-y-1.5">
+            {(p.memoryEntries || []).slice(0, 12).map((m) => (
+              <div key={m.id} className="rounded border border-slate-800 bg-slate-950/60 p-2 flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-0.5 flex-1 min-w-[220px]">
+                  <div className="font-mono text-indigo-300">
+                    [{m.layer} / {m.partition}] v{m.version} • {m.title} • Conf: {Math.round((m.confidence_score ?? 0.7) * 100)}%
+                    {m.ceo_boosted && <span className="ml-2 rounded bg-emerald-900/60 px-1.5 py-0.5 text-[10px] text-emerald-300">CEO Boosted</span>}
+                  </div>
+                  <div className="text-slate-300">{m.summary}</div>
+                </div>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => postEnterprise(p, `/api/v1/enterprise/memory/${m.id}/learning`, { action: "boost" }).then(() => p.setStatusMsg(`Boosted confidence for "${m.title}"`)).catch((e) => p.setErrorMsg(e.message))}
+                    className="rounded border border-emerald-700/60 bg-emerald-950/50 px-2 py-1 text-[11px] text-emerald-300"
+                  >
+                    Boost +20%
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => postEnterprise(p, `/api/v1/enterprise/memory/${m.id}/learning`, { action: "dismiss" }).then(() => p.setStatusMsg(`Dismissed "${m.title}"`)).catch((e) => p.setErrorMsg(e.message))}
+                    className="rounded border border-rose-700/60 bg-rose-950/50 px-2 py-1 text-[11px] text-rose-300"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-        <textarea value={memForm.raw_text} onChange={(e) => setMemForm({ ...memForm, raw_text: e.target.value })} placeholder="Memory content (auto-deduplicated, versioned, secret-redacted)..." className="w-full rounded border border-slate-700 bg-slate-950 px-2 py-1.5" rows={2} />
-        <button onClick={() => postEnterprise(p, "/api/v1/enterprise/memory", memForm)} className="rounded bg-indigo-600 px-3 py-1.5 text-white">Store Versioned Memory</button>
-        <div className="space-y-1.5">
-          {(p.memoryEntries || []).slice(0, 10).map((m) => (
-            <div key={m.id} className="rounded border border-slate-800 bg-slate-950/60 p-2">
-              <div className="font-mono text-indigo-300">[{m.layer} / {m.partition}] v{m.version} • {m.title}</div>
-              <div className="text-slate-300">{m.summary}</div>
-            </div>
-          ))}
+
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+          <div className="font-semibold text-white">₹0 Deterministic Market Signal Pre-Filter (Wakes Paid Agents Only for Qualified Matches)</div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <input value={signalForm.title} onChange={(e) => setSignalForm({ ...signalForm, title: e.target.value })} placeholder="Signal Headline (e.g., Enterprise seeking Microsoft Fabric Migration)" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+            <input value={signalForm.summary} onChange={(e) => setSignalForm({ ...signalForm, summary: e.target.value })} placeholder="Short summary / RFP keywords" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+            <input value={signalForm.url} onChange={(e) => setSignalForm({ ...signalForm, url: e.target.value })} placeholder="Optional public HTTPS URL" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              postEnterprise(p, "/api/v1/enterprise/signals/prefilter", { signals: [signalForm], min_score: 0.3, store_qualified: true })
+                .then((res) => p.setStatusMsg(`₹0 Pre-Filter: ${res.qualified_count} qualified, ${res.skipped_count} filtered out`))
+                .catch((e) => p.setErrorMsg(e.message))
+            }
+            className="rounded bg-indigo-600 px-3 py-1.5 text-white"
+          >
+            Run ₹0 Signal Pre-Filter
+          </button>
         </div>
       </div>
     );
   }
 
+  const allSkills = p.skills || [];
+  const domains = Array.from(new Set(allSkills.map((s) => s.domain))).sort();
+  const visibleSkills = skillDomainFilter === "all" ? allSkills : allSkills.filter((s) => s.domain === skillDomainFilter);
+
   return (
     <div className="space-y-4 text-xs">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
-        <div className="font-semibold text-white">12-Domain Reusable Enterprise Skill &amp; Tool Registry ({(p.skills || []).length})</div>
+      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="font-semibold text-white">Reusable Enterprise Skill &amp; Tool Registry ({visibleSkills.length} / {allSkills.length})</div>
+          <div className="flex flex-wrap gap-1.5">
+            <button type="button" onClick={() => setSkillDomainFilter("all")} className={`rounded px-2 py-0.5 text-[11px] border ${skillDomainFilter === "all" ? "border-indigo-500 bg-indigo-600/30 text-white" : "border-slate-700 text-slate-300"}`}>All</button>
+            {domains.map((d) => (
+              <button key={d} type="button" onClick={() => setSkillDomainFilter(d)} className={`rounded px-2 py-0.5 text-[11px] border ${skillDomainFilter === d ? "border-indigo-500 bg-indigo-600/30 text-white" : "border-slate-700 text-slate-300"}`}>{d}</button>
+            ))}
+          </div>
+        </div>
         <div className="grid gap-2 sm:grid-cols-3">
-          {(p.skills || []).map((s) => (
+          {visibleSkills.map((s) => (
             <div key={s.code} className="rounded border border-slate-800 bg-slate-950/60 p-2.5">
               <div className="font-semibold text-white">{s.code} ({s.domain})</div>
-              <div className="text-slate-400">{s.name} • Risk: {s.risk_tier}</div>
+              <div className="text-slate-300">{s.name}</div>
+              <div className="mt-1 text-[11px] text-slate-400">Risk: {s.risk_tier} • HITL: {s.requires_approval ? "Required" : "Auto"}</div>
             </div>
           ))}
+        </div>
+        <div className="border-t border-slate-800 pt-3 space-y-2">
+          <div className="font-semibold text-indigo-300">Import Portable SKILL.md Playbook (Sandboxed — Shell Commands Auto-Stripped)</div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <input value={importForm.code} onChange={(e) => setImportForm({ ...importForm, code: e.target.value })} placeholder="Optional Skill Code (e.g., SKL-MKT-WEBINAR)" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+            <select value={importForm.domain} onChange={(e) => setImportForm({ ...importForm, domain: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5">
+              <option value="marketing">marketing</option><option value="crm">crm</option><option value="research">research</option><option value="data_analysis">data_analysis</option><option value="coding">coding</option><option value="qa">qa</option>
+            </select>
+          </div>
+          <textarea value={importForm.markdown_content} onChange={(e) => setImportForm({ ...importForm, markdown_content: e.target.value })} placeholder="Paste vetted SKILL.md frontmatter + playbook guidelines..." rows={3} className="w-full rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+          <button
+            type="button"
+            onClick={() =>
+              postEnterprise(p, "/api/v1/enterprise/skills/import-markdown", {
+                markdown_content: importForm.markdown_content,
+                code: importForm.code || null,
+                domain: importForm.domain,
+              })
+                .then((res) => {
+                  p.setStatusMsg(`Imported ${res.code} cleanly into sandboxed registry & L3 memory`);
+                  setImportForm({ code: "", domain: "marketing", markdown_content: "" });
+                })
+                .catch((e) => p.setErrorMsg(e.message || "Failed to import SKILL.md"))
+            }
+            className="rounded bg-indigo-600 px-3 py-1.5 text-white"
+          >
+            Sanitize &amp; Import SKILL.md
+          </button>
         </div>
       </div>
       <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">

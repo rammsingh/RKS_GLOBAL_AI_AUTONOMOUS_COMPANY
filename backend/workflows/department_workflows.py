@@ -13,9 +13,11 @@ from backend.approvals.service import create_approval_request
 from backend.budgeting.service import get_budget_status
 from backend.models.business import BusinessLead, Campaign, Customer, Document, KnowledgeChunk, Project, Proposal
 from backend.models.commercial import Quotation
+from backend.models.enterprise import MemoryEntry, SkillDefinition
 from backend.models.governance import Approval, AuditLog
 from backend.models.operations import Candidate, Invoice, JobOpening, SupportTicket
 from backend.models.orchestration import Task, TaskAssignment
+from backend.models.paperclip import ToolGatewayRule
 from backend.models.workforce import Agent
 from backend.routing.model_router import RoutingRequest, route_and_execute
 from backend.security.prompt_defense import isolate_untrusted_content
@@ -292,19 +294,49 @@ async def run_marketing_content_workflow(
     campaign_name: str,
     channel: str,
     topic: str,
+    skill_code: str = "SKL-MARKETING",
 ) -> dict[str, Any]:
-    """Workflow #7: MKT-005/006/008 draft content & Campaign, gated by social_publish HITL."""
+    """Workflow #7: MKT-005/006/008 draft content using selected Skill playbook & Campaign, gated by social_publish HITL."""
     mkt006 = await db.scalar(select(Agent).where(Agent.tenant_id == tenant_id, Agent.agent_code == "MKT-006"))
     if not mkt006:
         raise RuntimeError("Marketing agents not seeded.")
+
+    resolved_code = (skill_code or "SKL-MARKETING").upper()
+    skill = await db.scalar(
+        select(SkillDefinition).where(SkillDefinition.tenant_id == tenant_id, SkillDefinition.code == resolved_code)
+    )
+    gw_rule = await db.scalar(
+        select(ToolGatewayRule).where(
+            ToolGatewayRule.tenant_id == tenant_id,
+            ToolGatewayRule.agent_code.in_(["*", "MKT-006"]),
+            ToolGatewayRule.tool_name == resolved_code,
+        )
+    )
+    if gw_rule and gw_rule.policy == "off":
+        raise RuntimeError(f"Skill '{resolved_code}' is disabled by Tool Gateway policy.")
+
+    playbook_entry = await db.scalar(
+        select(MemoryEntry)
+        .where(
+            MemoryEntry.tenant_id == tenant_id,
+            MemoryEntry.title == f"SKILL:{resolved_code}",
+            MemoryEntry.is_active.is_(True),
+            MemoryEntry.deleted_at.is_(None),
+        )
+        .order_by(MemoryEntry.version.desc())
+    )
+    playbook_text = (playbook_entry.raw_text or playbook_entry.summary_text) if playbook_entry else (skill.description if skill else "")
 
     res = await route_and_execute(
         db,
         tenant_id,
         RoutingRequest(
-            objective=f"Draft {channel} campaign content for {topic}",
-            system_instructions="Draft B2B consulting campaign copy for RKS Global AI.",
-            user_payload=isolate_untrusted_content(f"Campaign={campaign_name}, Topic={topic}", source="marketing_brief"),
+            objective=f"Draft {channel} campaign content for {topic} using {resolved_code}",
+            system_instructions=f"Draft B2B consulting campaign copy for RKS Global AI applying skill {resolved_code}. Playbook: {playbook_text[:800]}",
+            user_payload=isolate_untrusted_content(
+                f"Campaign={campaign_name}, Channel={channel}, Topic={topic}, Skill={resolved_code}",
+                source="marketing_brief",
+            ),
             intelligence_level="standard",
             complexity="low",
             agent_id=mkt006.id,
@@ -317,7 +349,7 @@ async def run_marketing_content_workflow(
         channel=channel,
         status="pending_approval",
         budget_inr=0.0,
-        content_draft=res.output_text,
+        content_draft=f"[{resolved_code}] {res.output_text}",
     )
     db.add(campaign)
     await db.flush()
@@ -326,13 +358,13 @@ async def run_marketing_content_workflow(
         db=db,
         tenant_id=tenant_id,
         requesting_agent=mkt006,
-        requested_action=f"Publish {channel} campaign: {campaign_name}",
+        requested_action=f"Publish {channel} campaign ({resolved_code}): {campaign_name}",
         action_category="social_publish",
         business_reason="External social publishing requires Marketing/Founder approval.",
-        supporting_data={"campaign_id": campaign.id, "channel": channel, "draft": res.output_text},
+        supporting_data={"campaign_id": campaign.id, "channel": channel, "skill_code": resolved_code, "draft": campaign.content_draft},
     )
     await db.commit()
-    return {"campaign_id": campaign.id, "status": campaign.status, "approval_id": approval.id}
+    return {"campaign_id": campaign.id, "status": campaign.status, "approval_id": approval.id, "skill_code": resolved_code}
 
 
 async def run_recruitment_screening_workflow(

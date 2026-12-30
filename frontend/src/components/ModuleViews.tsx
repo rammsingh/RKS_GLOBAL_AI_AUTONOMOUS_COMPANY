@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { API_BASE, ModuleId } from "@/lib/api";
+import { API_BASE, apiFetch, ModuleId } from "@/lib/api";
 import { GstCalendarSection, HiringJdSection, OfferLettersSection } from "@/components/AdminHrWorkspace";
 import {
   DeliveryMilestonesAndCustomerSuccessPanel,
@@ -86,7 +86,9 @@ export function ModuleContent(p: ModuleProps) {
   const [kbContent, setKbContent] = useState("");
   const [tixForm, setTixForm] = useState({ requester_name: "", requester_contact: "", channel: "email", subject: "", description: "" });
   const [invSubtotal, setInvSubtotal] = useState("100000");
-  const [campForm, setCampForm] = useState({ campaign_name: "", channel: "linkedin", topic: "" });
+  const [campForm, setCampForm] = useState({ campaign_name: "", channel: "linkedin", topic: "", skill_code: "SKL-MKT-AI-SEO" });
+  const [skillPlaybook, setSkillPlaybook] = useState<{ code: string; name?: string; playbook: string; requires_approval?: boolean; risk_tier?: string } | null>(null);
+  const [loadingPlaybook, setLoadingPlaybook] = useState(false);
   const [projForm, setProjForm] = useState({ name: "", department_code: "DEV", scope_summary: "" });
   const [hrForm, setHrForm] = useState({ job_title: "Senior Fabric Engineer", department_code: "DAT", candidate_name: "", candidate_email: "", resume_text: "" });
   const [empForm, setEmpForm] = useState({ full_name: "", email: "", password: "", seat_code: "H03" });
@@ -419,16 +421,95 @@ export function ModuleContent(p: ModuleProps) {
   }
 
   if (active === "marketing") {
+    const mktSkills = (p.entData?.skills || []).filter((s: any) => s.domain === "marketing");
+    const loadPlaybook = async (code: string) => {
+      if (!code || !p.token) return;
+      setLoadingPlaybook(true);
+      try {
+        const res = await apiFetch(`/api/v1/enterprise/skills/${encodeURIComponent(code)}/playbook`, {}, p.token);
+        setSkillPlaybook(res);
+      } catch (err: any) {
+        p.setErrorMsg(err.message || "Failed to load marketing skill playbook");
+      } finally {
+        setLoadingPlaybook(false);
+      }
+    };
     return (
       <div className="space-y-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs">
-          <div className="flex justify-between"><span className="font-semibold text-white">RKS AI Media Studio 2.0 (Independent App):</span><span>{p.mediaStatus?.reachable ? "Reachable" : "Offline / Standby"}</span></div>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            <input value={campForm.campaign_name} onChange={(e) => setCampForm({ ...campForm, campaign_name: e.target.value })} placeholder="Campaign Name" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
-            <input value={campForm.channel} onChange={(e) => setCampForm({ ...campForm, channel: e.target.value })} placeholder="Channel (linkedin/instagram)" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
-            <input value={campForm.topic} onChange={(e) => setCampForm({ ...campForm, topic: e.target.value })} placeholder="Topic" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="font-semibold text-white">Marketing Skill Frameworks &amp; RKS AI Media Studio 2.0</span>
+              <span className="ml-2 text-slate-400">• Media Studio: {p.mediaStatus?.reachable ? "Reachable" : "Offline / Standby"}</span>
+            </div>
+            <span className="rounded bg-indigo-950/80 border border-indigo-700/50 px-2 py-0.5 text-[11px] text-indigo-300">
+              {mktSkills.length} Active Marketing Skills (Sandboxed + HITL Gated)
+            </span>
           </div>
-          <button onClick={() => p.onAction("create_campaign", campForm)} className="mt-2 rounded bg-indigo-600 px-3 py-1.5 text-white">Draft Campaign (HITL Publish Gate)</button>
+
+          {mktSkills.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {mktSkills.map((sk: any) => {
+                const selected = campForm.skill_code === sk.code;
+                return (
+                  <button
+                    key={sk.code}
+                    type="button"
+                    onClick={() => {
+                      setCampForm({ ...campForm, skill_code: sk.code });
+                      loadPlaybook(sk.code);
+                    }}
+                    className={`rounded border px-2 py-1 text-[11px] transition ${
+                      selected
+                        ? "border-indigo-500 bg-indigo-600/30 text-white"
+                        : "border-slate-700 bg-slate-950/70 text-slate-300 hover:border-slate-500"
+                    }`}
+                  >
+                    {sk.code}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="grid gap-2 sm:grid-cols-4">
+            <select
+              value={campForm.skill_code}
+              onChange={(e) => setCampForm({ ...campForm, skill_code: e.target.value })}
+              className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5"
+            >
+              {mktSkills.length > 0 ? (
+                mktSkills.map((sk: any) => (
+                  <option key={sk.code} value={sk.code}>
+                    {sk.code} — {sk.name}
+                  </option>
+                ))
+              ) : (
+                <option value="SKL-MARKETING">SKL-MARKETING</option>
+              )}
+            </select>
+            <input value={campForm.campaign_name} onChange={(e) => setCampForm({ ...campForm, campaign_name: e.target.value })} placeholder="Campaign Name" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+            <input value={campForm.channel} onChange={(e) => setCampForm({ ...campForm, channel: e.target.value })} placeholder="Channel (linkedin/instagram/email/seo)" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+            <input value={campForm.topic} onChange={(e) => setCampForm({ ...campForm, topic: e.target.value })} placeholder="Topic / Offer (e.g., Microsoft Fabric AEO)" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => p.onAction("create_campaign", campForm)} className="rounded bg-indigo-600 px-3 py-1.5 text-white">
+              Draft Campaign with Selected Skill (HITL Publish Gate)
+            </button>
+            <button type="button" onClick={() => loadPlaybook(campForm.skill_code)} className="rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200 hover:border-slate-500">
+              {loadingPlaybook ? "Loading Playbook..." : "Inspect Skill Playbook"}
+            </button>
+          </div>
+
+          {skillPlaybook && (
+            <div className="rounded-lg border border-indigo-900/60 bg-slate-950/80 p-3 space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono font-semibold text-indigo-300">{skillPlaybook.code} — {skillPlaybook.name}</span>
+                <span className="text-[11px] text-slate-400">Risk: {skillPlaybook.risk_tier} • HITL Approval: {skillPlaybook.requires_approval ? "Required" : "Optional"}</span>
+              </div>
+              <p className="text-slate-300 whitespace-pre-wrap">{skillPlaybook.playbook}</p>
+            </div>
+          )}
         </div>
         <div className="space-y-2 text-xs">
           {p.campaigns.map((c) => (

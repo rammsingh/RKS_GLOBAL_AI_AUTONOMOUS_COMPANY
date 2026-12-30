@@ -745,10 +745,14 @@ async def trigger_marketing_content(
     campaign_name: str,
     channel: str,
     topic: str,
+    skill_code: str = "SKL-MARKETING",
     principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
     db: AsyncSession = Depends(get_db),
 ):
-    return await run_marketing_content_workflow(db, principal.tenant_id, campaign_name, channel, topic)
+    try:
+        return await run_marketing_content_workflow(db, principal.tenant_id, campaign_name, channel, topic, skill_code=skill_code)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=403 if "disabled" in str(exc).lower() else 400, detail=str(exc)) from exc
 
 
 @router.post("/workflows/recruitment")

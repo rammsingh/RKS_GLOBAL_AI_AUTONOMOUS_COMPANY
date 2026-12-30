@@ -28,7 +28,14 @@ from backend.models.enterprise import (
 from backend.models.governance import AuditLog, CostLedger
 from backend.models.operations import Invoice
 from backend.models.workforce import Agent
-from backend.orchestration.memory_service import purge_expired_memory, retrieve_mission_context, store_memory_entry
+from backend.orchestration.memory_service import (
+    decide_memory_learning,
+    purge_expired_memory,
+    retrieve_mission_context,
+    store_memory_entry,
+)
+from backend.orchestration.signal_prefilter import prefilter_signals_zero_cost
+from backend.orchestration.skill_importer import import_skill_markdown
 from backend.orchestration.mission_engine import (
     compute_agent_performance,
     decide_mission,
@@ -65,6 +72,23 @@ class MemoryCreateRequest(BaseModel):
     customer_id: str | None = None
     project_id: str | None = None
     retention_days: int | None = None
+    confidence_score: float = Field(default=0.7, ge=0.0, le=1.0)
+
+
+class MemoryLearningActionRequest(BaseModel):
+    action: str = Field(..., pattern="^(boost|dismiss)$")
+
+
+class SignalPrefilterItem(BaseModel):
+    title: str = Field(..., min_length=2, max_length=240)
+    summary: str = Field(default="", max_length=2000)
+    url: str = Field(default="", max_length=500)
+
+
+class SignalPrefilterRequest(BaseModel):
+    signals: list[SignalPrefilterItem] = Field(..., min_length=1, max_length=50)
+    min_score: float = Field(default=0.35, ge=0.0, le=1.0)
+    store_qualified: bool = True
 
 
 class EngineUpdateRequest(BaseModel):
@@ -138,6 +162,14 @@ class ClientSuccessUpsert(BaseModel):
 class RoadmapUpdateRequest(BaseModel):
     status: str = Field(..., pattern="^(pending|in_progress|completed|blocked)$")
     evidence_summary: str = ""
+
+
+class SkillMarkdownImportRequest(BaseModel):
+    markdown_content: str = Field(..., min_length=20, max_length=30000)
+    code: str | None = Field(default=None, max_length=48)
+    domain: str | None = Field(default=None, max_length=48)
+    allowed_departments: list[str] | None = None
+    requires_approval: bool | None = None
 
 
 # --- 1. Revenue Command Center (₹50 Crore Business Mission) ---
@@ -851,6 +883,8 @@ async def list_company_memory(
                 "customer_id": r.customer_id,
                 "project_id": r.project_id,
                 "token_estimate": r.token_estimate,
+                "confidence_score": float((r.provenance_json or {}).get("confidence_score", 0.7)),
+                "ceo_boosted": bool((r.provenance_json or {}).get("ceo_boosted", False)),
             }
             for r in rows
         ]
@@ -877,9 +911,39 @@ async def create_company_memory(
         access_scope=body.access_scope,
         provenance={"user_id": principal.user_id},
         retention_days=body.retention_days,
+        confidence_score=body.confidence_score,
     )
     await db.commit()
     return res
+
+
+@router.post("/enterprise/memory/{memory_id}/learning")
+async def decide_memory_learning_endpoint(
+    memory_id: str,
+    body: MemoryLearningActionRequest,
+    principal: AuthenticatedPrincipal = Depends(require_permission("approvals:decide")),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        return await decide_memory_learning(db, principal.tenant_id, principal.user_id, memory_id, body.action)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/enterprise/signals/prefilter")
+async def prefilter_signals_endpoint(
+    body: SignalPrefilterRequest,
+    principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
+    db: AsyncSession = Depends(get_db),
+):
+    return await prefilter_signals_zero_cost(
+        db=db,
+        tenant_id=principal.tenant_id,
+        actor_user_id=principal.user_id,
+        signals=[s.model_dump() for s in body.signals],
+        min_score=body.min_score,
+        store_qualified=body.store_qualified,
+    )
 
 
 @router.post("/enterprise/memory/purge")
@@ -894,10 +958,22 @@ async def purge_memory_endpoint(
 
 @router.get("/enterprise/skills")
 async def list_enterprise_skills(
+    domain: str | None = Query(default=None),
+    q: str | None = Query(default=None, max_length=120),
     principal: AuthenticatedPrincipal = Depends(require_permission("agents:read")),
     db: AsyncSession = Depends(get_db),
 ):
-    rows = (await db.scalars(select(SkillDefinition).where(SkillDefinition.tenant_id == principal.tenant_id).order_by(SkillDefinition.domain, SkillDefinition.code))).all()
+    stmt = select(SkillDefinition).where(SkillDefinition.tenant_id == principal.tenant_id)
+    if domain:
+        stmt = stmt.where(SkillDefinition.domain == domain.lower())
+    rows = (await db.scalars(stmt.order_by(SkillDefinition.domain, SkillDefinition.code))).all()
+    if q and q.strip():
+        needle = q.strip().lower()
+        rows = [
+            s
+            for s in rows
+            if needle in s.code.lower() or needle in s.name.lower() or needle in s.description.lower() or needle in s.domain.lower()
+        ]
     return {
         "skills": [
             {
@@ -910,10 +986,68 @@ async def list_enterprise_skills(
                 "requires_approval": s.requires_approval,
                 "risk_tier": s.risk_tier,
                 "is_sandboxed": s.is_sandboxed,
+                "handler_name": s.handler_name,
             }
             for s in rows
         ]
     }
+
+
+@router.get("/enterprise/skills/{skill_code}/playbook")
+async def get_enterprise_skill_playbook(
+    skill_code: str,
+    principal: AuthenticatedPrincipal = Depends(require_permission("agents:read")),
+    db: AsyncSession = Depends(get_db),
+):
+    code = skill_code.upper()
+    skill = await db.scalar(
+        select(SkillDefinition).where(SkillDefinition.tenant_id == principal.tenant_id, SkillDefinition.code == code)
+    )
+    if not skill:
+        raise HTTPException(status_code=404, detail=f"Skill '{code}' not found")
+    mem = await db.scalar(
+        select(MemoryEntry)
+        .where(
+            MemoryEntry.tenant_id == principal.tenant_id,
+            MemoryEntry.title == f"SKILL:{code}",
+            MemoryEntry.is_active.is_(True),
+            MemoryEntry.deleted_at.is_(None),
+        )
+        .order_by(MemoryEntry.version.desc())
+    )
+    return {
+        "code": skill.code,
+        "name": skill.name,
+        "domain": skill.domain,
+        "description": skill.description,
+        "allowed_departments": skill.allowed_departments_json,
+        "requires_approval": skill.requires_approval,
+        "risk_tier": skill.risk_tier,
+        "is_sandboxed": skill.is_sandboxed,
+        "playbook": (mem.raw_text or mem.summary_text) if mem else skill.description,
+        "memory_entry_id": mem.id if mem else None,
+    }
+
+
+@router.post("/enterprise/skills/import-markdown", status_code=status.HTTP_201_CREATED)
+async def import_skill_markdown_endpoint(
+    body: SkillMarkdownImportRequest,
+    principal: AuthenticatedPrincipal = Depends(require_permission("agents:manage")),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        return await import_skill_markdown(
+            db=db,
+            tenant_id=principal.tenant_id,
+            actor_user_id=principal.user_id,
+            markdown_text=body.markdown_content,
+            code=body.code,
+            domain=body.domain,
+            allowed_departments=body.allowed_departments,
+            requires_approval=body.requires_approval,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.get("/enterprise/performance")

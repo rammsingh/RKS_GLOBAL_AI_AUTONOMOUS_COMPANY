@@ -1,6 +1,7 @@
 """Provider-independent AI Model Router with atomic budget reservation & graceful fallback."""
 
 from dataclasses import dataclass
+import hashlib
 import time
 from typing import Any
 
@@ -29,6 +30,7 @@ class RoutingRequest:
     department_id: str | None = None
     agent_run_id: str | None = None
     is_critical: bool = False
+    use_cache: bool = True
 
 
 @dataclass
@@ -41,6 +43,17 @@ class RoutingResult:
     actual_cost_inr: float
     latency_ms: int
     fallback_used: bool
+    cache_hit: bool = False
+
+
+_ROUTER_RESPONSE_CACHE: dict[str, tuple[float, RoutingResult]] = {}
+_CACHE_TTL_SECONDS = 900.0
+_CACHE_MAX_ENTRIES = 256
+
+
+def clear_router_cache() -> None:
+    """Clear in-memory LLM response cache."""
+    _ROUTER_RESPONSE_CACHE.clear()
 
 
 def _estimate_cost_inr(provider_code: str, max_tokens: int) -> float:
@@ -156,9 +169,47 @@ def select_candidate_chain(req: RoutingRequest) -> list[tuple[str, str]]:
 async def route_and_execute(
     db: AsyncSession, tenant_id: str, req: RoutingRequest
 ) -> RoutingResult:
-    """Select an authorized configured provider, reserve budget atomically, execute, and record usage."""
+    """Select an authorized configured provider, check response cache, reserve budget atomically, execute, and record usage."""
     settings = get_settings()
     candidates = select_candidate_chain(req)
+
+    cache_key: str | None = None
+    if req.use_cache and req.data_sensitivity != "confidential":
+        raw_key = f"{settings.database_url}|{tenant_id}|{req.intelligence_level}|{req.complexity}|{req.system_instructions}|{req.user_payload}"
+        cache_key = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
+        cached_item = _ROUTER_RESPONSE_CACHE.get(cache_key)
+        if cached_item:
+            expires_at, cached_res = cached_item
+            if time.monotonic() < expires_at:
+                db.add(
+                    ModelUsage(
+                        tenant_id=tenant_id,
+                        agent_run_id=req.agent_run_id,
+                        agent_id=req.agent_id,
+                        department_id=req.department_id,
+                        provider_code="cache",
+                        model_name=cached_res.model_name,
+                        prompt_tokens=0,
+                        completion_tokens=0,
+                        estimated_cost_inr=0.0,
+                        actual_cost_inr=0.0,
+                        latency_ms=1,
+                        status="cache_hit",
+                    )
+                )
+                await db.flush()
+                return RoutingResult(
+                    provider_code=cached_res.provider_code,
+                    model_name=cached_res.model_name,
+                    output_text=cached_res.output_text,
+                    prompt_tokens=0,
+                    completion_tokens=0,
+                    actual_cost_inr=0.0,
+                    latency_ms=1,
+                    fallback_used=False,
+                    cache_hit=True,
+                )
+            _ROUTER_RESPONSE_CACHE.pop(cache_key, None)
 
     # Check configured providers in DB
     providers = {
@@ -255,7 +306,7 @@ async def route_and_execute(
                 )
             )
             await db.flush()
-            return RoutingResult(
+            result = RoutingResult(
                 provider_code=provider_code,
                 model_name=model_name,
                 output_text=out_text,
@@ -264,7 +315,13 @@ async def route_and_execute(
                 actual_cost_inr=actual_inr,
                 latency_ms=latency_ms,
                 fallback_used=fallback_used,
+                cache_hit=False,
             )
+            if cache_key and out_text.strip():
+                if len(_ROUTER_RESPONSE_CACHE) >= _CACHE_MAX_ENTRIES:
+                    _ROUTER_RESPONSE_CACHE.pop(next(iter(_ROUTER_RESPONSE_CACHE)))
+                _ROUTER_RESPONSE_CACHE[cache_key] = (time.monotonic() + _CACHE_TTL_SECONDS, result)
+            return result
         except Exception as exc:
             last_error = str(exc)
             await reconcile_budget(db, reservation_id, 0.0)

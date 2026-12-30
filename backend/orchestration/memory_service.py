@@ -77,6 +77,8 @@ async def store_memory_entry(
     provenance: dict[str, Any] | None = None,
     retention_days: int | None = None,
     sync_to_knowledge_base: bool = True,
+    confidence_score: float = 0.7,
+    tags: list[str] | None = None,
 ) -> dict[str, Any]:
     """Store a versioned, deduplicated, access-scoped entry across L1-L4 company memory."""
     safe_raw = redact_sensitive_text(raw_text)
@@ -145,7 +147,14 @@ async def store_memory_entry(
         project_id=project_id,
         customer_id=customer_id,
         access_scope=access_scope,
-        provenance_json={**(provenance or {}), "injection_signals": injections},
+        provenance_json={
+            **(provenance or {}),
+            "injection_signals": injections,
+            "confidence_score": round(max(0.0, min(1.0, float(confidence_score))), 3),
+            "ceo_boosted": False,
+            "usage_count": 0,
+            "tags": tags or [],
+        },
         token_estimate=max(1, len(summary.split())),
         retention_until=retention_until,
     )
@@ -221,17 +230,22 @@ async def retrieve_mission_context(
     rows = (await db.scalars(stmt)).all()
     q_words = set((query or "").lower().split())
 
-    def _score(m: MemoryEntry) -> tuple[int, int]:
-        layer_weight = {"L4_PREFERENCE": 4, "L3_KNOWLEDGE": 3, "L1_SESSION": 2, "L2_ARCHIVE": 1}.get(m.layer, 0)
+    def _score(m: MemoryEntry) -> tuple[float, int]:
+        layer_weight = {"L4_PREFERENCE": 4.0, "L3_KNOWLEDGE": 3.0, "L1_SESSION": 2.0, "L2_ARCHIVE": 1.0}.get(m.layer, 0.0)
         text_words = set(f"{m.title} {m.summary_text}".lower().split())
         overlap = len(q_words & text_words)
-        return (layer_weight * 2 + overlap, m.version)
+        prov = m.provenance_json or {}
+        conf = float(prov.get("confidence_score", 0.7))
+        boost_bonus = 2.0 if prov.get("ceo_boosted") else 0.0
+        return (layer_weight * 2.0 + overlap + conf * 2.0 + boost_bonus, m.version)
 
+    rows = [m for m in rows if float((m.provenance_json or {}).get("confidence_score", 0.7)) > 0.05]
     rows.sort(key=_score, reverse=True)
     selected: list[dict[str, Any]] = []
     tokens_used = 0
     for m in rows:
         est = max(1, m.token_estimate)
+        prov = m.provenance_json or {}
         if m.layer == "L4_PREFERENCE" or (tokens_used + est <= token_budget):
             selected.append(
                 {
@@ -242,6 +256,8 @@ async def retrieve_mission_context(
                     "summary": m.summary_text,
                     "version": m.version,
                     "token_estimate": est,
+                    "confidence_score": float(prov.get("confidence_score", 0.7)),
+                    "ceo_boosted": bool(prov.get("ceo_boosted", False)),
                 }
             )
             tokens_used += est
@@ -249,6 +265,61 @@ async def retrieve_mission_context(
                 break
 
     return {"tokens_used": tokens_used, "token_budget": token_budget, "entries": selected}
+
+
+async def decide_memory_learning(
+    db: AsyncSession,
+    tenant_id: str,
+    actor_user_id: str,
+    memory_id: str,
+    action: str,
+) -> dict[str, Any]:
+    """Founder/Manager boost (+0.2 confidence) or dismiss (archive low-value learning)."""
+    entry = await db.scalar(
+        select(MemoryEntry).where(
+            MemoryEntry.tenant_id == tenant_id,
+            MemoryEntry.id == memory_id,
+            MemoryEntry.deleted_at.is_(None),
+        )
+    )
+    if not entry:
+        raise ValueError("Memory entry not found")
+
+    prov = dict(entry.provenance_json or {})
+    old_conf = float(prov.get("confidence_score", 0.7))
+    if action == "boost":
+        new_conf = round(min(0.99, old_conf + 0.2), 3)
+        prov["confidence_score"] = new_conf
+        prov["ceo_boosted"] = True
+        entry.is_active = True
+    elif action == "dismiss":
+        new_conf = 0.0
+        prov["confidence_score"] = 0.0
+        prov["ceo_boosted"] = False
+        entry.is_active = False
+    else:
+        raise ValueError("Unsupported learning action")
+
+    entry.provenance_json = prov
+    db.add(
+        AuditLog(
+            tenant_id=tenant_id,
+            actor_type="user",
+            actor_id=actor_user_id,
+            action=f"memory_learning.{action}",
+            resource_type="memory_entry",
+            resource_id=entry.id,
+            metadata_json={"old_confidence": old_conf, "new_confidence": new_conf},
+        )
+    )
+    await db.commit()
+    return {
+        "id": entry.id,
+        "action": action,
+        "confidence_score": new_conf,
+        "ceo_boosted": bool(prov.get("ceo_boosted", False)),
+        "is_active": entry.is_active,
+    }
 
 
 async def purge_expired_memory(db: AsyncSession, tenant_id: str) -> int:

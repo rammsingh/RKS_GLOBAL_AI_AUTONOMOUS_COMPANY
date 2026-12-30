@@ -55,9 +55,21 @@ _WORKSTREAM_ROUTING: dict[str, tuple[str, list[str], str]] = {
 
 def _route_workstream(objective: str) -> tuple[str, list[str], str]:
     text = (objective or "").lower()
+    if any(k in text for k in ["cold email", "outbound email", "email sequence"]):
+        return ("SAL", ["SAL-009", "SAL-010", "MKT-002"], "SKL-MKT-COLD-EMAIL")
+    if any(k in text for k in ["seo", "schema", "perplexity", "ai search", "aeo"]):
+        return ("MKT", ["MKT-004", "MKT-005", "MKT-002"], "SKL-MKT-AI-SEO")
+    if any(k in text for k in ["battlecard", "competitor alternative", "positioning vs"]):
+        return ("MKT", ["MKT-003", "RND-004", "SAL-011"], "SKL-MKT-COMPETITOR")
+    if any(k in text for k in ["pricing page", "cro", "churn prevention", "conversion rate"]):
+        return ("MKT", ["MKT-002", "SAL-013", "SUP-010"], "SKL-MKT-PRICING-CRO")
+    if any(k in text for k in ["copywriting", "marketing psychology", "messaging framework"]):
+        return ("MKT", ["MKT-002", "MKT-005", "SAL-011"], "SKL-MKT-PSYCHOLOGY")
+    if any(k in text for k in ["linkedin", "instagram", "reel", "social content", "media studio"]):
+        return ("MKT", ["MKT-006", "MKT-007", "MKT-008"], "SKL-MKT-SOCIAL")
     if any(k in text for k in ["sales", "lead", "quote", "proposal", "deal", "revenue"]):
         return _WORKSTREAM_ROUTING["sales"]
-    if any(k in text for k in ["marketing", "campaign", "seo", "linkedin", "reel", "media"]):
+    if any(k in text for k in ["marketing", "campaign"]):
         return _WORKSTREAM_ROUTING["marketing"]
     if any(k in text for k in ["fabric", "power bi", "sql", "data", "etl", "ssrs"]):
         return _WORKSTREAM_ROUTING["data"]
@@ -174,6 +186,7 @@ async def _run_think_act_observe(
     version = await db.scalar(
         select(AgentVersion).where(AgentVersion.agent_id == agent.id, AgentVersion.is_current.is_(True))
     )
+    is_specialist = step.delegation_tier == "specialist"
     res = await route_and_execute(
         db=db,
         tenant_id=tenant_id,
@@ -183,8 +196,8 @@ async def _run_think_act_observe(
             user_payload=f"Context:\n{context_summary}\n\nTask:\n{objective}",
             intelligence_level="deterministic" if agent.model_preference == "deterministic" else "standard",
             complexity="low" if agent.model_preference == "deterministic" else "medium",
-            max_token_budget=1200,
-            max_cost_inr=min(10.0, budget_remaining),
+            max_token_budget=550 if is_specialist else 900,
+            max_cost_inr=min(6.0 if is_specialist else 10.0, budget_remaining),
             agent_id=agent.id,
             department_id=agent.department_id,
         ),
