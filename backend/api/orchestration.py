@@ -10,6 +10,7 @@ from backend.api.schemas import CeoObjectiveRequest, SalesToQuotationRequest
 from backend.core.database import get_db
 from backend.models.orchestration import Task, WorkflowDefinition
 from backend.orchestration.ai_ceo import orchestrate_objective
+from backend.orchestration.paperclip_service import can_principal_view_task
 from backend.orchestration.queue_engine import recover_interrupted_runs
 from backend.orchestration.scheduler import (
     emit_business_event,
@@ -53,7 +54,11 @@ async def list_tasks(
     stmt = select(Task).where(Task.tenant_id == principal.tenant_id, Task.deleted_at.is_(None))
     if status_filter:
         stmt = stmt.where(Task.status == status_filter)
-    tasks = (await db.scalars(stmt.order_by(Task.created_at.desc()).limit(100))).all()
+    tasks = [
+        t
+        for t in (await db.scalars(stmt.order_by(Task.created_at.desc()).limit(100))).all()
+        if can_principal_view_task(t, principal.is_founder, principal.seats, principal.user_id)
+    ]
     return {
         "total": len(tasks),
         "tasks": [
@@ -64,6 +69,9 @@ async def list_tasks(
                 "status": t.status,
                 "priority": t.priority,
                 "parent_task_id": t.parent_task_id,
+                "checkout_run_id": t.checkout_run_id,
+                "checkout_worker_id": t.checkout_worker_id,
+                "is_private": t.is_private,
                 "created_at": t.created_at.isoformat(),
             }
             for t in tasks

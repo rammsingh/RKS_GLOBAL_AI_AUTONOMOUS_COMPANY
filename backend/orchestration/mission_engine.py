@@ -14,6 +14,7 @@ from backend.models.enterprise import Mission, MissionStep, SkillDefinition
 from backend.models.governance import Approval, AuditLog, CostLedger, Incident, ModelUsage
 from backend.models.identity import Department, SystemSetting
 from backend.models.orchestration import AgentMessage, AgentRun, Task, TaskAssignment
+from backend.models.paperclip import ToolGatewayRule
 from backend.models.workforce import Agent, AgentTool, AgentVersion
 from backend.orchestration.memory_service import retrieve_mission_context, store_memory_entry
 from backend.orchestration.queue_engine import execute_run_with_retry, run_bounded_batch
@@ -138,12 +139,34 @@ async def _run_think_act_observe(
         step.tao_trace_json = trace
         return {"status": "escalated", "trace": trace}
 
+    gw_specific = await db.scalar(
+        select(ToolGatewayRule).where(
+            ToolGatewayRule.tenant_id == tenant_id,
+            ToolGatewayRule.agent_code == agent.agent_code,
+            ToolGatewayRule.tool_name == selected_skill,
+        )
+    )
+    gw_wild = None if gw_specific else await db.scalar(
+        select(ToolGatewayRule).where(
+            ToolGatewayRule.tenant_id == tenant_id,
+            ToolGatewayRule.agent_code == "*",
+            ToolGatewayRule.tool_name == selected_skill,
+        )
+    )
+    gateway_policy = (gw_specific or gw_wild).policy if (gw_specific or gw_wild) else "allowed"
+    if gateway_policy == "off":
+        trace.append({"phase": "CHECK_PERMISSION", "status": "denied", "reason": f"Tool Gateway blocked '{selected_skill}' (policy=off)"})
+        step.status = "escalated"
+        step.tao_trace_json = trace
+        return {"status": "escalated", "trace": trace}
+
     trace.append({
         "phase": "CHECK_PERMISSION",
         "status": "allowed",
         "permission_level": agent.permission_level,
         "enabled_tools": len(agent_tools),
         "skill_authorized": skill_authorized,
+        "gateway_policy": gateway_policy,
         "sandboxed": skill.is_sandboxed if skill else True,
     })
 

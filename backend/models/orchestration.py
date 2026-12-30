@@ -55,6 +55,13 @@ class Task(Base, TenantMixin, TimestampMixin, SoftDeleteMixin):
     payload_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     result_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Paperclip Capability #1 & #5: Atomic Task Checkout Lease, Coalescing & Privacy
+    checkout_run_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    checkout_worker_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    checkout_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    wakeup_coalesce_key: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
+    is_private: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
+    allowed_seat_codes_json: Mapped[list[str]] = mapped_column(JSON, default=list, server_default="[]", nullable=False)
 
 
 class TaskDependency(Base):

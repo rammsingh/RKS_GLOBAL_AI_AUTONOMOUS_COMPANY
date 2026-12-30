@@ -70,6 +70,15 @@ from backend.models.commercial import (
     ServiceCatalogItem,
 )
 from backend.models.operations import Candidate, Invoice, JobOpening, SupportTicket
+from backend.models.paperclip import (
+    AgentChatMessage,
+    AgentChatThread,
+    AgentEvalRun,
+    AgentEvalSuite,
+    CliHarnessJob,
+    DocumentReviewComment,
+    ToolGatewayRule,
+)
 from backend.models.workforce import (
     Agent,
     AgentMemory,
@@ -128,6 +137,13 @@ __all__ = [
     "QuotationVersion",
     "Product",
     "CorporateComplianceItem",
+    "AgentEvalSuite",
+    "AgentEvalRun",
+    "CliHarnessJob",
+    "AgentChatThread",
+    "AgentChatMessage",
+    "DocumentReviewComment",
+    "ToolGatewayRule",
     "Expense",
     "AdmCompanyProfile",
     "AdmGstReminder",

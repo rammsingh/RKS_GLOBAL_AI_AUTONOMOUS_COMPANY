@@ -9,6 +9,12 @@ import {
   FourLayerMemoryAndSkillsPanel,
   RevenueAndMissionControlPanel,
 } from "@/components/EnterpriseModules";
+import {
+  AgentChatAndReviewsPanel,
+  AtomicTaskCheckoutPanel,
+  CliHarnessWorktreePanel,
+  EvalKernelAndToolGatewayPanel,
+} from "@/components/PaperclipModules";
 
 interface ModuleProps {
   active: ModuleId;
@@ -57,6 +63,7 @@ interface ModuleProps {
   jobDescriptions: any[];
   offerLetters: any[];
   entData: any;
+  paperclipData?: any;
   onRefresh: () => Promise<void>;
   setStatusMsg: (m: string) => void;
   setErrorMsg: (m: string) => void;
@@ -124,6 +131,15 @@ export function ModuleContent(p: ModuleProps) {
           revenueCenter={p.entData?.revenue}
           missions={p.entData?.missions || []}
           roadmap={p.entData?.roadmap || []}
+          onRefresh={p.onRefresh}
+          setStatusMsg={p.setStatusMsg}
+          setErrorMsg={p.setErrorMsg}
+        />
+
+        <AgentChatAndReviewsPanel
+          token={p.token}
+          mode="chat"
+          threads={p.paperclipData?.chats || []}
           onRefresh={p.onRefresh}
           setStatusMsg={p.setStatusMsg}
           setErrorMsg={p.setErrorMsg}
@@ -233,6 +249,16 @@ export function ModuleContent(p: ModuleProps) {
           memoryEntries={p.entData?.memory || []}
           skills={p.entData?.skills || []}
           performance={p.entData?.performance || []}
+          onRefresh={p.onRefresh}
+          setStatusMsg={p.setStatusMsg}
+          setErrorMsg={p.setErrorMsg}
+        />
+
+        <EvalKernelAndToolGatewayPanel
+          token={p.token}
+          evalSuites={p.paperclipData?.evalSuites || []}
+          evalRuns={p.paperclipData?.evalRuns || []}
+          gatewayRules={p.paperclipData?.gatewayRules || []}
           onRefresh={p.onRefresh}
           setStatusMsg={p.setStatusMsg}
           setErrorMsg={p.setErrorMsg}
@@ -371,7 +397,7 @@ export function ModuleContent(p: ModuleProps) {
 
   if (active === "proposals") {
     return (
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h3 className="text-sm font-semibold text-white">Client Proposals ({p.proposals.length})</h3>
         {p.proposals.map((pr) => (
           <div key={pr.id} className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs">
@@ -379,6 +405,15 @@ export function ModuleContent(p: ModuleProps) {
             <div className="mt-1 text-slate-400">Amount: ₹{Number(pr.amount_inr).toLocaleString()} ({pr.currency})</div>
           </div>
         ))}
+        <AgentChatAndReviewsPanel
+          token={p.token}
+          mode="reviews"
+          reviews={p.paperclipData?.reviews || []}
+          proposals={p.proposals}
+          onRefresh={p.onRefresh}
+          setStatusMsg={p.setStatusMsg}
+          setErrorMsg={p.setErrorMsg}
+        />
       </div>
     );
   }
@@ -445,6 +480,16 @@ export function ModuleContent(p: ModuleProps) {
           setStatusMsg={p.setStatusMsg}
           setErrorMsg={p.setErrorMsg}
         />
+
+        {deptCode === "DEV" && (
+          <CliHarnessWorktreePanel
+            token={p.token}
+            cliJobs={p.paperclipData?.cliJobs || []}
+            onRefresh={p.onRefresh}
+            setStatusMsg={p.setStatusMsg}
+            setErrorMsg={p.setErrorMsg}
+          />
+        )}
       </div>
     );
   }
@@ -745,6 +790,18 @@ export function ModuleContent(p: ModuleProps) {
           </div>
         ))}
       </div>
+    );
+  }
+
+  if (active === "tasks") {
+    return (
+      <AtomicTaskCheckoutPanel
+        token={p.token}
+        tasks={p.tasks}
+        onRefresh={p.onRefresh}
+        setStatusMsg={p.setStatusMsg}
+        setErrorMsg={p.setErrorMsg}
+      />
     );
   }
 

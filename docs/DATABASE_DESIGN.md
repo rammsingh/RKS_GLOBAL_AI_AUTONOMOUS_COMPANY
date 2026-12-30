@@ -1,8 +1,8 @@
 # Database Design Specification (PostgreSQL + pgvector)
 
 **Engine:** PostgreSQL 16+ / 18 with `pgvector` extension (SQLite WAL supported in local dev/tests via `EmbeddingVector` TypeDecorator)  
-**ORM / Migrations:** SQLAlchemy 2.x + Alembic (`d23b6a6344b1` → `27f54f643f6f` → `e252293d7d8a` → `d7c7365693f3`)  
-**Current Implemented Tables:** **64 tables** (`41` core + `7` Phase 2 commercial/OPC + `6` Module 25 ADM + `10` Enterprise Mission/Memory/50Cr tables). See [DATABASE_SCHEMA_INVENTORY.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/DATABASE_SCHEMA_INVENTORY.md) for the complete inventory.
+**ORM / Migrations:** SQLAlchemy 2.x + Alembic (`d23b6a6344b1` → `27f54f643f6f` → `e252293d7d8a` → `d7c7365693f3` → `52c7c5743e7b`)  
+**Current Implemented Tables:** **71 tables** (`41` core + `7` Phase 2 + `6` ADM + `10` Enterprise Mission/50Cr + `7` Paperclip Capability tables). See [DATABASE_SCHEMA_INVENTORY.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/archive/DATABASE_SCHEMA_INVENTORY.md) for the historical inventory.
 
 ---
 
@@ -101,7 +101,20 @@
 
 ---
 
-## 5. Indexing, Retention & Isolation Rules
+## 5. Implemented Paperclip Capabilities Extensions (7 Tables → 71 Total + `tasks` Columns)
+*(Added columns on `tasks`: `checkout_run_id`, `checkout_worker_id`, `checkout_expires_at`, `wakeup_coalesce_key`, `is_private`, `allowed_seat_codes_json`)*
+
+65. `agent_eval_suites` — Saved gold test cases & minimum pass thresholds per agent
+66. `agent_eval_runs` — Immutable evaluation runs blocking unsafe `AgentVersion` promotions
+67. `cli_harness_jobs` — Sandboxed CLI & isolated Git worktree runs (`git_diff_review`, `pytest_verifier`, `tsc_verifier`, `gemini_cli`, `claude_code`, `codex`) with `cli_harness_merge` HITL link
+68. `agent_chat_threads` — Persistent 1-on-1 interactive chat threads with optional `is_private` & Mission/Task links
+69. `agent_chat_messages` — Multi-turn conversation history (`user`, `agent`, `system`)
+70. `document_review_comments` — Anchored inline review comments (`proposal`, `quotation`, `company_profile`)
+71. `tool_gateway_rules` — Runtime tool gateway rules (`allowed` | `ask_first` | `off`) enforced in `mission_engine.py`
+
+---
+
+## 6. Indexing, Retention & Isolation Rules
 
 - **Tenant & Product Isolation:** Business, task, knowledge, and ledger tables enforce `tenant_id` filtering in repositories; product/customer boundaries prevent cross-product leakage.
 - **Budget Atomicity:** `cost_ledger` reservations lock `budget_policies` (`SELECT ... FOR UPDATE`) before any paid LLM call.

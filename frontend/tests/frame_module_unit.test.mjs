@@ -108,4 +108,14 @@ test("Frame 5: Static brand assets and 50Cr Enterprise subpanels exist", () => {
   ]) {
     assert.ok(entTsx.includes(`export function ${panel}`), `Missing exported panel: ${panel}`);
   }
+
+  const pcTsx = readSrc("src/components/PaperclipModules.tsx");
+  for (const pcPanel of [
+    "AgentChatAndReviewsPanel",
+    "EvalKernelAndToolGatewayPanel",
+    "CliHarnessWorktreePanel",
+    "AtomicTaskCheckoutPanel",
+  ]) {
+    assert.ok(pcTsx.includes(`export function ${pcPanel}`), `Missing exported Paperclip panel: ${pcPanel}`);
+  }
 });

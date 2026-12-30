@@ -94,6 +94,14 @@ export default function CommandCenterPage() {
     performance: [],
     customerSuccess: [],
   });
+  const [paperclipData, setPaperclipData] = useState<any>({
+    evalSuites: [],
+    evalRuns: [],
+    cliJobs: [],
+    chats: [],
+    reviews: [],
+    gatewayRules: [],
+  });
   const [selectedAgent, setSelectedAgent] = useState<any>(null);
 
   const [deptFilter, setDeptFilter] = useState("");
@@ -214,6 +222,21 @@ export default function CommandCenterPage() {
         skills: eSkl.skills || [],
         performance: ePerf.agents || [],
         customerSuccess: eCs.accounts || [],
+      });
+      const [pEval, pCli, pChat, pRev, pGw] = await Promise.all([
+        apiFetch("/api/v1/paperclip/evals/suites", {}, jwt).catch(() => ({ suites: [], recent_runs: [] })),
+        apiFetch("/api/v1/paperclip/cli-harness", {}, jwt).catch(() => ({ jobs: [] })),
+        apiFetch("/api/v1/paperclip/chats", {}, jwt).catch(() => ({ threads: [] })),
+        apiFetch("/api/v1/paperclip/reviews", {}, jwt).catch(() => ({ comments: [] })),
+        apiFetch("/api/v1/paperclip/tool-gateway", {}, jwt).catch(() => ({ rules: [] })),
+      ]);
+      setPaperclipData({
+        evalSuites: pEval.suites || [],
+        evalRuns: pEval.recent_runs || [],
+        cliJobs: pCli.jobs || [],
+        chats: pChat.threads || [],
+        reviews: pRev.comments || [],
+        gatewayRules: pGw.rules || [],
       });
       if (notifyUser) {
         setStatusMsg(`Live data refreshed at ${new Date().toLocaleTimeString()}`);
@@ -579,6 +602,7 @@ export default function CommandCenterPage() {
           jobDescriptions={admData.jds}
           offerLetters={admData.offers}
           entData={entData}
+          paperclipData={paperclipData}
           onRefresh={() => refreshAll(token)}
           setStatusMsg={setStatusMsg}
           setErrorMsg={setErrorMsg}

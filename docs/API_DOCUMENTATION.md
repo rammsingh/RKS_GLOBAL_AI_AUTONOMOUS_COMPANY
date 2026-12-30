@@ -1,6 +1,6 @@
 # API Documentation — RKS AI Automation OS (Control Plane v1.0)
 
-**Interactive OpenAPI / Swagger Docs:** `/docs` (`101` OpenAPI Paths Verified)  
+**Interactive OpenAPI / Swagger Docs:** `/docs` (`117` OpenAPI Paths Verified)  
 **Frontend Same-Origin Runtime Proxy:** Next.js App Router [route.ts](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/frontend/src/app/api/v1/%5B...path%5D/route.ts) routes `/api/v1/*` at runtime to `BACKEND_INTERNAL_URL`.
 
 ---
@@ -51,3 +51,6 @@
 
 ## 5. ₹50 Crore Revenue, Missions, Memory, Skills & QA (`/api/v1/revenue/*` & `/enterprise/*` — `19` Paths)
 `GET /revenue/command-center`, `PUT /revenue/engines/{code}` (`H01`), `PUT /revenue/assumptions/{engine_code}` (`H01`/`H03`), `GET/POST /revenue/contracts`, `POST /revenue/contracts/{id}/execute-sign` (category+tenant+contract bound), `POST /revenue/contracts/{id}/record-financials` (`FY1 <= cap`, `H01`/`H08`), `GET /revenue/offers` (`OFFER-01..05`), `GET/POST /enterprise/projects/{id}/milestones`, `POST /enterprise/milestones/{id}/qa-accept`, `GET/POST /enterprise/customer-success`, `GET /enterprise/execution-plan`, `PATCH /enterprise/execution-plan/{id}`, `GET/POST /enterprise/missions`, `POST /enterprise/missions/{id}/decide`, `POST /enterprise/missions/recover`, `GET/POST /enterprise/memory`, `POST /enterprise/memory/purge`, `GET /enterprise/skills`, `GET /enterprise/performance`.
+
+## 6. Paperclip Capabilities (`/api/v1/paperclip/*` — `16` Paths)
+`POST /paperclip/tasks/{id}/checkout`, `POST /paperclip/tasks/{id}/release`, `POST /paperclip/wakeups/coalesce`, `GET/POST /paperclip/evals/suites`, `POST /paperclip/evals/suites/{id}/run`, `POST /paperclip/evals/agents/{code}/promote`, `POST /paperclip/evals/agents/{code}/rollback`, `GET /paperclip/cli-harness`, `POST /paperclip/cli-harness/run`, `POST /paperclip/cli-harness/{id}/merge-approved`, `GET/POST /paperclip/chats`, `GET/POST /paperclip/chats/{id}/messages`, `POST /paperclip/chats/{id}/handoff`, `GET/POST /paperclip/reviews`, `POST /paperclip/reviews/{id}/resolve`, `GET/PUT /paperclip/tool-gateway`.
