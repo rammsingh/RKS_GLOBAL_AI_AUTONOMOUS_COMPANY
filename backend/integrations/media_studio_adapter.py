@@ -37,3 +37,51 @@ class MediaStudioAdapter:
                 return {"configured": True, "projects": resp.json()}
         except Exception as exc:
             return {"configured": True, "reachable": False, "error": type(exc).__name__, "projects": []}
+
+    @staticmethod
+    def build_multi_shot_storyboard(
+        topic: str,
+        channel: str = "instagram_reels",
+        duration_seconds: int = 30,
+        offer_code: str = "OFFER-05",
+    ) -> dict[str, Any]:
+        """Generate structured multi-scene shot briefs ready for independent RKS AI Media Studio 2.0 (₹0 render duplication)."""
+        clean_topic = (topic or "Enterprise AI & Microsoft Fabric").strip()[:160]
+        scenes = [
+            {
+                "scene": 1,
+                "time_window": "0s-4s",
+                "beat": "Scroll-Stopping Hook",
+                "visual_prompt": f"High-contrast clean enterprise motion graphic: 'Stop paying 10x for manual {clean_topic}'",
+                "voiceover": f"Most teams spend lakhs every month on manual workflows before seeing how {clean_topic} scales.",
+            },
+            {
+                "scene": 2,
+                "time_window": "4s-14s",
+                "beat": "Architecture & Problem",
+                "visual_prompt": "Split-screen diagram comparing legacy bottlenecks vs RKS 100-agent HITL pipeline",
+                "voiceover": "With RKS AI Automation OS, specialized AI agents execute routine tasks under your human approvals.",
+            },
+            {
+                "scene": 3,
+                "time_window": f"14s-{max(22, duration_seconds - 5)}s",
+                "beat": "Proof & Control",
+                "visual_prompt": "Command Center dashboard card showing INR 50,000 hard spend guardrails and audit logs",
+                "voiceover": f"Every action stays cost-capped and audit-logged across {offer_code}, ready for global enterprise delivery.",
+            },
+            {
+                "scene": 4,
+                "time_window": f"{max(22, duration_seconds - 5)}s-{duration_seconds}s",
+                "beat": "Action CTA",
+                "visual_prompt": "RKS Global AI brand card — rksglobal.co.in — Book 15-min Architecture Review",
+                "voiceover": "Book a 15-minute architecture walkthrough with RKS Global AI today.",
+            },
+        ]
+        return {
+            "topic": clean_topic,
+            "channel": channel,
+            "duration_seconds": duration_seconds,
+            "target_renderer": "RKS AI Media Studio 2.0 (Independent External REST App)",
+            "scenes": scenes,
+            "requires_human_approval": True,
+        }

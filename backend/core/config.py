@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     openai_default_model: str = "gpt-4.1-mini"
     deepseek_api_key: str = ""
     deepseek_base_url: str = "https://api.deepseek.com/v1"
+    groq_api_key: str = ""
+    groq_default_model: str = "llama-3.3-70b-versatile"
+    openrouter_api_key: str = ""
+    openrouter_free_model: str = "meta-llama/llama-3.3-70b-instruct:free"
     ollama_base_url: str = ""
     ollama_default_model: str = "llama3.1:8b"
 

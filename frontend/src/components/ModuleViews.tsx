@@ -92,6 +92,12 @@ export function ModuleContent(p: ModuleProps) {
   const [seoAuditUrl, setSeoAuditUrl] = useState("https://rksglobal.co.in");
   const [seoAuditResult, setSeoAuditResult] = useState<any>(null);
   const [runningSeoAudit, setRunningSeoAudit] = useState(false);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadTitle, setUploadTitle] = useState("");
+  const [uploadingDoc, setUploadingDoc] = useState(false);
+  const [storyboardResult, setStoryboardResult] = useState<any>(null);
+  const [mcpForm, setMcpForm] = useState({ code: "", name: "", transport: "http", endpoint: "", purpose: "" });
+  const [kernelArg, setKernelArg] = useState("");
   const [projForm, setProjForm] = useState({ name: "", department_code: "DEV", scope_summary: "" });
   const [hrForm, setHrForm] = useState({ job_title: "Senior Fabric Engineer", department_code: "DAT", candidate_name: "", candidate_email: "", resume_text: "" });
   const [empForm, setEmpForm] = useState({ full_name: "", email: "", password: "", seat_code: "H03" });
@@ -130,6 +136,54 @@ export function ModuleContent(p: ModuleProps) {
             </button>
           </div>
         </div>
+
+        {p.entData?.kernel && (
+          <div className="rounded-xl border border-indigo-900/50 bg-slate-900/70 p-4 text-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-white">
+                Declarative Agentic OS Kernel ({p.entData.kernel.kernel_version})
+              </span>
+              <span className="text-[11px] text-emerald-300">
+                Free/₹0 First: Deterministic → Ollama → Groq → OpenRouter :free
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <input
+                value={kernelArg}
+                onChange={(e) => setKernelArg(e.target.value)}
+                placeholder="Optional topic / target URL / prospect argument..."
+                className="flex-1 min-w-[220px] rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5"
+              />
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {(p.entData.kernel.slash_commands || []).map((sc: any) => (
+                <button
+                  key={sc.command}
+                  type="button"
+                  onClick={async () => {
+                    p.setErrorMsg("");
+                    try {
+                      const res = await apiFetch(
+                        "/api/v1/enterprise/kernel/execute",
+                        { method: "POST", body: JSON.stringify({ command: sc.command, argument: kernelArg }) },
+                        p.token
+                      );
+                      p.setStatusMsg(`Executed Kernel ${res.command} (${res.mode}) cleanly`);
+                      await p.onRefresh();
+                    } catch (err: any) {
+                      p.setErrorMsg(err.message || "Kernel execution failed");
+                    }
+                  }}
+                  className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 text-left hover:border-indigo-500 transition"
+                >
+                  <div className="font-mono font-semibold text-indigo-300">{sc.command}</div>
+                  <div className="text-white font-medium">{sc.label}</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{sc.lead_agent} • {sc.skill_code}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <RevenueAndMissionControlPanel
           token={p.token}
@@ -548,7 +602,48 @@ export function ModuleContent(p: ModuleProps) {
             <button type="button" onClick={() => loadPlaybook(campForm.skill_code)} className="rounded border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200 hover:border-slate-500">
               {loadingPlaybook ? "Loading Playbook..." : "Inspect Skill Playbook"}
             </button>
+            <button
+              type="button"
+              onClick={async () => {
+                const topicText = campForm.topic.trim() || campForm.campaign_name.trim() || "Enterprise AI & Microsoft Fabric";
+                p.setErrorMsg("");
+                try {
+                  const qs = new URLSearchParams({
+                    topic: topicText,
+                    channel: campForm.channel || "instagram_reels",
+                    duration_seconds: "30",
+                    offer_code: "OFFER-05",
+                  }).toString();
+                  const res = await apiFetch(`/api/v1/workflows/media-storyboard?${qs}`, { method: "POST" }, p.token);
+                  setStoryboardResult(res.storyboard);
+                  p.setStatusMsg(`Multi-Shot Media Studio Storyboard queued for HITL Approval (${res.approval_id})`);
+                  await p.onRefresh();
+                } catch (err: any) {
+                  p.setErrorMsg(err.message || "Storyboard generation failed");
+                }
+              }}
+              className="rounded border border-emerald-700/70 bg-emerald-950/60 px-3 py-1.5 text-emerald-200 hover:border-emerald-500"
+            >
+              Generate Multi-Shot Video Storyboard (Media Studio 2.0)
+            </button>
           </div>
+
+          {storyboardResult && (
+            <div className="rounded-lg border border-emerald-900/60 bg-slate-950/80 p-3 space-y-1.5">
+              <div className="font-semibold text-emerald-300">
+                Shot-by-Shot Storyboard ({storyboardResult.duration_seconds}s) → {storyboardResult.target_renderer}
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {(storyboardResult.scenes || []).map((sc: any) => (
+                  <div key={sc.scene} className="rounded border border-slate-800 p-2">
+                    <div className="font-mono text-indigo-300">Scene {sc.scene} ({sc.time_window}) — {sc.beat}</div>
+                    <div className="text-slate-300">{sc.visual_prompt}</div>
+                    <div className="text-slate-400 italic mt-0.5">&ldquo;{sc.voiceover}&rdquo;</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {skillPlaybook && (
             <div className="rounded-lg border border-indigo-900/60 bg-slate-950/80 p-3 space-y-1">
@@ -838,6 +933,62 @@ export function ModuleContent(p: ModuleProps) {
   if (active === "knowledge") {
     return (
       <div className="space-y-4">
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-white">Upload Client RFP / Enterprise Document (.pdf, .docx, .md, .txt, .csv, .html)</span>
+            <span className="text-[11px] text-emerald-300">Auto-Sanitized + Secret-Redacted • Max 5 MB</span>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <input
+              value={uploadTitle}
+              onChange={(e) => setUploadTitle(e.target.value)}
+              placeholder="Optional Document Title (defaults to filename)"
+              className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5"
+            />
+            <input
+              type="file"
+              accept=".pdf,.docx,.md,.txt,.csv,.json,.html,.htm"
+              onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
+              className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-300"
+            />
+          </div>
+          <button
+            type="button"
+            disabled={uploadingDoc}
+            onClick={async () => {
+              if (!uploadFile) {
+                p.setErrorMsg("Select a .pdf, .docx, .md, .txt, .csv, or .html file first.");
+                return;
+              }
+              setUploadingDoc(true);
+              p.setErrorMsg("");
+              try {
+                const fd = new FormData();
+                fd.append("file", uploadFile);
+                fd.append("title", uploadTitle.trim());
+                fd.append("trust_level", "untrusted_external");
+                const resp = await fetch(`${API_BASE}/api/v1/knowledge/upload`, {
+                  method: "POST",
+                  headers: { Authorization: `Bearer ${p.token}` },
+                  body: fd,
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
+                p.setStatusMsg(`Uploaded "${data.filename}" (${data.extracted_chars} chars via ${data.extractor_used}) -> ${data.chunks_created} chunks indexed`);
+                setUploadTitle("");
+                await p.onRefresh();
+              } catch (err: any) {
+                p.setErrorMsg(err.message || "File upload failed");
+              } finally {
+                setUploadingDoc(false);
+              }
+            }}
+            className="rounded bg-indigo-600 px-3 py-1.5 text-white"
+          >
+            {uploadingDoc ? "Extracting & Indexing..." : "Extract & Index File"}
+          </button>
+        </div>
+
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs space-y-2">
           <div className="font-semibold text-white">Ingest Knowledge Document (pgvector / EmbeddingVector)</div>
           <input value={kbTitle} onChange={(e) => setKbTitle(e.target.value)} placeholder="Document Title" className="w-full rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
@@ -964,19 +1115,90 @@ export function ModuleContent(p: ModuleProps) {
   }
 
   if (active === "integrations") {
+    const mcpServers = p.entData?.mcpServers || [];
     return (
-      <div className="space-y-3">
-        {p.integrations.map((i) => (
-          <div key={i.code} className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs">
-            <div>
-              <div className="font-semibold text-white">{i.name} ({i.code})</div>
-              <div className="text-slate-400">Status: {i.health_status} {i.last_error ? `• ${i.last_error}` : ""}</div>
+      <div className="space-y-4">
+        <div className="space-y-3">
+          {p.integrations.map((i) => (
+            <div key={i.code} className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs">
+              <div>
+                <div className="font-semibold text-white">{i.name} ({i.code})</div>
+                <div className="text-slate-400">Status: {i.health_status} {i.last_error ? `• ${i.last_error}` : ""}</div>
+              </div>
+              <button onClick={() => p.onAction("probe_integration", i.code)} className="rounded bg-slate-800 px-3 py-1.5 text-white hover:bg-slate-700">
+                Run Health Check
+              </button>
             </div>
-            <button onClick={() => p.onAction("probe_integration", i.code)} className="rounded bg-slate-800 px-3 py-1.5 text-white hover:bg-slate-700">
-              Run Health Check
+          ))}
+        </div>
+
+        <div className="rounded-xl border border-indigo-900/50 bg-slate-900/70 p-4 text-xs space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-white">Tool-Gateway-Gated MCP Server Registry ({mcpServers.length} Configured)</span>
+            <span className="text-[11px] text-amber-300">SSRF-Protected • Excluded Channels Blocked • Default Policy: ask_first</span>
+          </div>
+          <div className="grid gap-2.5 md:grid-cols-2">
+            {mcpServers.map((srv: any) => (
+              <div key={srv.code} className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono font-semibold text-indigo-300">{srv.code} ({srv.transport})</span>
+                  <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase text-amber-300">Policy: {srv.gateway_policy}</span>
+                </div>
+                <div className="font-medium text-white">{srv.name}</div>
+                <div className="text-slate-400">{srv.purpose}</div>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="font-mono text-[11px] text-slate-500 truncate max-w-[230px]">{srv.endpoint}</span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      p.setErrorMsg("");
+                      try {
+                        const res = await apiFetch(`/api/v1/enterprise/mcp-servers/${encodeURIComponent(srv.code)}/probe`, { method: "POST" }, p.token);
+                        p.setStatusMsg(`MCP ${res.code}: ${res.detail} (Policy: ${res.gateway_policy})`);
+                        await p.onRefresh();
+                      } catch (err: any) {
+                        p.setErrorMsg(err.message || "MCP probe failed");
+                      }
+                    }}
+                    className="rounded bg-slate-800 px-2.5 py-1 text-[11px] text-white hover:bg-slate-700"
+                  >
+                    Probe MCP
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="border-t border-slate-800 pt-3 grid gap-2 sm:grid-cols-4">
+            <input value={mcpForm.code} onChange={(e) => setMcpForm({ ...mcpForm, code: e.target.value })} placeholder="Code (e.g. MCP-CRM)" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+            <input value={mcpForm.name} onChange={(e) => setMcpForm({ ...mcpForm, name: e.target.value })} placeholder="MCP Server Name" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+            <input value={mcpForm.endpoint} onChange={(e) => setMcpForm({ ...mcpForm, endpoint: e.target.value })} placeholder="Public HTTPS URL or stdio pkg" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
+            <button
+              type="button"
+              onClick={async () => {
+                if (!mcpForm.code.trim() || !mcpForm.name.trim() || !mcpForm.endpoint.trim()) {
+                  p.setErrorMsg("Enter MCP code, name, and endpoint.");
+                  return;
+                }
+                p.setErrorMsg("");
+                try {
+                  const res = await apiFetch(
+                    "/api/v1/enterprise/mcp-servers",
+                    { method: "POST", body: JSON.stringify({ ...mcpForm, read_only: true, allowed_departments: ["DEV", "RND"] }) },
+                    p.token
+                  );
+                  p.setStatusMsg(`Registered MCP ${res.code} (Tool Gateway policy: ${res.gateway_policy})`);
+                  setMcpForm({ code: "", name: "", transport: "http", endpoint: "", purpose: "" });
+                  await p.onRefresh();
+                } catch (err: any) {
+                  p.setErrorMsg(err.message || "Failed to register MCP server");
+                }
+              }}
+              className="rounded bg-indigo-600 px-3 py-1.5 text-white"
+            >
+              Register MCP Server
             </button>
           </div>
-        ))}
+        </div>
       </div>
     );
   }

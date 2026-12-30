@@ -329,6 +329,24 @@ MODEL_PROVIDERS_SEED: list[dict[str, Any]] = [
         "rate_limit_rpm": 30,
         "pricing_json": {"llama3.1:8b": {"input_per_1m_inr": 0.0, "output_per_1m_inr": 0.0}},
     },
+    {
+        "code": "groq",
+        "display_name": "Groq Cloud Fast Free/Open Tier",
+        "is_enabled": True,
+        "has_valid_credentials": False,
+        "base_url": "https://api.groq.com/openai/v1",
+        "rate_limit_rpm": 30,
+        "pricing_json": {"llama-3.3-70b-versatile": {"input_per_1m_inr": 0.0, "output_per_1m_inr": 0.0}},
+    },
+    {
+        "code": "openrouter",
+        "display_name": "OpenRouter :free Tier Models",
+        "is_enabled": True,
+        "has_valid_credentials": False,
+        "base_url": "https://openrouter.ai/api/v1",
+        "rate_limit_rpm": 20,
+        "pricing_json": {"meta-llama/llama-3.3-70b-instruct:free": {"input_per_1m_inr": 0.0, "output_per_1m_inr": 0.0}},
+    },
 ]
 
 INTEGRATIONS_SEED: list[dict[str, Any]] = [

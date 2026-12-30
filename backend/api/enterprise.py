@@ -28,6 +28,8 @@ from backend.models.enterprise import (
 from backend.models.governance import AuditLog, CostLedger
 from backend.models.operations import Invoice
 from backend.models.workforce import Agent
+from backend.orchestration.agentic_kernel import execute_kernel_command, get_agentic_kernel_overview
+from backend.orchestration.mcp_registry import list_mcp_servers, probe_mcp_server, register_mcp_server
 from backend.orchestration.memory_service import (
     decide_memory_learning,
     purge_expired_memory,
@@ -96,6 +98,21 @@ class SeoAuditRequest(BaseModel):
     url: str | None = Field(default=None, max_length=500)
     html_content: str | None = Field(default=None, max_length=250000)
     save_to_memory: bool = True
+
+
+class McpServerUpsertRequest(BaseModel):
+    code: str = Field(..., min_length=3, max_length=48)
+    name: str = Field(..., min_length=3, max_length=140)
+    transport: str = Field(default="stdio", pattern="^(stdio|http|sse)$")
+    endpoint: str = Field(..., min_length=3, max_length=300)
+    read_only: bool = True
+    allowed_departments: list[str] = Field(default_factory=lambda: ["DEV"])
+    purpose: str = Field(default="", max_length=300)
+
+
+class KernelExecuteRequest(BaseModel):
+    command: str = Field(..., min_length=2, max_length=120)
+    argument: str = Field(default="", max_length=1000)
 
 
 class EngineUpdateRequest(BaseModel):
@@ -972,6 +989,80 @@ async def seo_audit_endpoint(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"SEO fetch error: {exc}") from exc
+
+
+@router.get("/enterprise/mcp-servers")
+async def list_mcp_servers_endpoint(
+    principal: AuthenticatedPrincipal = Depends(require_permission("dashboard:read")),
+    db: AsyncSession = Depends(get_db),
+):
+    return {"servers": await list_mcp_servers(db, principal.tenant_id)}
+
+
+@router.post("/enterprise/mcp-servers", status_code=status.HTTP_201_CREATED)
+async def register_mcp_server_endpoint(
+    body: McpServerUpsertRequest,
+    principal: AuthenticatedPrincipal = Depends(require_permission("agents:manage")),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        return await register_mcp_server(
+            db=db,
+            tenant_id=principal.tenant_id,
+            actor_user_id=principal.user_id,
+            code=body.code,
+            name=body.name,
+            transport=body.transport,
+            endpoint=body.endpoint,
+            read_only=body.read_only,
+            allowed_departments=body.allowed_departments,
+            purpose=body.purpose,
+        )
+    except (ValueError, PermissionError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/enterprise/mcp-servers/{code}/probe")
+async def probe_mcp_server_endpoint(
+    code: str,
+    principal: AuthenticatedPrincipal = Depends(require_permission("agents:manage")),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        return await probe_mcp_server(db, principal.tenant_id, principal.user_id, code)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+
+@router.get("/enterprise/kernel")
+async def get_kernel_endpoint(
+    principal: AuthenticatedPrincipal = Depends(require_permission("dashboard:read")),
+    db: AsyncSession = Depends(get_db),
+):
+    return await get_agentic_kernel_overview(db, principal.tenant_id)
+
+
+@router.post("/enterprise/kernel/execute")
+async def execute_kernel_endpoint(
+    body: KernelExecuteRequest,
+    principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        return await execute_kernel_command(
+            db=db,
+            tenant_id=principal.tenant_id,
+            actor_user_id=principal.user_id,
+            owner_seat_code=principal.seats[0] if principal.seats else "H01",
+            command=body.command,
+            argument=body.argument,
+        )
+    except (ValueError, PermissionError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/enterprise/memory/purge")

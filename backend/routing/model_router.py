@@ -60,6 +60,8 @@ def _estimate_cost_inr(provider_code: str, max_tokens: int) -> float:
     rates_per_1k = {
         "deterministic": 0.0,
         "ollama": 0.0,
+        "openrouter": 0.0,
+        "groq": 0.0,
         "gemini": 0.06,
         "deepseek": 0.12,
         "openai": 0.25,
@@ -138,6 +140,15 @@ def select_candidate_chain(req: RoutingRequest) -> list[tuple[str, str]]:
         chain = [("deterministic", "rule-engine-v1")]
     elif req.data_sensitivity == "confidential" or req.intelligence_level == "private":
         chain = [("ollama", settings.ollama_default_model), ("deterministic", "rule-engine-v1")]
+    elif req.intelligence_level in {"economical", "free_first"}:
+        chain = [
+            ("groq", settings.groq_default_model),
+            ("openrouter", settings.openrouter_free_model),
+            ("ollama", settings.ollama_default_model),
+            ("gemini", settings.gemini_flash_model),
+            ("deepseek", "deepseek-chat"),
+            ("deterministic", "rule-engine-v1"),
+        ]
     elif req.intelligence_level in {"reasoning", "reasoning_pro"} or req.complexity == "high":
         chain = [
             ("gemini", settings.gemini_pro_model),
@@ -149,11 +160,14 @@ def select_candidate_chain(req: RoutingRequest) -> list[tuple[str, str]]:
         chain = [
             ("openai", settings.openai_default_model),
             ("deepseek", "deepseek-chat"),
+            ("groq", settings.groq_default_model),
             ("gemini", settings.gemini_flash_model),
             ("deterministic", "rule-engine-v1"),
         ]
     else:
         chain = [
+            ("groq", settings.groq_default_model),
+            ("openrouter", settings.openrouter_free_model),
             ("gemini", settings.gemini_flash_model),
             ("deepseek", "deepseek-chat"),
             ("openai", settings.openai_default_model),
@@ -222,6 +236,8 @@ async def route_and_execute(
         "gemini": bool(settings.gemini_api_key),
         "openai": bool(settings.openai_api_key),
         "deepseek": bool(settings.deepseek_api_key),
+        "groq": bool(settings.groq_api_key),
+        "openrouter": bool(settings.openrouter_api_key),
         "ollama": bool(settings.ollama_base_url),
     }
 
@@ -279,6 +295,16 @@ async def route_and_execute(
                     settings.deepseek_base_url, model_name, req.system_instructions, req.user_payload, req.max_token_budget, settings.deepseek_api_key
                 )
                 actual_inr = round(((p_tok + c_tok) / 1000.0) * 0.08, 4)
+            elif provider_code == "groq":
+                out_text, p_tok, c_tok = await _call_openai_compatible(
+                    "https://api.groq.com/openai/v1", model_name, req.system_instructions, req.user_payload, req.max_token_budget, settings.groq_api_key
+                )
+                actual_inr = 0.0
+            elif provider_code == "openrouter":
+                out_text, p_tok, c_tok = await _call_openai_compatible(
+                    "https://openrouter.ai/api/v1", model_name, req.system_instructions, req.user_payload, req.max_token_budget, settings.openrouter_api_key
+                )
+                actual_inr = 0.0 if ":free" in model_name else round(((p_tok + c_tok) / 1000.0) * 0.05, 4)
             elif provider_code == "ollama":
                 out_text, p_tok, c_tok = await _call_openai_compatible(
                     f"{settings.ollama_base_url.rstrip('/')}/v1", model_name, req.system_instructions, req.user_payload, req.max_token_budget

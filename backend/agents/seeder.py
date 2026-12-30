@@ -264,6 +264,8 @@ async def seed_core_organization(db: AsyncSession, tenant_id: str | None = None)
         "gemini": bool(settings.gemini_api_key),
         "openai": bool(settings.openai_api_key),
         "deepseek": bool(settings.deepseek_api_key),
+        "groq": bool(settings.groq_api_key),
+        "openrouter": bool(settings.openrouter_api_key),
         "ollama": bool(settings.ollama_base_url),
     }
     for p_cfg in MODEL_PROVIDERS_SEED:

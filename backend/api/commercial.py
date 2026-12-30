@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -23,6 +23,7 @@ from backend.models.governance import AuditLog
 from backend.models.operations import Candidate, Invoice, JobOpening, SupportTicket
 from backend.models.workforce import Agent
 from backend.integrations.media_studio_adapter import MediaStudioAdapter
+from backend.orchestration.document_extractor import MAX_UPLOAD_BYTES, extract_document_text
 from backend.security.rbac import AuthenticatedPrincipal, require_permission, require_seats
 from backend.services.quotation_pdf import render_quotation_pdf
 from backend.workflows.department_workflows import (
@@ -605,6 +606,42 @@ async def ingest_kb(
     return await ingest_knowledge_document(db, principal.tenant_id, title, content, trust_level=trust_level)
 
 
+@router.post("/knowledge/upload")
+async def upload_kb_document(
+    file: UploadFile = File(...),
+    title: str = Form(default=""),
+    trust_level: str = Form(default="untrusted_external"),
+    principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
+    db: AsyncSession = Depends(get_db),
+):
+    if trust_level not in {"verified_internal", "untrusted_external"}:
+        raise HTTPException(status_code=400, detail="Invalid trust_level")
+    raw_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
+    filename = file.filename or "document.txt"
+    try:
+        extracted = extract_document_text(filename=filename, raw_bytes=raw_bytes, trust_level=trust_level)
+    except OverflowError as exc:
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    doc_title = title.strip() or filename
+    res = await ingest_knowledge_document(
+        db=db,
+        tenant_id=principal.tenant_id,
+        title=doc_title,
+        content=extracted["text"],
+        source_type=f"file_upload_{extracted['extension'].lstrip('.')}",
+        trust_level=trust_level,
+    )
+    return {
+        **res,
+        "filename": filename,
+        "extracted_chars": extracted["extracted_chars"],
+        "extractor_used": extracted["extractor_used"],
+    }
+
+
 @router.get("/knowledge/search")
 async def search_kb(
     q: str,
@@ -757,6 +794,38 @@ async def trigger_marketing_content(
         )
     except RuntimeError as exc:
         raise HTTPException(status_code=403 if "disabled" in str(exc).lower() else 400, detail=str(exc)) from exc
+
+
+@router.post("/workflows/media-storyboard")
+async def generate_media_storyboard(
+    topic: str = Query(..., min_length=2, max_length=300),
+    channel: str = Query(default="instagram_reels", min_length=2, max_length=60),
+    duration_seconds: int = Query(default=30, ge=15, le=180),
+    offer_code: str = Query(default="OFFER-05", max_length=32),
+    principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
+    db: AsyncSession = Depends(get_db),
+):
+    """Prepare shot-by-shot storyboard brief for independent RKS AI Media Studio 2.0 + HITL gate."""
+    mkt009 = await db.scalar(
+        select(Agent).where(Agent.tenant_id == principal.tenant_id, Agent.agent_code == "MKT-009")
+    )
+    if not mkt009:
+        raise HTTPException(status_code=404, detail="MKT-009 Video Production Coordinator not seeded")
+
+    storyboard = MediaStudioAdapter.build_multi_shot_storyboard(
+        topic=topic.strip(), channel=channel.strip(), duration_seconds=duration_seconds, offer_code=offer_code
+    )
+    approval = await create_approval_request(
+        db=db,
+        tenant_id=principal.tenant_id,
+        requesting_agent=mkt009,
+        requested_action=f"Render Video Storyboard in RKS Media Studio 2.0: {storyboard['topic'][:80]}",
+        action_category="social_publish",
+        business_reason="Video storyboard generation & external Media Studio render dispatch require HITL approval.",
+        supporting_data=storyboard,
+    )
+    await db.commit()
+    return {"storyboard": storyboard, "approval_id": approval.id, "status": "pending_approval"}
 
 
 @router.post("/workflows/recruitment")
