@@ -19,6 +19,7 @@ from backend.agents.seed_data import (
     build_agent_definitions,
 )
 from backend.core.config import get_settings
+from backend.orchestration.mcp_registry import DEFAULT_MCP_SERVERS
 from backend.models.admin_hr import AdmGstReminder, AdmTaskRegistry
 from backend.models.commercial import (
     CorporateComplianceItem,
@@ -344,6 +345,7 @@ async def seed_core_organization(db: AsyncSession, tenant_id: str | None = None)
         ("global_kill_switch", {"enabled": False, "reason": ""}),
         ("worker_concurrency", {"max_concurrent_tasks": settings.worker_concurrency}),
         ("retention_policy", {"agent_memory_days": 14, "audit_logs_years": 7}),
+        ("mcp_servers", {"servers": DEFAULT_MCP_SERVERS}),
     ]:
         setting = await db.scalar(
             select(SystemSetting).where(SystemSetting.tenant_id == tid, SystemSetting.key == key)

@@ -6,6 +6,7 @@ from typing import Any
 
 import httpx
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.models.governance import AuditLog
@@ -13,7 +14,7 @@ from backend.models.identity import SystemSetting
 from backend.models.paperclip import ToolGatewayRule
 from backend.security.ssrf import validate_outbound_url
 
-_DEFAULT_MCP_SERVERS: list[dict[str, Any]] = [
+DEFAULT_MCP_SERVERS: list[dict[str, Any]] = [
     {
         "code": "MCP-GITHUB",
         "name": "GitHub Repository & PR MCP",
@@ -63,16 +64,27 @@ async def _get_or_init_mcp_setting(db: AsyncSession, tenant_id: str) -> SystemSe
         setting = SystemSetting(
             tenant_id=tenant_id,
             key="mcp_servers",
-            value_json={"servers": _DEFAULT_MCP_SERVERS},
+            value_json={"servers": DEFAULT_MCP_SERVERS},
         )
         db.add(setting)
-        await db.flush()
+        try:
+            await db.flush()
+        except IntegrityError:
+            await db.rollback()
+            setting = await db.scalar(
+                select(SystemSetting).where(SystemSetting.tenant_id == tenant_id, SystemSetting.key == "mcp_servers")
+            )
+            if not setting:
+                raise
     return setting
 
 
 async def list_mcp_servers(db: AsyncSession, tenant_id: str) -> list[dict[str, Any]]:
-    setting = await _get_or_init_mcp_setting(db, tenant_id)
-    servers = list((setting.value_json or {}).get("servers", []))
+    setting = await db.scalar(
+        select(SystemSetting).where(SystemSetting.tenant_id == tenant_id, SystemSetting.key == "mcp_servers")
+    )
+    raw_servers = (setting.value_json or {}).get("servers", []) if setting else DEFAULT_MCP_SERVERS
+    servers = [dict(s) for s in raw_servers]
 
     rules = {
         r.tool_name: r.policy
@@ -87,7 +99,6 @@ async def list_mcp_servers(db: AsyncSession, tenant_id: str) -> list[dict[str, A
     }
     for srv in servers:
         srv["gateway_policy"] = rules.get(srv["code"], "ask_first")
-    await db.commit()
     return servers
 
 
