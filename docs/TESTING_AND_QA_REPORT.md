@@ -1,6 +1,6 @@
 # Testing & QA Report — RKS AI Automation OS (December 2026 Closure + Module/Frame Unit Suite)
 
-**QA Execution Date:** 2026-12-30 • **Overall Result:** **PASSED (`26 / 26` Pytest incl. `test_paperclip_five_capabilities.py` + `5 / 5` Frontend Frame Unit Tests + `Next.js 16.5.2` Build Clean)**
+**QA Execution Date:** 2026-12-30 • **Overall Result:** **PASSED (`26 / 26` Pytest + `5 / 5` Frontend Frame Unit Tests + `Next.js 16.5.2` Build + 5-Revision Disposable DB Drill + Live Proxy Smoke across Core & Paperclip Routes)**
 
 ---
 
@@ -8,14 +8,14 @@
 
 | Check | Exact Command | Result | Notes / Duration |
 | :--- | :--- | :---: | :--- |
-| **Backend + Module-Wise + Paperclip Suite** | `.\.venv\Scripts\python.exe -m pytest -v` | **PASSED (`26 / 26`)** | `140.13s` (`0` failed, `0` skipped); includes `M01–M27` + [test_paperclip_five_capabilities.py](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/tests/test_paperclip_five_capabilities.py) |
-| **Frontend Frame-by-Frame Unit Suite** | `cmd /c "cd frontend && npm.cmd test"` | **PASSED (`5 / 5`)** | `180.14ms`; verifies all `9` divisions, `27` module frames, ADM/Training subframes, 10-step `Back`/`Refresh`/`Logout`, runtime proxy, `EnterpriseModules` & `PaperclipModules` ([frame_module_unit.test.mjs](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/frontend/tests/frame_module_unit.test.mjs)) |
+| **Backend + Module-Wise + Paperclip Suite** | `.\.venv\Scripts\python.exe -m pytest -v` | **PASSED (`26 / 26`)** | `112.30s` (`0` failed, `0` skipped); includes `M01–M27` + [test_paperclip_five_capabilities.py](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/tests/test_paperclip_five_capabilities.py) |
+| **Frontend Frame-by-Frame Unit Suite** | `cmd /c "cd frontend && npm.cmd test"` | **PASSED (`5 / 5`)** | `252.51ms`; verifies all `9` divisions, `27` module frames, ADM/Training subframes, 10-step `Back`/`Refresh`/`Logout`, runtime proxy, `EnterpriseModules` & `PaperclipModules` ([frame_module_unit.test.mjs](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/frontend/tests/frame_module_unit.test.mjs)) |
 | **Python Dependency Integrity** | `.\.venv\Scripts\python.exe -m pip check` | **PASSED** | `No broken requirements found.` |
 | **Frontend TypeScript Check** | `cmd /c "cd frontend && npx.cmd tsc --noEmit"` | **PASSED** | `0` type errors |
 | **Frontend Production Build** | `cmd /c "cd frontend && npm.cmd run build"` | **PASSED** | `Next.js 16.5.2 (Turbopack)`, `3/3` static + `ƒ /api/v1/[...path]` + `ƒ /health` |
-| **Disposable DB Migration Drill** | `alembic upgrade head -> downgrade base -> upgrade head -> python -m scripts.seed_db` | **PASSED** | Full `4`-revision cycle + `100`-agent seed cleanly verified |
-| **Live Runtime Proxy & Asset Check** | `uvicorn :8010` + `node standalone :3010` via HTTP client | **PASSED (`200 OK`)** | HTML, CSS/JS chunks, `rks-logo.png`, `favicon.png`, `/health`, `/auth/bootstrap-founder` (`201`), `/login`, `/dashboard/executive`, `/agents`, `/departments`, `/revenue/command-center`, `/adm/training-guide` |
-| **Source Secret Scan & Exclusions** | Regex secret scan + excluded projects scan (`telegram`/`real estate`) | **PASSED (`0` hits)** | Zero leaked credentials or excluded imports |
+| **Disposable DB Migration Drill** | `alembic upgrade head -> downgrade base -> upgrade head -> python -m scripts.seed_db` | **PASSED** | Full `5`-revision cycle (`base → 52c7c5743e7b`) + `100`-agent seed cleanly verified (`34s`) |
+| **Live Runtime Proxy & Asset Check** | `uvicorn :8010` + `node standalone :3010` via HTTP client | **PASSED (`200 OK`)** | HTML (`7807` B), CSS/JS chunks, `rks-logo.png`, `favicon.png`, `/health`, `/auth/bootstrap-founder` (`201`), `/login`, `/dashboard/executive`, `/agents`, `/departments`, `/revenue/command-center`, `/adm/training-guide`, `/paperclip/evals/suites`, `/paperclip/tool-gateway`, `/paperclip/chats`, `/paperclip/cli-harness` |
+| **Source Secret Scan & Exclusions** | Regex secret scan + excluded projects scan (`telegram`/`real estate`) | **PASSED (`0` hits)** | `SECRETS=0`, `EXCLUDED=0` |
 | **Headless Browser Click E2E** | `python -m playwright --version` / `chrome_devtools` | **BLOCKED Locally** | `playwright` package not installed locally; Chrome remote debugging inactive — schedule in staging CI |
 
 ---
