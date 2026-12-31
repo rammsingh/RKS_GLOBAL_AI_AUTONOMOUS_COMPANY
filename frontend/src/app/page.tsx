@@ -100,6 +100,7 @@ export default function CommandCenterPage() {
     mcpServers: [],
     kernel: null,
     peerTrainingStatus: null,
+    workforcePlan: null,
   });
   const [paperclipData, setPaperclipData] = useState<any>({
     evalSuites: [],
@@ -208,7 +209,7 @@ export default function CommandCenterPage() {
         offers: aOff.offer_letters || [],
         tasks: aTask.tasks || [],
       });
-      const [eRev, eOff, eCtr, eMsn, eRoad, eMem, eSkl, ePerf, eCs, eMcp, eKrn, ePt] = await Promise.all([
+      const [eRev, eOff, eCtr, eMsn, eRoad, eMem, eSkl, ePerf, eCs, eMcp, eKrn, ePt, eWp] = await Promise.all([
         apiFetch("/api/v1/revenue/command-center", {}, jwt).catch(() => null),
         apiFetch("/api/v1/revenue/offers", {}, jwt).catch(() => ({ offers: [] })),
         apiFetch("/api/v1/revenue/contracts", {}, jwt).catch(() => ({ contracts: [] })),
@@ -221,6 +222,7 @@ export default function CommandCenterPage() {
         apiFetch("/api/v1/enterprise/mcp-servers", {}, jwt).catch(() => ({ servers: [] })),
         apiFetch("/api/v1/enterprise/kernel", {}, jwt).catch(() => null),
         apiFetch("/api/v1/enterprise/peer-training/status", {}, jwt).catch(() => null),
+        apiFetch("/api/v1/enterprise/workforce-plan", {}, jwt).catch(() => null),
       ]);
       setEntData({
         revenue: eRev,
@@ -235,6 +237,7 @@ export default function CommandCenterPage() {
         mcpServers: eMcp.servers || [],
         kernel: eKrn,
         peerTrainingStatus: ePt,
+        workforcePlan: eWp,
       });
       const [pEval, pCli, pChat, pRev, pGw] = await Promise.all([
         apiFetch("/api/v1/paperclip/evals/suites", {}, jwt).catch(() => ({ suites: [], recent_runs: [] })),

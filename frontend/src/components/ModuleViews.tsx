@@ -102,7 +102,9 @@ export function ModuleContent(p: ModuleProps) {
   const [hrForm, setHrForm] = useState({ job_title: "Senior Fabric Engineer", department_code: "DAT", candidate_name: "", candidate_email: "", resume_text: "" });
   const [empForm, setEmpForm] = useState({ full_name: "", email: "", password: "", seat_code: "H03" });
   const [finTab, setFinTab] = useState<"invoices" | "gst">("invoices");
-  const [hrTab, setHrTab] = useState<"screening" | "jds" | "offers">("screening");
+  const [hrTab, setHrTab] = useState<"screening" | "jds" | "offers" | "staffing">("staffing");
+  const [onboardForm, setOnboardForm] = useState({ role_key: "FRESH-SAL-0Y", candidate_name: "New Onboarding Cohort", headcount: 1 });
+  const [generatedTrainingPack, setGeneratedTrainingPack] = useState<any>(null);
 
   if (active === "executive") {
     const w = p.execData?.workforce || {};
@@ -872,19 +874,223 @@ export function ModuleContent(p: ModuleProps) {
       <div className="space-y-4">
         <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
           {[
-            ["screening", "1. Candidate Screening"],
-            ["jds", "2. Job Descriptions (All Depts)"],
-            ["offers", "3. Offer Letters (H01/H10)"],
+            ["staffing", "1. AI Staffing & 10-15d Training"],
+            ["screening", "2. Candidate Screening"],
+            ["jds", "3. Job Descriptions (All Depts)"],
+            ["offers", "4. Offer Letters (H01/H10)"],
           ].map(([id, label]) => (
             <button
               key={id}
-              onClick={() => setHrTab(id as "screening" | "jds" | "offers")}
+              onClick={() => setHrTab(id as "screening" | "jds" | "offers" | "staffing")}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium ${hrTab === id ? "bg-indigo-600 text-white" : "bg-slate-900 text-slate-300 hover:bg-slate-800"}`}
             >
               {label}
             </button>
           ))}
         </div>
+        {hrTab === "staffing" && (() => {
+          const wp = p.entData?.workforcePlan;
+          const byExp = wp?.headcount_needed_summary?.by_experience || {};
+          const recs: any[] = wp?.recommendations || [];
+          const docs: any[] = wp?.generated_training_docs || [];
+          const alerts: any[] = wp?.founder_hiring_alerts || [];
+          return (
+            <div className="space-y-4 text-xs">
+              <div className="rounded-xl border border-emerald-800/60 bg-slate-900/70 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-semibold text-white">
+                      Automated AI Staffing Demand &amp; 10–15 Day Onboarding Engine
+                    </h4>
+                    <p className="text-slate-400">
+                      Detects needed headcount (Freshers / 2-Year / 5-10y Leads), where to utilize each hire, required skills &amp; auto-generates 15-Day Role Training Docs.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      p.setErrorMsg("");
+                      try {
+                        const res = await apiFetch("/api/v1/enterprise/workforce-plan/auto-cycle", { method: "POST" }, p.token);
+                        if (res.dispatched_pack) {
+                          setGeneratedTrainingPack(res.dispatched_pack);
+                          p.setStatusMsg(`Auto-cycle notified H01 for ${res.dispatched_pack.headcount}x ${res.dispatched_pack.role_title} + generated 15-Day Training Doc`);
+                        } else {
+                          p.setStatusMsg(res.detail || "Staffing check complete");
+                        }
+                        await p.onRefresh();
+                      } catch (err: any) {
+                        p.setErrorMsg(err.message || "Automated staffing check failed");
+                      }
+                    }}
+                    className="rounded bg-emerald-600 px-3 py-1.5 font-medium text-white hover:bg-emerald-500"
+                  >
+                    Run Automated Staffing Check &amp; Notify H01
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                  <div className="rounded border border-slate-800 bg-slate-950/70 p-2.5">
+                    <div className="text-slate-400">Total 10–15d Hiring Need</div>
+                    <div className="text-lg font-bold text-white">{wp?.headcount_needed_summary?.total_needed ?? 0}</div>
+                  </div>
+                  <div className="rounded border border-slate-800 bg-slate-950/70 p-2.5">
+                    <div className="text-slate-400">Freshers (0–1 yr)</div>
+                    <div className="text-lg font-bold text-emerald-300">{byExp["0-1 yr (Fresher)"] ?? 0}</div>
+                  </div>
+                  <div className="rounded border border-slate-800 bg-slate-950/70 p-2.5">
+                    <div className="text-slate-400">2-Year Specialists</div>
+                    <div className="text-lg font-bold text-indigo-300">{byExp["2 yr"] ?? 0}</div>
+                  </div>
+                  <div className="rounded border border-slate-800 bg-slate-950/70 p-2.5">
+                    <div className="text-slate-400">5–10 Year Pod Leads</div>
+                    <div className="text-lg font-bold text-amber-300">{byExp["5-10 yr (Lead)"] ?? 0}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2">
+                {recs.map((r: any) => (
+                  <div key={r.role_key} className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-indigo-300 font-semibold">{r.department_code} • {r.experience_band} • Need: {r.headcount_needed}</span>
+                      <span className="rounded bg-amber-950/70 px-1.5 py-0.5 text-[10px] text-amber-300">{r.priority} ({r.hire_window})</span>
+                    </div>
+                    <div className="font-semibold text-white">{r.role_title} (Seat {r.recommended_seat})</div>
+                    <div className="text-slate-300"><strong className="text-slate-200">Where Utilized:</strong> {r.where_utilized}</div>
+                    <div className="text-slate-400"><strong className="text-slate-300">Required Skills:</strong> {(r.required_skills || []).join(" • ")}</div>
+                    <div className="text-slate-400"><strong className="text-slate-300">Agents Handled:</strong> {(r.agents_supervised || []).join(", ")} ({r.agent_leverage_target})</div>
+                    <div className="text-[11px] text-emerald-300">{r.trigger_reason}</div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        p.setErrorMsg("");
+                        try {
+                          const res = await apiFetch(
+                            "/api/v1/enterprise/workforce-plan/generate-onboarding",
+                            {
+                              method: "POST",
+                              body: JSON.stringify({
+                                role_key: r.role_key,
+                                candidate_name: `${r.department_code} ${r.experience_band} Hire`,
+                                headcount: r.headcount_needed,
+                                create_jd_approval: true,
+                              }),
+                            },
+                            p.token
+                          );
+                          setGeneratedTrainingPack(res);
+                          p.setStatusMsg(`Generated Hiring Alert + JD Approval + 15-Day Training Manual for ${r.headcount_needed}x ${r.role_title}`);
+                          await p.onRefresh();
+                        } catch (err: any) {
+                          p.setErrorMsg(err.message || "Failed to generate training pack");
+                        }
+                      }}
+                      className="mt-1 rounded bg-indigo-600 px-2.5 py-1 text-[11px] text-white hover:bg-indigo-500"
+                    >
+                      Dispatch Hiring Update &amp; Generate 15-Day Training Doc
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2.5">
+                <div className="font-semibold text-white">Custom 10–15 Day Hire &amp; Role Training Document Generator</div>
+                <div className="grid gap-2 sm:grid-cols-4">
+                  <select
+                    value={onboardForm.role_key}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, role_key: e.target.value })}
+                    className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5"
+                  >
+                    {(wp?.available_roles || []).map((ar: any) => (
+                      <option key={ar.role_key} value={ar.role_key}>
+                        [{ar.experience_band}] {ar.department_code} — {ar.role_title}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    value={onboardForm.candidate_name}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, candidate_name: e.target.value })}
+                    placeholder="New Hire / Cohort Name"
+                    className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    max={20}
+                    value={onboardForm.headcount}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, headcount: Number(e.target.value) || 1 })}
+                    placeholder="Headcount"
+                    className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      p.setErrorMsg("");
+                      try {
+                        const res = await apiFetch(
+                          "/api/v1/enterprise/workforce-plan/generate-onboarding",
+                          { method: "POST", body: JSON.stringify({ ...onboardForm, create_jd_approval: true }) },
+                          p.token
+                        );
+                        setGeneratedTrainingPack(res);
+                        p.setStatusMsg(`Prepared 15-Day Training Manual & H01 Hiring Alert (${res.role_title})`);
+                        await p.onRefresh();
+                      } catch (err: any) {
+                        p.setErrorMsg(err.message || "Failed to generate onboarding pack");
+                      }
+                    }}
+                    className="rounded bg-indigo-600 px-3 py-1.5 text-white"
+                  >
+                    Notify H01 &amp; Create Training Doc
+                  </button>
+                </div>
+
+                {generatedTrainingPack?.training_markdown && (
+                  <div className="rounded-lg border border-indigo-800/60 bg-slate-950/80 p-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-indigo-300">
+                        Generated 15-Day Training Manual — {generatedTrainingPack.role_title} ({generatedTrainingPack.experience_band})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await fetch(
+                            `${API_BASE}/api/v1/enterprise/workforce-plan/training-doc/${generatedTrainingPack.training_doc_memory_id}/download`,
+                            { headers: { Authorization: `Bearer ${p.token}` } }
+                          );
+                          const blob = await res.blob();
+                          const a = document.createElement("a");
+                          a.href = URL.createObjectURL(blob);
+                          a.download = `${generatedTrainingPack.role_key}_15Day_Training.md`;
+                          a.click();
+                        }}
+                        className="rounded bg-emerald-700 px-2.5 py-1 text-[11px] text-white"
+                      >
+                        Download Training Manual (.md)
+                      </button>
+                    </div>
+                    <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap text-[11px] text-slate-300">
+                      {generatedTrainingPack.training_markdown}
+                    </pre>
+                  </div>
+                )}
+
+                {alerts.length > 0 && (
+                  <div className="border-t border-slate-800 pt-2 space-y-1">
+                    <div className="font-semibold text-amber-300">Recent Founder (H01) Hiring Alerts ({alerts.length}) &amp; Saved Training Docs ({docs.length})</div>
+                    {alerts.slice(0, 4).map((al: any) => (
+                      <div key={al.id} className="rounded border border-slate-800 bg-slate-950/60 p-2">
+                        <div className="font-semibold text-white">{al.title}</div>
+                        <div className="text-slate-400">{al.body}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
         {hrTab === "screening" && (
           <>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs space-y-2">

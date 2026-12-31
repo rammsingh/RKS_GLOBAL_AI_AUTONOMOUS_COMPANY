@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Any
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -49,6 +49,11 @@ from backend.orchestration.peer_training import (
     compute_dynamic_growth_plan,
     get_peer_training_status,
     run_peer_training_cycle,
+)
+from backend.orchestration.workforce_planner import (
+    analyze_workforce_demand,
+    dispatch_hiring_update_and_training_pack,
+    run_automated_staffing_cycle,
 )
 from backend.security.rbac import AuthenticatedPrincipal, require_permission, require_seats
 
@@ -208,6 +213,13 @@ class PeerTrainingRequest(BaseModel):
     target_department: str = Field(default="SAL", min_length=2, max_length=16)
     max_trainees: int = Field(default=15, ge=1, le=100)
     auto_upgrade_versions: bool = True
+
+
+class GenerateOnboardingPackRequest(BaseModel):
+    role_key: str = Field(..., min_length=4, max_length=48)
+    candidate_name: str = Field(default="New Hire", min_length=2, max_length=120)
+    headcount: int = Field(default=1, ge=1, le=20)
+    create_jd_approval: bool = True
 
 
 class SkillMarkdownImportRequest(BaseModel):
@@ -1244,3 +1256,63 @@ async def run_peer_training_endpoint(
         )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/enterprise/workforce-plan")
+async def get_workforce_demand_plan_endpoint(
+    principal: AuthenticatedPrincipal = Depends(require_permission("dashboard:read")),
+    db: AsyncSession = Depends(get_db),
+):
+    return await analyze_workforce_demand(db, principal.tenant_id)
+
+
+@router.post("/enterprise/workforce-plan/generate-onboarding", status_code=status.HTTP_201_CREATED)
+async def generate_onboarding_pack_endpoint(
+    body: GenerateOnboardingPackRequest,
+    principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        return await dispatch_hiring_update_and_training_pack(
+            db=db,
+            tenant_id=principal.tenant_id,
+            actor_user_id=principal.user_id,
+            role_key=body.role_key,
+            candidate_name=body.candidate_name,
+            headcount=body.headcount,
+            create_jd_approval=body.create_jd_approval,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/enterprise/workforce-plan/auto-cycle")
+async def run_automated_staffing_cycle_endpoint(
+    principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
+    db: AsyncSession = Depends(get_db),
+):
+    return await run_automated_staffing_cycle(db, principal.tenant_id, principal.user_id)
+
+
+@router.get("/enterprise/workforce-plan/training-doc/{memory_id}/download")
+async def download_role_training_doc_endpoint(
+    memory_id: str,
+    principal: AuthenticatedPrincipal = Depends(require_permission("dashboard:read")),
+    db: AsyncSession = Depends(get_db),
+):
+    entry = await db.scalar(
+        select(MemoryEntry).where(
+            MemoryEntry.tenant_id == principal.tenant_id,
+            MemoryEntry.id == memory_id,
+            MemoryEntry.partition == "onboarding_training",
+            MemoryEntry.deleted_at.is_(None),
+        )
+    )
+    if not entry:
+        raise HTTPException(status_code=404, detail="Onboarding training document not found")
+    safe_name = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in entry.title[:48]).strip("_")
+    return Response(
+        content=entry.raw_text,
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{safe_name or "RKS_Role_Training"}.md"'},
+    )
