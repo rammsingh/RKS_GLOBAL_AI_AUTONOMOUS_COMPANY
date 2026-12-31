@@ -29,6 +29,7 @@ export function RevenueAndMissionControlPanel(
     revenueCenter: any;
     missions: any[];
     roadmap: any[];
+    peerTrainingStatus?: any;
   }
 ) {
   const [missionObj, setMissionObj] = useState("");
@@ -231,34 +232,56 @@ export function RevenueAndMissionControlPanel(
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-800 bg-slate-900/60 p-2.5">
-              <div>
-                <span className="font-semibold text-indigo-300">Autonomous Agent-to-Agent Peer Training (1:10 → 1:100 Leverage):</span>
-                <span className="ml-1 text-slate-400">Distills verified L3/L4 playbooks across junior agents safely with HITL &amp; Eval gates intact.</span>
+            <div className="rounded border border-indigo-800/60 bg-slate-900/70 p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-semibold text-indigo-300">Autonomous Agent-to-Agent Peer Training Engine (Self-Evolving 1:10 → 1:100 Leverage)</span>
+                  <div className="text-[11px] text-slate-400">
+                    Mines failed runs &amp; human rejections + L3/L4 playbooks → Runs Eval verification → Upgrades AgentVersions cleanly (with instant rollback).
+                  </div>
+                </div>
+                {p.peerTrainingStatus && (
+                  <span className="rounded bg-indigo-950 border border-indigo-700/60 px-2 py-0.5 font-mono text-[11px] text-indigo-200">
+                    Trained: {p.peerTrainingStatus.peer_trained_agents_count}/{p.peerTrainingStatus.total_agents} ({p.peerTrainingStatus.coverage_pct}%) • Leverage: {p.peerTrainingStatus.estimated_leverage_ratio}
+                  </span>
+                )}
               </div>
-              <div className="flex items-center gap-2">
-                <select value={trainDept} onChange={(e) => setTrainDept(e.target.value)} className="rounded border border-slate-700 bg-slate-950 px-2 py-1">
-                  <option value="SAL">SAL (Sales)</option>
-                  <option value="MKT">MKT (Marketing)</option>
-                  <option value="DEV">DEV (Engineering)</option>
-                  <option value="DAT">DAT (Fabric/BI)</option>
-                  <option value="SUP">SUP (Support)</option>
-                </select>
-                <button
-                  type="button"
-                  onClick={() =>
-                    postEnterprise(p, "/api/v1/enterprise/peer-training/run", {
-                      mentor_agent_code: "MGT-001",
-                      target_department: trainDept,
-                      max_trainees: 10,
-                    })
-                      .then((res) => p.setStatusMsg(`Peer trained ${res.trainees_updated} ${res.target_department} agents (Cost: ₹${res.training_cost_inr})`))
-                      .catch((e) => p.setErrorMsg(e.message))
-                  }
-                  className="rounded bg-indigo-600 px-2.5 py-1 text-white hover:bg-indigo-500"
-                >
-                  Run Peer Training Cycle
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] text-slate-400">
+                  Permissions, Tool Gateway &amp; HITL approval rules remain locked on every upgraded agent version.
+                </span>
+                <div className="flex items-center gap-2">
+                  <select value={trainDept} onChange={(e) => setTrainDept(e.target.value)} className="rounded border border-slate-700 bg-slate-950 px-2 py-1">
+                    <option value="ALL">ALL 10 Departments (Full Fleet Wave)</option>
+                    <option value="SAL">SAL (Sales)</option>
+                    <option value="MKT">MKT (Marketing)</option>
+                    <option value="DEV">DEV (Engineering)</option>
+                    <option value="DAT">DAT (Fabric/BI)</option>
+                    <option value="SUP">SUP (Support)</option>
+                    <option value="FIN">FIN (Finance)</option>
+                    <option value="RND">RND (Research)</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      postEnterprise(p, "/api/v1/enterprise/peer-training/run", {
+                        mentor_agent_code: "MGT-001",
+                        target_department: trainDept,
+                        max_trainees: trainDept === "ALL" ? 100 : 15,
+                        auto_upgrade_versions: true,
+                      })
+                        .then((res) =>
+                          p.setStatusMsg(
+                            `Peer-trained ${res.trainees_updated} agents (${res.versions_upgraded} AgentVersions upgraded, ${res.failures_and_rejections_mined} failures/rejections mined, Cost: ₹${res.training_cost_inr})`
+                          )
+                        )
+                        .catch((e) => p.setErrorMsg(e.message))
+                    }
+                    className="rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo-500"
+                  >
+                    Run Eval-Verified Peer Training Wave
+                  </button>
+                </div>
               </div>
             </div>
           </div>

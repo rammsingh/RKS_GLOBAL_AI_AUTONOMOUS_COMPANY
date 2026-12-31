@@ -190,6 +190,7 @@ export function ModuleContent(p: ModuleProps) {
           revenueCenter={p.entData?.revenue}
           missions={p.entData?.missions || []}
           roadmap={p.entData?.roadmap || []}
+          peerTrainingStatus={p.entData?.peerTrainingStatus}
           onRefresh={p.onRefresh}
           setStatusMsg={p.setStatusMsg}
           setErrorMsg={p.setErrorMsg}

@@ -45,7 +45,11 @@ from backend.orchestration.mission_engine import (
     launch_mission,
     recover_missions_after_restart,
 )
-from backend.orchestration.peer_training import compute_dynamic_growth_plan, run_peer_training_cycle
+from backend.orchestration.peer_training import (
+    compute_dynamic_growth_plan,
+    get_peer_training_status,
+    run_peer_training_cycle,
+)
 from backend.security.rbac import AuthenticatedPrincipal, require_permission, require_seats
 
 router = APIRouter(prefix="/api/v1", tags=["50-Crore Revenue, Missions, Memory & Delivery"])
@@ -202,7 +206,8 @@ class GrowthSimulationRequest(BaseModel):
 class PeerTrainingRequest(BaseModel):
     mentor_agent_code: str = Field(default="MGT-001", min_length=3, max_length=32)
     target_department: str = Field(default="SAL", min_length=2, max_length=16)
-    max_trainees: int = Field(default=10, ge=1, le=15)
+    max_trainees: int = Field(default=15, ge=1, le=100)
+    auto_upgrade_versions: bool = True
 
 
 class SkillMarkdownImportRequest(BaseModel):
@@ -1213,6 +1218,14 @@ async def simulate_dynamic_growth_endpoint(
     )
 
 
+@router.get("/enterprise/peer-training/status")
+async def peer_training_status_endpoint(
+    principal: AuthenticatedPrincipal = Depends(require_permission("agents:read")),
+    db: AsyncSession = Depends(get_db),
+):
+    return await get_peer_training_status(db, principal.tenant_id)
+
+
 @router.post("/enterprise/peer-training/run")
 async def run_peer_training_endpoint(
     body: PeerTrainingRequest,
@@ -1227,6 +1240,7 @@ async def run_peer_training_endpoint(
             mentor_agent_code=body.mentor_agent_code,
             target_department=body.target_department,
             max_trainees=body.max_trainees,
+            auto_upgrade_versions=body.auto_upgrade_versions,
         )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
