@@ -1,77 +1,37 @@
-# RKS Global AI Consulting Pvt. Ltd. — Founder Year-1 Capacity, Pod Operating Model & Angel Funding Playbook
+# RKS Global AI Consulting Pvt. Ltd. — Dynamic Startup Growth, Peer-Trained Agent Leverage & Funding Plan
 
-**Prepared for:** Ramakant Singh (Founder & CEO — 20 Years Experience)  
-**Baseline Reviewed:** Live Command Center Telemetry (`100` Registered Agents, `1 / 10` Human Seats Occupied, `₹0` Actual Revenue/Pipeline, `3` Pending QA Approvals, `₹50,000` Monthly AI Cap)
-
----
-
-## 1. Honest Reality Check: ₹50 Crore Target vs. Current Team Size
-
-The **₹50 Crore** (`₹500,000,000`) target shown in the Revenue Command Center (`ENG-01` ₹30 Cr, `ENG-02` ₹12 Cr, `ENG-03` ₹8 Cr) is a **multi-year scale target**, NOT a realistic 12-month delivery target for a **13-person starting team** (`1` Founder @ 3–5 hrs/day + `2` Leads @ 5–10 yrs + `10` Freshers) starting from `₹0` pipeline.
-
-* **Industry Benchmark (TCS / HCL / Infosys):** Large Indian IT firms generate roughly **₹35–55 Lakh per employee per year** with established enterprise Master Service Agreements (MSAs).
-* **What 13 Humans + RKS AI Automation OS CAN Realistically Achieve in 12 Months:**
-
-| Year-1 Scenario | Realistic Revenue / Signed Booked TCV | Monthly Average | How It Happens |
-|---|---:|---:|---|
-| **Conservative Realistic (Base Case)** | **₹1.2 Cr – ₹2.5 Cr** | ₹10L – ₹21L/mo | 6–10 mid-market consulting & Fabric/BI/AI automation projects (`₹10L–₹30L` each) + 2–4 monthly retainers (`₹2L–₹5L/mo`). |
-| **Strong Execution (Stretch Case)** | **₹3.5 Cr – ₹6.0 Cr** | ₹30L – ₹50L/mo | 2–3 US/UK/Middle East recurring engineering pod contracts (`$5K–$15K/mo` per client) + `OFFER-04/05` retainers (`₹1L–₹5L/mo`). |
-| **Path to ₹50 Crore** | **Year 1:** ₹1.5–5 Cr → **Year 2:** ₹12–20 Cr → **Year 3:** ₹50 Cr+ | Scale via AI Pods | Scale from 2 AI-augmented pods (13 staff) to 15–20 pods (80–120 staff + 100 active AI agents). |
+**Founder:** Ramakant Singh (20 Years Experience)  
+**Starting Budget Pool:** `₹50,000 – ₹1,00,000 / month` initial AI allocation + continuous reinvestment of recurring monthly income.
 
 ---
 
-## 2. How to Structure Like TCS / HCL / Infosys (AI-Augmented Pod Model)
+## 1. Monthly Dynamic Hiring & Agent Leverage Schedule (January Launch -> Month 12)
 
-With **You (20 yrs, 3–5 hrs/day)** + **2 Leads (5–10 yrs)** + **10 Freshers**, split the company into **2 Delivery/Growth Pods** mapped over your 10 Command Center supervisory seats (`H01`–`H10`):
+Unlike static 10-person caps, your operating model scales continuously every month:
 
-* **Founder (`H01`, `H08` Finance Sign-Off — 3–5 hrs/day):**
-  * **30–45 min:** Batch-clear the **Approval Inbox** (proposals, outbound email drafts, LinkedIn posts, GST invoices).
-  * **90–120 min:** High-trust enterprise client discovery & closing calls (leveraging your 20-year network in India/USA/UK/ME).
-  * **60–90 min:** Solution architecture reviews & milestone acceptance gates.
-  * *Do NOT spend founder hours writing CRUD code or formatting leads manually.*
-* **Pod A — Delivery, Data & Engineering (`Lead 1` holding `H05`, `H06`, `H07` + 5 Freshers):**
-  * Runs Microsoft Fabric, Power BI, SSRS migration, FastAPI/Next.js builds (`DEV-001..015`, `DAT-001..010`, `SUP-001..010`).
-* **Pod B — Growth, Pre-Sales & Ops (`Lead 2` holding `H03`, `H04`, `H09`, `H10` + 5 Freshers):**
-  * Runs Lead Discovery, Enrichment, Proposal/Quotation prep, Marketing SEO/Reels (`SAL-001..015`, `MKT-001..012`, `ADM`, `OPS`).
+| Month | Freshers | Leads (5–10y) | Total Humans (incl. Founder) | AI Leverage / Fresher | Managed Agent Capacity | Funding / Governance Milestone |
+|---|---:|---:|---:|---:|---:|---|
+| **Jan (M1)** | 10 | 2 | 13 | `1 : 3` (`1–5` phase) | 36 | Launch 2 AI Pods + Wave-1 Sales/Delivery workflows |
+| **Feb (M2)** | 20 | 4 | 25 | `1 : 5` | 120 | Junior peer-learning begins across Pods |
+| **Mar (M3)** | 30 | 5 | 36 | `1 : 10` target hit | 350 | Each fresher reliably operates 10 agents |
+| **Jun (M6)** | 60 | 10 | 71 | `1 : 25` (Auto-Training) | 1,700 | **6-Month Funding Window: Raise `₹50 Lakh – ₹1 Crore`** |
+| **Sep (M9)** | 90 | 14 | 105 | `1 : 50` (Peer-Trained) | 4,780 | Enterprise MSA & recurring `ENG-02` SaaS compounding |
+| **Dec (M12)** | 120 | 18 | 139 | **`1 : 100` Target** | 12,360 | **12-Month Funding Window: Raise `₹1 Crore – ₹2 Crore+`** |
 
----
-
-## 3. How Many AI Agents Should You Run? (Avoid Approval Fatigue)
-
-Having **100 registered agents** does NOT mean all 100 should run every day:
-
-| Team Phase | Recommended Active Agents | Why |
-|---|---:|---|
-| **Solo Founder (Today: `1/10` seats, 3–5 hrs/day)** | **10–15 agents** | Keeps Approval Inbox manageable (~10–20 approvals/day). Focus on `MGT-001`, `MGT-008`, `SAL-002/003/006/007/011`, `MKT-004/006`, `FIN-002/006`, `SUP-005`, `OPS-007`. |
-| **With 2 Leads + 10 Freshers (`13` humans across `H01`–`H10`)** | **45–65 agents** | Each Lead + 5-fresher pod cleanly reviews outputs from ~25–30 department agents without bottlenecking you. |
-| **Post-Seed / 30+ Humans** | **80–100 agents** | Full 10-department enterprise scale within bounded queue concurrency (`5`–`15` workers). |
+*(Live interactive parameters configurable in Command Center → **Dynamic Startup Scaling Model** via `POST /api/v1/enterprise/growth-model/simulate`.)*
 
 ---
 
-## 4. When Can You Get Angel Funding (India & Global)?
+## 2. How Agents Train Each Other (`1:10` → `1:100` Safely)
 
-Investors **rarely fund an IT services company on software code alone** at `₹0` revenue. Unlocking a **₹75 Lakh – ₹3 Crore Angel Round** requires real commercial proof:
-
-1. **Milestone 1 — Months 1–3 (Bootstrap First Revenue, No External Equity Needed):**
-   * Use your 20-year credibility to close **2–3 paid pilots/retainers** (`₹15L–₹40L` total revenue) in Microsoft Fabric, Data Engineering, or AI Automation.
-   * Record every lead, proposal, contract, invoice, and AI cost inside RKS AI Automation OS so your dashboard shows real numbers instead of `₹0`.
-2. **Milestone 2 — Months 4–7 (Angel-Ready Proof Point):**
-   * Reach **₹50 Lakh – ₹1 Crore+ Cash Collected / ARR** across **3–5 happy B2B clients** with **50%+ gross margin**, PLUS repeatable IP (`RKS AI Automation OS` or `RKS AI Media Studio 2.0` licensing).
-   * At that point, your pitch to angels is undeniable: *"We already deliver profitable enterprise AI/Fabric services using our own 100-agent OS with 1/3rd the headcount cost — now we're raising to replicate pods globally."*
-3. **Non-Dilutive India Option Right Away (If DPIIT-Recognized):**
-   * Explore **Startup India Seed Fund Scheme (SISFS)** (up to ₹20L grant for POC / ₹50L convertible debt via an approved incubator) alongside early client revenue.
+1. **Peer Training Engine (`POST /api/v1/enterprise/peer-training/run`):**
+   - Director/Mentor agents (`MGT-001`, `SAL-001`, `DEV-001`, `DAT-001`) distill verified `L3_KNOWLEDGE` and `L4_PREFERENCE` playbooks into structured SOP briefs distributed to trainee cohorts (`up to 10–15 agents/batch` at `₹0.00` deterministic cost).
+2. **Strict Safety Invariant (Why 1 Human Can Safely Supervise 100 Agents):**
+   - Agents **never** elevate permissions, bypass `ToolGatewayRule`, or approve external sends/pricing/GST filings on their own. Only outputs failing quality evals or requiring external commercial approval reach your human Leads / Founder Inbox.
 
 ---
 
-## 5. Profit-Reinvestment Compounding Blueprint (Reaching TCS / HCL / Infosys / IBM Scale)
+## 3. Budget & Reinvestment Rule (`₹50K–₹1L` Initial Pool + Recurring Reinvestment)
 
-**Important Principle:** Reinvesting profits into raw AI API tokens alone does NOT multiply revenue—because RKS's AI model router (`deterministic`, `ollama`, `groq`, `openrouter :free`, response cache) already runs dozens of agents for under `₹25,000–₹50,000/month`. **To compound revenue like TCS/HCL/Infosys/IBM, reinvest profits into AI-Augmented Delivery Pods:**
-
-1. **Stage 1 (Months 1–4 — Seed Team `13` Humans + `15` Wave-1 Agents):**
-   * Founder closes 2–4 Fabric / BI / AI pilots (`₹30L–₹60L`). Keep AI spend near `₹0–₹15K/mo`.
-2. **Stage 2 (Months 5–8 — Reinvest `40%–60%` Net Profit):**
-   * Use client profits (zero debt) to hire **Pod C & Pod D** (`+2` 5–10 yr Leads + `10` Freshers → `25` humans total) and activate **45–65 AI Agents** across `SAL`, `MKT`, `DEV`, `DAT`, `SUP`.
-   * Annualized run-rate jumps from `₹2 Cr` → `₹6 Cr–₹10 Cr`. Trigger **₹1 Cr – ₹3 Cr Angel Round** after hitting `₹50L–₹1 Cr` cash collected.
-3. **Stage 3 (Months 9–12 & Year 2 — Productized IP + Global MSA Retainers):**
-   * Scale to **4–6 Pods (`35–42+` humans) + all `100` Registered Agents active** with standardized SLA/QA governance and `ENG-02` reusable AI workflow subscriptions (`Year-1 Exit ARR: ₹8–15 Cr` → `Year 2: ₹18–30 Cr` → `Year 3: ₹50 Cr+`).
-
+- **Default Software Guardrail:** The platform retains a `₹50,000` default software budget hard limit to prevent runaway spend until Founder `H01` explicitly scales capacity or routes workloads through **Free/Zero-Cost tiers (`deterministic`, `ollama`, `groq`, `openrouter :free`, LLM cache)**.
+- **Continuous Reinvestment Loop:** Every rupee of recurring income (`OFFER-04` Managed AI Retainers, `OFFER-05` Media Studio Retainers, `ENG-02` Subscriptions) automatically feeds the monthly growth pool to hire the next `+10` freshers + `1–2` Leads and expand cloud/API workers cleanly.

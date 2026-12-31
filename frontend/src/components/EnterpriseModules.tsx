@@ -34,18 +34,22 @@ export function RevenueAndMissionControlPanel(
   const [missionObj, setMissionObj] = useState("");
   const [missionEng, setMissionEng] = useState("ENG-01");
   const [weekFilter, setWeekFilter] = useState<number>(0);
-  const [reinvestPct, setReinvestPct] = useState<number>(50);
+  const [simCfg, setSimCfg] = useState({
+    initial_ai_budget_inr: 75000,
+    monthly_fresher_adds: 10,
+    monthly_lead_adds: 1.5,
+    reinvest_recurring_pct: 60,
+    target_final_leverage: 100,
+  });
+  const [simResult, setSimResult] = useState<any>(null);
+  const [trainDept, setTrainDept] = useState("SAL");
 
   const a = p.revenueCenter?.actuals || {};
   const engines: any[] = p.revenueCenter?.engines || [];
-  const y1 = p.revenueCenter?.year1_operating_plan || null;
+  const y1 = simResult || p.revenueCenter?.year1_operating_plan || null;
   const filteredRoadmap = (p.roadmap || []).filter((r) => !weekFilter || r.week_number === weekFilter);
-  const cashActual = Number(a.cash_collected_inr ?? 0);
-  const angelTarget = Number(y1?.angel_readiness_threshold_inr ?? 5000000);
-  const angelPct = Math.min(100, Math.round((cashActual / angelTarget) * 100));
-  const simExitArrCr = reinvestPct >= 70 ? 12.0 : reinvestPct >= 50 ? 9.5 : 5.5;
-  const simActiveAgents = reinvestPct >= 70 ? 100 : reinvestPct >= 50 ? 65 : 35;
-  const simPods = reinvestPct >= 70 ? "5–6 Pods (35–42 Humans)" : reinvestPct >= 50 ? "4 Pods (25 Humans)" : "2–3 Pods (18 Humans)";
+  const monthlyRows: any[] = y1?.monthly_schedule || [];
+  const keyMonths = monthlyRows.filter((m) => [1, 2, 3, 6, 9, 12].includes(m.month_num));
 
   return (
     <div className="space-y-5">
@@ -115,7 +119,7 @@ export function RevenueAndMissionControlPanel(
           ))}
         </div>
 
-        {/* Realistic Year-1 Operating Plan Overlay & Reinvestment Compounding */}
+        {/* Dynamic Startup Scaling Model Overlay (Jan Start -> Monthly Hiring -> 1:10 -> 1:100 Peer-Trained) */}
         {y1 && (
           <div className="rounded-lg border border-emerald-800/50 bg-slate-950/80 p-4 space-y-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -124,66 +128,137 @@ export function RevenueAndMissionControlPanel(
                   {y1.plan_label}
                 </h4>
                 <p className="text-[11px] text-slate-400">
-                  Starting Team: {y1.starting_team?.total_humans} Humans (Founder {y1.starting_team?.founder_experience_years}y @ {y1.starting_team?.founder_daily_hours} + {y1.starting_team?.leads_count} Leads + {y1.starting_team?.freshers_count} Freshers) • Preserves ₹50 Cr 3-Yr Ambition
+                  Jan Start: {y1.starting_team?.freshers_count} Freshers + {y1.starting_team?.leads_count} Leads (5–10y) + Founder (20y) • Monthly Scale: +{simCfg.monthly_fresher_adds} Freshers &amp; 1–2 Leads/mo • Recurring Reinvestment Compounding
                 </p>
               </div>
               <span className="rounded bg-emerald-950 border border-emerald-700/60 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
-                Year-1 Base: ₹{(Number(y1.base_case_inr || 20000000) / 10000000).toFixed(1)} Cr ({y1.actual_vs_year1_base_pct ?? 0}% achieved)
+                12M Cumulative Est: ₹{(Number(y1.projected_12m_cumulative_inr || 0) / 10000000).toFixed(2)} Cr
               </span>
             </div>
 
-            <div className="grid gap-2.5 md:grid-cols-4">
-              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                <div className="text-slate-400">Year-1 Base Target</div>
-                <div className="font-bold text-white">₹1.2 Cr – ₹2.5 Cr</div>
-                <div className="text-[10px] text-slate-400">2 Pods • 15–30 Active Agents</div>
+            <div className="grid gap-2 sm:grid-cols-5">
+              <div>
+                <label className="text-[10px] text-slate-400">Initial AI Pool/mo</label>
+                <select
+                  value={simCfg.initial_ai_budget_inr}
+                  onChange={(e) => setSimCfg({ ...simCfg, initial_ai_budget_inr: Number(e.target.value) })}
+                  className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1"
+                >
+                  <option value={50000}>₹50,000 / mo</option>
+                  <option value={75000}>₹75,000 / mo</option>
+                  <option value={100000}>₹1,00,000 / mo</option>
+                </select>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                <div className="text-slate-400">Year-1 Stretch Target</div>
-                <div className="font-bold text-indigo-300">₹3.5 Cr – ₹6.0 Cr</div>
-                <div className="text-[10px] text-slate-400">UK/USA/ME Dedicated Pods</div>
+              <div>
+                <label className="text-[10px] text-slate-400">+Freshers / month</label>
+                <input
+                  type="number"
+                  value={simCfg.monthly_fresher_adds}
+                  onChange={(e) => setSimCfg({ ...simCfg, monthly_fresher_adds: Number(e.target.value) || 0 })}
+                  className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1"
+                />
               </div>
-              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                <div className="text-slate-400">Angel Readiness Gate</div>
-                <div className="font-bold text-amber-300">₹50L Collected ({angelPct}%)</div>
-                <div className="text-[10px] text-slate-400">3–5 B2B Clients @ 50%+ Margin</div>
+              <div>
+                <label className="text-[10px] text-slate-400">Reinvest Recurring %</label>
+                <select
+                  value={simCfg.reinvest_recurring_pct}
+                  onChange={(e) => setSimCfg({ ...simCfg, reinvest_recurring_pct: Number(e.target.value) })}
+                  className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1"
+                >
+                  <option value={40}>40% Reinvest</option>
+                  <option value={60}>60% Reinvest</option>
+                  <option value={80}>80% Max Reinvest</option>
+                </select>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                <div className="text-slate-400">3-Year TCS/HCL/IBM Path</div>
-                <div className="font-bold text-emerald-300">Y1: ₹2–6Cr → Y2: ₹20Cr → Y3: ₹50Cr+</div>
-                <div className="text-[10px] text-slate-400">Pod Replication + 100 AI Agents</div>
+              <div>
+                <label className="text-[10px] text-slate-400">Target Agents / Human</label>
+                <select
+                  value={simCfg.target_final_leverage}
+                  onChange={(e) => setSimCfg({ ...simCfg, target_final_leverage: Number(e.target.value) })}
+                  className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1"
+                >
+                  <option value={10}>1 : 10 (Target)</option>
+                  <option value={50}>1 : 50 (Hybrid)</option>
+                  <option value={100}>1 : 100 (Auto-Trained)</option>
+                </select>
+              </div>
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  onClick={() =>
+                    postEnterprise(p, "/api/v1/enterprise/growth-model/simulate", simCfg)
+                      .then((res) => {
+                        setSimResult(res);
+                        p.setStatusMsg(`Dynamic plan simulated: ₹${(res.projected_12m_cumulative_inr / 10000000).toFixed(2)} Cr 12M potential`);
+                      })
+                      .catch((e) => p.setErrorMsg(e.message))
+                  }
+                  className="w-full rounded bg-emerald-600 px-2.5 py-1.5 font-medium text-white hover:bg-emerald-500"
+                >
+                  Simulate Plan
+                </button>
               </div>
             </div>
 
-            <div className="rounded border border-slate-800 bg-slate-900/50 p-3 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-white">Profit-Reinvestment Compounding Simulator (Reinvested Earnings → Pods + Agents):</span>
-                <div className="flex gap-1.5">
-                  {[
-                    [30, "30% Reinvest"],
-                    [50, "50% Reinvest"],
-                    [70, "70% Max Compound"],
-                  ].map(([pct, label]) => (
-                    <button
-                      key={pct}
-                      type="button"
-                      onClick={() => setReinvestPct(Number(pct))}
-                      className={`rounded border px-2 py-0.5 text-[11px] ${
-                        reinvestPct === Number(pct)
-                          ? "border-emerald-500 bg-emerald-600/30 text-white"
-                          : "border-slate-700 text-slate-300"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
+            {keyMonths.length > 0 && (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-[11px]">
+                  <thead className="border-b border-slate-800 text-slate-400">
+                    <tr>
+                      <th className="p-1.5">Month</th>
+                      <th className="p-1.5">Freshers / Leads (Total)</th>
+                      <th className="p-1.5">Ratio</th>
+                      <th className="p-1.5">Agent Capacity</th>
+                      <th className="p-1.5">Est Monthly Rev</th>
+                      <th className="p-1.5">AI + Reinvest Pool</th>
+                      <th className="p-1.5">Funding Window</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {keyMonths.map((row: any) => (
+                      <tr key={row.month_num}>
+                        <td className="p-1.5 font-semibold text-white">{row.month} (M{row.month_num})</td>
+                        <td className="p-1.5">{row.freshers}F + {row.leads}L ({row.total_humans})</td>
+                        <td className="p-1.5 font-mono text-indigo-300">1:{row.agents_per_fresher}</td>
+                        <td className="p-1.5 text-emerald-300">{row.managed_agent_capacity} agents</td>
+                        <td className="p-1.5">₹{Number(row.monthly_revenue_inr).toLocaleString()}</td>
+                        <td className="p-1.5">₹{Number(row.ai_reinvestment_pool_inr).toLocaleString()}/mo</td>
+                        <td className="p-1.5 text-amber-300">{row.funding_milestone || "Reinvesting"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <div className="text-slate-300">
-                At <span className="font-semibold text-emerald-300">{reinvestPct}% profit reinvestment</span>: scale from 2 starter pods to{" "}
-                <span className="font-semibold text-white">{simPods}</span> supervising{" "}
-                <span className="font-semibold text-indigo-300">{simActiveAgents} active AI agents</span> → projected Year-1 Exit Run-Rate:{" "}
-                <span className="font-semibold text-emerald-300">~₹{simExitArrCr} Cr/yr</span> (keep AI API budget under ₹50k/mo via free/cache routing; invest profits into Delivery Leads, Sales, and Cloud).
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-800 bg-slate-900/60 p-2.5">
+              <div>
+                <span className="font-semibold text-indigo-300">Autonomous Agent-to-Agent Peer Training (1:10 → 1:100 Leverage):</span>
+                <span className="ml-1 text-slate-400">Distills verified L3/L4 playbooks across junior agents safely with HITL &amp; Eval gates intact.</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <select value={trainDept} onChange={(e) => setTrainDept(e.target.value)} className="rounded border border-slate-700 bg-slate-950 px-2 py-1">
+                  <option value="SAL">SAL (Sales)</option>
+                  <option value="MKT">MKT (Marketing)</option>
+                  <option value="DEV">DEV (Engineering)</option>
+                  <option value="DAT">DAT (Fabric/BI)</option>
+                  <option value="SUP">SUP (Support)</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() =>
+                    postEnterprise(p, "/api/v1/enterprise/peer-training/run", {
+                      mentor_agent_code: "MGT-001",
+                      target_department: trainDept,
+                      max_trainees: 10,
+                    })
+                      .then((res) => p.setStatusMsg(`Peer trained ${res.trainees_updated} ${res.target_department} agents (Cost: ₹${res.training_cost_inr})`))
+                      .catch((e) => p.setErrorMsg(e.message))
+                  }
+                  className="rounded bg-indigo-600 px-2.5 py-1 text-white hover:bg-indigo-500"
+                >
+                  Run Peer Training Cycle
+                </button>
               </div>
             </div>
           </div>

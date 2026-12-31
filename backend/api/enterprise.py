@@ -45,6 +45,7 @@ from backend.orchestration.mission_engine import (
     launch_mission,
     recover_missions_after_restart,
 )
+from backend.orchestration.peer_training import compute_dynamic_growth_plan, run_peer_training_cycle
 from backend.security.rbac import AuthenticatedPrincipal, require_permission, require_seats
 
 router = APIRouter(prefix="/api/v1", tags=["50-Crore Revenue, Missions, Memory & Delivery"])
@@ -188,6 +189,22 @@ class RoadmapUpdateRequest(BaseModel):
     evidence_summary: str = ""
 
 
+class GrowthSimulationRequest(BaseModel):
+    initial_freshers: int = Field(default=10, ge=1, le=50)
+    initial_leads: int = Field(default=2, ge=1, le=20)
+    monthly_fresher_adds: int = Field(default=10, ge=0, le=50)
+    monthly_lead_adds: float = Field(default=1.5, ge=0.0, le=10.0)
+    initial_ai_budget_inr: float = Field(default=75000.0, ge=25000.0, le=500000.0)
+    reinvest_recurring_pct: float = Field(default=60.0, ge=0.0, le=100.0)
+    target_final_leverage: int = Field(default=100, ge=5, le=100)
+
+
+class PeerTrainingRequest(BaseModel):
+    mentor_agent_code: str = Field(default="MGT-001", min_length=3, max_length=32)
+    target_department: str = Field(default="SAL", min_length=2, max_length=16)
+    max_trainees: int = Field(default=10, ge=1, le=15)
+
+
 class SkillMarkdownImportRequest(BaseModel):
     markdown_content: str = Field(..., min_length=20, max_length=30000)
     code: str | None = Field(default=None, max_length=48)
@@ -292,47 +309,7 @@ async def get_revenue_command_center(
             "Q3": round(sum(e.q3_target_inr for e in committed_engines), 2),
             "Q4": round(sum(e.q4_target_inr for e in committed_engines), 2),
         },
-        "year1_operating_plan": {
-            "plan_label": "Realistic Year-1 Operating Overlay (13 Starting Humans -> AI-Augmented Pods)",
-            "starting_team": {
-                "founder_experience_years": 20,
-                "founder_daily_hours": "3-5 hrs/day",
-                "leads_count": 2,
-                "freshers_count": 10,
-                "total_humans": 13,
-                "pods_count": 2,
-            },
-            "base_case_inr": 20000000.0,      # ₹2.0 Cr realistic base (₹1.2–2.5 Cr range)
-            "stretch_case_inr": 45000000.0,   # ₹4.5 Cr stretch with UK/US/ME retainers (₹3.5–6.0 Cr range)
-            "year1_exit_arr_with_reinvestment_inr": 100000000.0,  # ₹10 Cr Exit ARR (₹8–15 Cr range)
-            "scale_path": [
-                {"horizon": "Year 1 (Base -> Reinvested)", "pods": "2 -> 4 Pods (13 -> 28 Humans)", "active_agents": "15 -> 65 Agents", "target_range": "₹2.0 Cr – ₹6.0 Cr (Exit ARR ₹8–15 Cr)"},
-                {"horizon": "Year 2 (Pod + Angel Scale)", "pods": "8–10 Pods (45–60 Humans)", "active_agents": "80–100 Agents", "target_range": "₹18 Cr – ₹30 Cr"},
-                {"horizon": "Year 3 (TCS/HCL/Infy AI-Native)", "pods": "15–20 Pods (80–120 Humans)", "active_agents": "100+ Fleet", "target_range": "₹50 Cr+"},
-            ],
-            "reinvestment_stages": [
-                {
-                    "stage": "Stage 1 (Months 1–4): Foundation & Cash Proof",
-                    "recommended_agents": "15 Wave-1 Agents (solo/2 pods)",
-                    "ai_budget_cap_inr": 50000.0,
-                    "reinvest_into": "Keep AI API cost near ₹0 (free_first + cache); Founder closes 2–4 Fabric/AI pilots (`₹30L–₹60L`).",
-                },
-                {
-                    "stage": "Stage 2 (Months 5–8): Profit Reinvestment + Angel Trigger",
-                    "recommended_agents": "45–65 Active Agents (across 4 Pods)",
-                    "ai_budget_cap_inr": 50000.0,
-                    "reinvest_into": "Reinvest 40%–60% net margin to add 2 Leads + 10 Freshers (Pod C/D) + staging infra; hit ₹50L–₹1Cr collected cash -> raise ₹1–3 Cr Angel round.",
-                },
-                {
-                    "stage": "Stage 3 (Months 9–12): Enterprise SLA & IP Licensing",
-                    "recommended_agents": "80–100 Active Agents",
-                    "ai_budget_cap_inr": 50000.0,
-                    "reinvest_into": "Package repeatable RKS OS + Fabric accelerators (`ENG-02` recurring licenses) + international MSA retainers.",
-                },
-            ],
-            "actual_vs_year1_base_pct": round((recognized_revenue / 20000000.0) * 100.0, 2),
-            "angel_readiness_threshold_inr": 5000000.0,  # ₹50 Lakh collected cash + 3-5 B2B clients
-        },
+        "year1_operating_plan": compute_dynamic_growth_plan(),
         "actuals": {
             "pipeline_value_inr": pipeline_value,
             "weighted_pipeline_inr": weighted_pipeline,
@@ -1218,3 +1195,38 @@ async def get_measured_agent_performance(
 ):
     metrics = await compute_agent_performance(db, principal.tenant_id, limit=limit)
     return {"agents": metrics}
+
+
+@router.post("/enterprise/growth-model/simulate")
+async def simulate_dynamic_growth_endpoint(
+    body: GrowthSimulationRequest,
+    principal: AuthenticatedPrincipal = Depends(require_permission("dashboard:read")),
+):
+    return compute_dynamic_growth_plan(
+        initial_freshers=body.initial_freshers,
+        initial_leads=body.initial_leads,
+        monthly_fresher_adds=body.monthly_fresher_adds,
+        monthly_lead_adds=body.monthly_lead_adds,
+        initial_ai_budget_inr=body.initial_ai_budget_inr,
+        reinvest_recurring_pct=body.reinvest_recurring_pct,
+        target_final_leverage=body.target_final_leverage,
+    )
+
+
+@router.post("/enterprise/peer-training/run")
+async def run_peer_training_endpoint(
+    body: PeerTrainingRequest,
+    principal: AuthenticatedPrincipal = Depends(require_permission("agents:manage")),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        return await run_peer_training_cycle(
+            db=db,
+            tenant_id=principal.tenant_id,
+            actor_user_id=principal.user_id,
+            mentor_agent_code=body.mentor_agent_code,
+            target_department=body.target_department,
+            max_trainees=body.max_trainees,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
