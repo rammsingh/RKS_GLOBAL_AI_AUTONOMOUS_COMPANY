@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from sqlalchemy import func, select
@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.approvals.service import create_approval_request
 from backend.models.business import BusinessLead, Campaign, Project
 from backend.models.enterprise import MemoryEntry
-from backend.models.governance import AuditLog, Notification
+from backend.models.governance import Approval, AuditLog, Notification
 from backend.models.identity import User
 from backend.models.operations import Invoice, JobOpening, SupportTicket
 from backend.models.workforce import Agent
@@ -494,4 +494,145 @@ async def run_automated_staffing_cycle(
         "selected_gap": top_rec,
         "dispatched_pack": pack,
         "total_needed": demand["headcount_needed_summary"]["total_needed"],
+    }
+
+
+async def build_rolling_15_day_plan(db: AsyncSession, tenant_id: str) -> dict[str, Any]:
+    """Always generate an up-to-date next 15-day execution blueprint anchored from tomorrow through Day +15."""
+    today = datetime.now(timezone.utc).date()
+    start_day = today + timedelta(days=1)
+    end_day = today + timedelta(days=15)
+
+    pending_approvals = int(
+        await db.scalar(
+            select(func.count(Approval.id)).where(
+                Approval.tenant_id == tenant_id, Approval.status == "pending"
+            )
+        )
+        or 0
+    )
+    open_leads = int(
+        await db.scalar(
+            select(func.count(BusinessLead.id)).where(
+                BusinessLead.tenant_id == tenant_id, BusinessLead.deleted_at.is_(None)
+            )
+        )
+        or 0
+    )
+    active_projects = int(
+        await db.scalar(
+            select(func.count(Project.id)).where(
+                Project.tenant_id == tenant_id, Project.deleted_at.is_(None)
+            )
+        )
+        or 0
+    )
+    open_invoices = int(
+        await db.scalar(
+            select(func.count(Invoice.id)).where(
+                Invoice.tenant_id == tenant_id, Invoice.deleted_at.is_(None)
+            )
+        )
+        or 0
+    )
+    active_users = int(
+        await db.scalar(
+            select(func.count(User.id)).where(
+                User.tenant_id == tenant_id, User.is_active.is_(True), User.deleted_at.is_(None)
+            )
+        )
+        or 0
+    )
+    research_briefs = int(
+        await db.scalar(
+            select(func.count(MemoryEntry.id)).where(
+                MemoryEntry.tenant_id == tenant_id,
+                MemoryEntry.partition == "market_product_research",
+                MemoryEntry.deleted_at.is_(None),
+            )
+        )
+        or 0
+    )
+    demand = await analyze_workforce_demand(db, tenant_id)
+    hires_needed = demand["headcount_needed_summary"]["total_needed"]
+    top_hire = demand["recommendations"][0] if demand["recommendations"] else None
+
+    def _span(d_from: int, d_to: int) -> str:
+        s = today + timedelta(days=d_from)
+        e = today + timedelta(days=d_to)
+        return f"Days {d_from}-{d_to} ({s.strftime('%d %b')} - {e.strftime('%d %b %Y')})"
+
+    blocks = [
+        {
+            "window": _span(1, 3),
+            "phase": "Foundation, Logins, Approvals & Peer-Training Calibration",
+            "owner": "Admin (H01) • VP • HR (H10)",
+            "target_module": "settings",
+            "steps": [
+                f"Verify active team logins ({active_users} registered): assign User IDs & temporary passwords to VP, HR & Pod Leads in Division 8 -> Settings (or Division 6 -> HR Tab 5), forcing first-login password reset & profile completion.",
+                f"Review and clear {pending_approvals} pending request(s) in Division 1 -> Approval Inbox so autonomous drafts move cleanly.",
+                "Trigger MGT-001 -> Peer-Training Cycle (`Division 1 -> Dynamic Startup Model`) so Wave-1 SAL/MGT/DEV agents calibrate verified L3/L4 playbooks at ₹0.00 AI cost.",
+            ],
+        },
+        {
+            "window": _span(4, 6),
+            "phase": "Demand Gen (Marketing First) & Global Lead Pipeline (WF01-WF08)",
+            "owner": "MKT-001 • SAL-001 • Seat H03/H04",
+            "target_module": "marketing",
+            "steps": [
+                "Run ₹0 Deterministic SEO/AEO Site Audit (`Division 2 -> Marketing`) on rksglobal.co.in and draft 2 LinkedIn / Media Studio Reel storyboards gated by H04/H01 HITL.",
+                f"Grow CRM pipeline (currently {open_leads} persisted lead(s)): run Sales-to-Quotation Pipeline (`Division 2 -> Sales CRM`) for India, USA & UK AI/Fabric/Power BI targets.",
+                "Export INR/USD/GBP Commercial Quotation PDFs (`Division 2 -> Quotations`) and approve outreach drafts in Approval Inbox.",
+            ],
+        },
+        {
+            "window": _span(7, 9),
+            "phase": "Advance 10-15 Day Hiring Trigger & Auto-Generated Role Training Packs",
+            "owner": "HR (H10) • VP • Founder (H01)",
+            "target_module": "hr",
+            "steps": [
+                f"Run Automated Staffing Demand Check (`Division 6 -> Talent, JDs & Offers -> Tab 1`): system currently identifies {hires_needed} hire(s) needed ({top_hire['role_title'] if top_hire else 'balanced pod'}).",
+                "Approve HR-002 Hiring Requisitions & auto-generated 15-Day Role Training Manuals (`.md`), giving recruiters 10-15 days to onboard the upcoming cohort.",
+                "Review/update department Job Descriptions & restricted H01/H10 Offer Letters for incoming freshers (0-1y), 2-yr specialists & 5-10y Leads.",
+            ],
+        },
+        {
+            "window": _span(10, 12),
+            "phase": "Client Delivery (WF09-WF10) & RND-008 Global Product Radar Review",
+            "owner": "DEV/DAT Leads (H06/H07) • RND-008 -> H01",
+            "target_module": "research",
+            "steps": [
+                f"Track Software & Fabric/BI execution across {active_projects} project(s) (`Division 3 -> Delivery & Engineering`), accepting QA-verified delivery milestones cleanly.",
+                f"Open `Division 7 -> Market Research, R&D & OPC` ({research_briefs} saved brief(s)): instruct RND-008 to scan Voice AI, Fabric BI Copilot, WhatsApp CRM, Astro AI or custom SaaS opportunities with investment/revenue/growth models.",
+                "Founder / Executive Director (H01) decides GO / HOLD / REJECT on top budget-fit SaaS MVP tracks (creating HITL `product_launch_investment` approval before spending build capital).",
+            ],
+        },
+        {
+            "window": _span(13, 15),
+            "phase": "Finance, GST Compliance, ₹50K FinOps Audit & Next 15-Day Rollover",
+            "owner": "Finance (H08) • MGT-008 • Admin (H01)",
+            "target_module": "finance",
+            "steps": [
+                f"Prepare milestone GST Invoices & trigger WF12 AR Payment Follow-ups (`Division 5 -> Invoicing, AR & GST`; {open_invoices} invoice(s) recorded).",
+                "Check GST Return Filing Calendar (`GSTR-1 / GSTR-3B / GSTR-9`), confirm ARN/doc references manually (`H08/H01`), and verify `₹50,000` monthly ceiling in Budget & FinOps.",
+                "Run Backup/DR & Security Audit Log check (`Division 8`), then regenerate this Rolling 15-Day Plan (`Days 16-30`) in advance for the next fortnight.",
+            ],
+        },
+    ]
+
+    return {
+        "generated_on": today.isoformat(),
+        "window_start": start_day.isoformat(),
+        "window_end": end_day.isoformat(),
+        "always_in_advance_rule": "Dynamic rolling window anchored at Tomorrow (Day +1) through Day +15 from live DB telemetry.",
+        "live_context": {
+            "pending_approvals": pending_approvals,
+            "open_leads": open_leads,
+            "active_projects": active_projects,
+            "open_invoices": open_invoices,
+            "active_users": active_users,
+            "staffing_headcount_needed": hires_needed,
+            "research_briefs_count": research_briefs,
+        },
+        "blocks": blocks,
     }

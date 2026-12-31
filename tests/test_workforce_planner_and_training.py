@@ -80,3 +80,16 @@ async def test_automated_workforce_planner_hiring_alert_and_training_manual(isol
             dl = await client.get(f"/api/v1/enterprise/workforce-plan/training-doc/{mem_id}/download", headers=h01)
             assert dl.status_code == 200
             assert "Rohan Kumar" in dl.text and "Power BI" in dl.text
+
+            # 5. Verify live Rolling Next 15-Day Advance Plan + Updated Training Guide SOPs
+            plan15 = await client.get("/api/v1/enterprise/next-15-days-plan", headers=h01)
+            assert plan15.status_code == 200
+            p_data = plan15.json()
+            assert len(p_data["blocks"]) == 5
+            assert p_data["blocks"][0]["window"].startswith("Days 1-3")
+            assert p_data["blocks"][4]["window"].startswith("Days 13-15")
+
+            guide = await client.get("/api/v1/adm/training-guide", headers=h01)
+            assert guide.status_code == 200
+            assert "Step-by-Step" in guide.json()["content"]
+            assert "Rolling Next 15-Day Execution Blueprint" in guide.json()["content"]

@@ -1,88 +1,117 @@
 # User & Operator Training Guide — RKS AI Automation OS
 
-**Audience:** Founder (`H01`), Department Heads (`H02`–`H10`), Operations Staff, and New Team Members  
+**Audience:** Founder / Admin (`H01`), Vice Presidents (`VP`), HR Managers (`H10`), Department Leads (`H02`–`H09`), Delivery Specialists, and Onboarding Freshers  
 **Company:** RKS Global AI Consulting Pvt. Ltd.  
-**Product:** RKS AI Automation OS (`100` Specialized AI Agents • `10` Supervisory Seats • `INR 50,000` Monthly Hard Ceiling)
+**Platform:** RKS AI Automation OS (`100` Specialized AI Agents • `10` Supervisory Seats • `INR 50,000` Monthly Safety Ceiling)
 
 ---
 
-## 1. Quick Start Overview
+## 1. Quick Start & Local Access (Step-by-Step)
 
-RKS AI Automation OS is an **AI-operated Company Operating System** where **100 specialized AI agents** prepare research, leads, proposals, quotations, code, reports, invoices, job descriptions, and support drafts—while **human supervisors (`H01`–`H10`)** retain final approval authority over critical business actions.
-
-### How to Access Locally
-- **Command Center UI:** `http://127.0.0.1:3000/`
+- **Command Center Web UI:** `http://127.0.0.1:3000/`
 - **Backend API & Swagger Docs:** `http://127.0.0.1:8000/docs`
-- **First-Time Login:** Click **"First-time setup? Bootstrap Founder (H01)"** on the sign-in screen to initialize the Founder account (`ramakant@rksglobalai.com`) and assign supervisory seat `H01`.
+- **Session Validity:** Signed-in sessions last **`480` minutes (8 hours)** cleanly across refreshes; if a token expires (`401`), the app automatically returns you to the **Sign In** screen cleanly.
+
+### Step-by-Step 1 — First-Time Founder Initialization & Daily Sign-In
+1. Open `http://127.0.0.1:3000/` in Chrome.
+2. **Only on first setup (when 0 users exist):** Click **"First-time setup? Bootstrap Founder (H01)"**, enter Founder Name (`Ramakant Singh`), Email (`ramakant@rksglobalai.com`), and Password (min `10` characters), then click **Bootstrap Founder (H01) & Enter**.
+3. **Daily Sign-In (Multi-User):** Enter either your **Assigned User ID** (e.g., `vp.arjun`, `hr.meera`, `emp.rohit`) OR your **Work Email**, enter your Password, and click **Sign In to Command Center**.
+4. **Navigation Tips:**
+   - Top header **`← Back (N)`** moves backwards up to **10 steps** through previous screens.
+   - Top header **`Refresh`** reloads live database telemetry across all divisions.
+   - Top header **`@username • role (DEPT)`** pill jumps directly to **My Profile & Password Reset**.
 
 ---
 
-## 2. How the Navigation Is Organized (Enterprise Divisions & Top Submenu Tabs)
+## 2. Multi-User Logins, Password Reset, Profile & Promotion/Demotion Hierarchy (Step-by-Step)
 
-The Command Center is structured into clean **Business Divisions** on the left menu and **1, 2, 3... Submenu Tabs** across the top of each division:
+Every employee receives their own login credential and workspace profile aligned to their assigned role:
+**Hierarchy:** `Admin / Founder (Rank 100)` → `Vice President / VP (Rank 80)` → `HR Manager (Rank 70)` → `Manager (50)` → `Pod Lead (40)` → `Specialist (30)` → `Fresher (20)` → `Intern (10)`.
 
-### Division 1 — Executive Command
-1. **Executive Dashboard:** Live business KPIs (agents active, tasks running/failed, leads, quotes, monthly spend) + **AI CEO (`MGT-001`) Objective Dispatcher** to assign company-wide goals.
-2. **Approval Inbox:** Central Human-in-the-Loop (`HITL`) approval queue. AI drafts wait here (`pending`) until a human approves or rejects them.
+### Step-by-Step 2A — Creating a New Employee Login (Admin, VP, or HR)
+1. Go to **Division 8 (`Enterprise IT & Security`) → `5. Organization & Settings`** *(or **Division 6 → `1. Talent, JDs & Offers` → `5. Logins, Roles & Promotions`**)*.
+2. Under **Assign New Employee Login**, enter:
+   - **Full Name**
+   - **Assigned User ID** (e.g., `emp.anita` or `RKS-EMP-005`)
+   - **Work Email** & **Initial Temporary Password** (min `10` characters)
+   - **Assigned Role** (`vp`, `hr`, `manager`, `lead`, `specialist`, `fresher`, `intern` — dropdown automatically enforces authority limits so HR cannot create VP/Admin and VP cannot create Admin)
+   - **Department (`SAL`, `MKT`, `DEV`, `DAT`, `FIN`, `HR`, `SUP`, `RND`, `OPS`, `MGT`)**, **Job Title**, **Experience Band**, and optional **Supervisory Seat (`H02`–`H10`)**.
+3. Keep **"Force password reset + profile completion on first login"** checked.
+4. Click **Assign User ID, Password & Profile** and share the **User ID + Temporary Password** with the employee.
 
-### Division 2 — Marketing, Pre-Sales & CRM
-1. **Marketing & Demand Gen (Start Here):** Create LinkedIn, Instagram, SEO, and Blog campaigns (`HITL`-gated) + integrate with **RKS AI Media Studio 2.0** to generate inbound & outbound demand.
-2. **Sales & Lead CRM:** End-to-end **Sales-to-Quotation Pipeline (`WF01`–`WF08`)** + **Onboard Client (`WF09`)** button converting won leads directly into Customers, Delivery Projects, and Onboarding Tickets.
-3. **Technical Proposals:** Review pre-sales solution architecture proposals linked to human approvals.
-4. **Quotations & Commercials:** Manage `INR / USD / GBP` rate cards, version revisions (`v1 -> v2`), downloadable PDFs, and approved outreach execution.
+### Step-by-Step 2B — Employee First Login, Password Reset & Profile Explanation
+1. Employee logs in at `http://127.0.0.1:3000/` using their assigned **User ID** and **Temporary Password**.
+2. The screen automatically opens **Reset Your Password & Explain Your Profile**:
+   - Enter **Current Temporary Password**, **New Personal Password** (`10+` chars), and confirm it.
+   - Write a clear **Profile Summary** (background, domain focus, agreed responsibilities) and **Skills** (comma-separated).
+3. Click **Save Password & Profile → Start Work**. The employee immediately lands on the modules assigned to their **Role & Department** (e.g., `SAL` lands on `Sales & Lead CRM`; `DEV` lands on `Software Engineering`).
+4. Any logged-in employee can voluntarily change their password or refine their profile explanation anytime via the top-bar `@username` pill (`Settings`).
 
-### Division 3 — Delivery & Engineering
-1. **Software Engineering:** Create and track engineering projects (`DEV` agents + AI CEO routing).
-2. **Data, Fabric & BI:** Manage Microsoft Fabric, Power BI, SQL, ETL/ELT, and SSRS migration projects (`DAT` agents + service catalog).
-3. **Task Operations:** Monitor live persisted agent task queues, cancellations, and restart recovery.
-4. **Workflow Automation:** Inspect `WF01`–`WF15` (LangGraph + n8n definitions) and trigger scheduler ticks or event dispatches.
-
-### Division 4 — Client Support & Service
-1. **Client Support & SLA:** Log support tickets (`email` / `whatsapp`), auto-classify severity (`SUP-005`), search Knowledge Base, and prepare replies gated by human approval.
-2. **Enterprise Knowledge Base:** Ingest internal SOPs/docs cleanly (with prompt-injection sanitization) and run semantic vector search across chunks.
-
-### Division 5 — Finance, Billing & GST
-1. **Invoicing, AR & GST:**
-   - **Tab 1 — Invoices & Billing:** Prepare client GST invoices (`FIN-002` + `H08`/`H01` verification) and trigger **Payment Follow-up (`WF12`)** reminders gated by human approval.
-   - **Tab 2 — GST Return Filing Calendar (`GSTR-1 / 3B / 9`):** Track due dates, run overdue escalation checks (`H08` & `H01`), and mark returns verified only after human confirmation + ARN/document reference *(the system never auto-submits GST returns)*.
-2. **Budget & FinOps Control:** Real-time ledger of reserved/settled spend against daily (`₹2,500`) and monthly (`₹50,000` hard cap) limits.
-
-### Division 6 — HR & Workforce Ops (RMG)
-1. **Talent, JDs & Offers:**
-   - **Tab 1 — Candidate Screening:** Screen applicant resumes safely (untrusted content isolated from system prompts) with `HR-004`.
-   - **Tab 2 — Job Descriptions (All Depts):** Create & edit hiring job descriptions across any department (`DEV`, `DAT`, `SAL`, `HR`, `OPS`, etc.), gated by HR (`H10`) approval before publishing.
-   - **Tab 3 — Offer Letters (`H01`/`H10` Only):** Restricted HR/Founder workspace with immutable version snapshots (`adm_offer_letter_versions`) and mandatory approval before issuance.
-2. **Practice Units (10 Departments):** View all 10 departments, assigned human seat, budget caps, and **Pause / Resume Kill Switches**.
-3. **AI Workforce Directory (100):** Filter all **100 specialized agents** across departments (`10 always_on`, `25 scheduled`, `50 on_demand`, `15 event_triggered`).
-4. **Agent Governance & Profiles:** Inspect any agent's system instructions, JSON schemas, allowed tools, recent runs, and per-agent pause control.
-
-### Division 7 — Strategy, R&D & Corp Admin
-1. **Market Research, R&D & OPC:** Review `RND` research agents and the separate **OPC Conversion Corporate Legal Checklist** (`MCA`, `GST`, `PAN`, `DPIIT`—never triggers unapproved legal changes).
-2. **Corporate Admin & Comms (`ADM`):**
-   - **1. Overview & Approvals:** Live profile/WhatsApp/task metrics + shortcuts to Finance GST & HR Offer workflows.
-   - **2. Company Intro Writer:** Generate `short`, `detailed`, `proposal`, `email`, `website`, or `presentation` profiles using verified RKS Global AI facts and export `.md`.
-   - **3. Official WhatsApp Writer (`EN / HI`):** Draft English & Hindi WhatsApp responses (`customer`, `employee`, `vendor`, `partner`) with tone selection, blocked from sending until approved in HITL.
-   - **4. Admin Tasks & Show More:** Extensible corporate task registry (`adm_task_registry`).
-
-### Division 8 — Enterprise IT & Security
-1. **AI Model Router:** Shows configured providers (`Deterministic ₹0`, `Gemini`, `OpenAI`, `DeepSeek`, `Ollama`) and live token/cost usage logs.
-2. **Enterprise Integrations:** Live health probes (`n8n`, `RKS AI Media Studio 2.0`, `WhatsApp`, `SMTP`, `GitHub`, `S3`, etc.) reporting honest configuration status.
-3. **Security, Risk & Audit:** Append-only audit logs (`audit_logs`) and cost/prompt-injection/auth anomaly incidents (`incidents`).
-4. **SRE & System Health:** Database status, Redis/DB queue mode, queue depth, worker concurrency (`default = 5`), scheduler tick, and crash recovery.
-5. **Organization & Settings:** Team & seat assignment (`actual employees` vs `H01`–`H10` supervisory seats), delegation, RKS AI Products list, and **Global Emergency Stop Kill Switch**.
-
-### Division 9 — Academy & Training
-1. **Interactive Training:** 5-tab onboarding tour covering Quick Start, IT Lifecycle Workflows, 100-Agent Architecture, Safety/Budget Rules, and Local vs. AWS Operations *(plus a top-header **10-Step Back** button and **Refresh** status confirmation across every screen)*.
-2. **Official Training Manual:** Live viewer & `.md`/PDF export for `docs/TRAINING_GUIDE.md`.
+### Step-by-Step 2C — Promoting or Demoting a Team Member (Admin, VP, or HR)
+1. Open **Registered Team Logins & Profiles** inside **Settings** or **HR Tab 5**.
+2. Click **Promote / Demote / Profile** on any subordinate user below your rank (`Admin` can adjust anyone except primary Founder; `VP` can promote/demote `HR` and below; `HR` can promote/demote `Manager`, `Lead`, `Specialist`, `Fresher`, and `Intern`).
+3. Choose the **New Role**, updated **Department**, **Job Title**, optional **Supervisory Seat**, and enter a mandatory **Reason** (e.g., *"Promoted to Data Pod Lead after Fabric delivery"*).
+4. Click **↑ Confirm Promotion** or **↓ Confirm Demotion**.
+   - Note: Self-promotion and unauthorized escalation are blocked at the backend (`403 Forbidden`), and every transition is recorded permanently in **Promotion, Demotion & Role Audit Log** + employee `Notification`.
 
 ---
 
-## 3. Core Rules Every Operator Should Know
+## 3. Automated 10–15 Day Staffing Demand & Auto-Generated 15-Day Training Manuals (Step-by-Step)
 
-1. **Human Approval Cannot Be Bypassed:** External emails, WhatsApp messages, social posts, client proposals, quotations, discounts, contracts, GST/statutory filings, job publishing, offer letters, and production deploys are enforced at the **backend** (`403` if unapproved).
-2. **Strict Monthly Budget Guardrails (`INR 50,000` Hard Cap):**
-   - `₹25,000` — Warning threshold
-   - `₹35,000` — Non-essential AI consumption review
-   - `₹42,500` — Explicit Founder (`H01`) override required
-   - `₹50,000` — **Absolute hard stop** enforced atomically per transaction (`SELECT FOR UPDATE` + asyncio lock)
-3. **Local Mode Today, AWS When Needed:** Running locally on Windows uses SQLite WAL + in-process async queue fallback + ₹0 deterministic execution by default. Move to AWS EC2 (`t3.medium`/`t3.large`) + Docker Compose (`PostgreSQL + pgvector` + `Redis`) only when you want 24/7 cloud uptime, public client webhooks, or multi-user remote team access.
+1. Go to **Division 6 (`HR & Workforce Ops`) → `1. Talent, JDs & Offers` → `1. AI Staffing & 10-15d Training`**.
+2. Review the live breakdown: **Freshers (`0–1 yr`)**, **2-Year Specialists (`2 yr`)**, and **5–10 Year Pod Leads (`5–10 yr`)**, including **Where Utilized**, **Required Skills**, and **AI Agents Supervised**.
+3. Click **Run Automated Staffing Check & Notify H01** (runs `POST /api/v1/enterprise/workforce-plan/auto-cycle`):
+   - Automatically dispatches a **10–15 Day Hiring Alert** to Founder (`H01`), drafts a `JobOpening` + `jd_publish` HITL approval (`HR-002`), and generates a role-customized **15-Day Onboarding & Training Manual (`.md`)**.
+4. To prepare a manual for any specific upcoming hire, select the Role (`FRESH-SAL-0Y`, `MID-DAT-2Y`, `LEAD-DEV-5Y`, etc.), enter **Hire / Cohort Name** & **Headcount**, click **Notify H01 & Create Training Doc**, and click **Download Training Manual (`.md`)**.
+
+---
+
+## 4. Global Market & Product Launch Research Studio (`RND-008 → H01`) (Step-by-Step)
+
+`RND-008` (**Global Market & Product Research Agent**) reports directly to **Executive Director / Founder (`H01`)** and `MGT-001`.
+
+1. Go to **Division 7 (`Strategy, R&D & Corp Admin`) → `1. Market Research, R&D & OPC`**.
+2. **Option A — World-Market Radar Scan:** Click **Run World-Market Radar Scan (`RND-008`)** to evaluate high-demand SaaS & AI Agent markets (e.g., *Enterprise AI Voice & Multi-Calling SaaS*, *Microsoft Fabric & Power BI Migration Copilot*, *WhatsApp + AI SMB CRM*, *Astro AI SaaS*).
+3. **Option B — Custom Product / Niche Idea:** Click any quick-preset chip (such as *Algo Trading Strategy Copilot* or *AI Companion*) or type your own custom product idea, choose **Max Launch Budget** (`₹50K`–`₹5L`), and click **Research Investment, Revenue & Growth (`RND-008`)**.
+4. Inspect each report's **Demand Score (`0–100`)**, **Budget Fit verdict**, **Investment Breakdown (MVP + Monthly Infra + GTM)**, **Month 3 / 6 / 12 Scenario MRR**, **How to Grow Playbook**, and **Risk / Regulatory Gates** (e.g., SEBI/compliance gates for Algo Trading).
+5. **Executive Director (`H01` / `Admin` / `VP`) Decision:** Click **Approve MVP Product Track** *(registers a draft `PROD-...` entry + queues an `H01` HITL Approval before spending development capital)*, **Hold & Monitor**, or **Reject**.
+
+---
+
+## 5. Core End-to-End Business Workflows (Step-by-Step)
+
+### Workflow A — Marketing First → Lead CRM → Proposal → Quotation PDF → Client Onboarding
+1. **Division 2 → `1. Marketing & Demand Gen`:** Run the **₹0 Deterministic SEO/AEO Site Audit** (`rksglobal.co.in`), select a marketing skill framework, generate a multi-shot **RKS AI Media Studio 2.0** storyboard, or submit a campaign draft (held in Approval Inbox until approved).
+2. **Division 2 → `2. Sales & Lead CRM`:** Enter Prospect Company, Contact Name & Corporate Email and click **Run Sales-to-Quotation Pipeline (`WF01`–`WF08`)**.
+3. **Division 2 → `4. Quotations & Commercials`:** Review `INR / USD / GBP` breakdown, download branded **Quotation PDF**, approve the commercial quote in **Division 1 → `2. Approval Inbox`**, and then click **Execute Approved Outreach**.
+4. Once won, click **Onboard Client (`WF09`)** on the lead card to create Customer, Delivery Project (`DEV`/`DAT`), and Welcome Ticket automatically.
+
+### Workflow B — Delivery, Peer Training (`1:10 → 1:100`) & FinOps Governance
+1. **Division 1 → `1. Executive Dashboard`:**
+   - Dispatch natural-language business goals to **AI CEO (`MGT-001`)**.
+   - Use **Dynamic Startup Scaling Model** & **Autonomous Agent-to-Agent Peer Training Engine** (`Run Peer-Training Cycle`) so Director agents upgrade trainee cohorts safely at `₹0.00` deterministic cost while preserving tool allowlists and HITL gates.
+2. **Division 3 (`Delivery & Engineering`):** Track Software (`DEV`) and Data/Fabric/BI (`DAT`) delivery milestones (`WF10`) and run `WF01`–`WF15` workflows.
+3. **Division 4 (`Client Support & Service`):** Upload `.pdf / .docx / .txt / .md` files safely into **Enterprise Knowledge Base** (secret-redacted + prompt-injection isolated) and triage support tickets (`WF13`).
+4. **Division 5 (`Finance, Billing & GST`):** Prepare GST invoice drafts (`FIN-002`), trigger AR Payment Follow-ups (`WF12`), track `GSTR-1 / 3B / 9` deadlines with human ARN confirmation *(never auto-submits GST returns)*, and monitor the **`₹50,000` atomic monthly ceiling**.
+
+---
+
+## 6. Rolling Next 15-Day Execution Blueprint (Always 15 Days in Advance)
+
+Always maintain this **rolling 15-day operating cadence** anchored from **Tomorrow (`Day +1`) through `Day +15`** *(also computed live against your real DB state inside **Division 9 → Interactive Training → Tab `6. Next 15-Day Plan (Always Ahead)`**)*:
+
+| Horizon Window | Priority Owner | Exact Advance Actions Checklist | Command Center Module |
+|---|---|---|---|
+| **Days 1–3** | Admin (`H01`), VP, HR (`H10`) | Assign User IDs & temporary passwords for active Pod Leads/Freshers; clear all `pending` items in **Approval Inbox**; run `MGT-001` **Peer-Training Cycle** (`₹0.00` cost) so Wave-1 agents carry updated SOPs. | `Settings` • `Approvals` • `Executive` |
+| **Days 4–6** | `MKT-001`, `SAL-001` (`H03`/`H04`) | Execute **₹0 SEO/AEO Audit**; draft 2 LinkedIn/Reels campaigns (`Media Studio`); run **Sales-to-Quotation Pipeline (`WF01`–`WF08`)** for target India/USA/UK Enterprise AI & Fabric prospects; generate Quotation PDFs. | `Marketing` • `Sales CRM` • `Quotations` |
+| **Days 7–9** | HR (`H10`), VP, Founder (`H01`) | Run **Automated Staffing Demand Check (`10–15d`)** so HR gets exact headcount (`0–1y` / `2y` / `5–10y`), skills & **15-Day Training Manuals (`.md`)** well ahead of next month's onboarding batch; review JDs & Offer Letters. | `HR → Tab 1` • `JDs` • `Offers` |
+| **Days 10–12** | `DEV`/`DAT` Leads (`H06`/`H07`), `RND-008` | Onboard won clients (`WF09`), review QA milestones (`WF10`), and run **`RND-008` Global Market Radar** to evaluate budget-fit SaaS MVP tracks (Voice AI, Fabric BI Copilot, WhatsApp CRM) for Executive Director (`H01`) GO/HOLD decision. | `Dev` • `Data/BI` • `Research (RND-008)` |
+| **Days 13–15** | Finance (`H08`), `MGT-008`, Admin (`H01`) | Prepare GST invoices + `WF12` payment reminders, verify `GSTR-1/3B` calendar with manual ARN confirmation, audit `₹50K` spend & `AuditLog` security trail, verify DB backup, and **roll forward the next Days 16–30 plan**. | `Finance & GST` • `Cost` • `Audit & Health` |
+
+---
+
+## 7. Non-Negotiable Security & Operating Guardrails
+
+1. **Zero Bypass on Human Approvals:** External emails, WhatsApp outbound messages, social publishing, proposals, quotations, discounts, contracts, GST filings, JD publishing, offer letters, product MVP launch spend, and production deployments require explicit human sign-off (`403` enforced in backend).
+2. **Atomic Monthly Budget Ceiling (`₹50,000`):** `₹25K` Warning → `₹35K` Non-essential restriction → `₹42.5K` Founder override required → `₹50K` Absolute hard stop (`SELECT FOR UPDATE` + asyncio lock).
+3. **Excluded Separate Projects:** `Real Estate AI Agent-2`, `TelegramView`, and `Telegram` remain strictly excluded and unmodified. **RKS AI Media Studio 2.0** remains independent and is called only via REST API adapter.

@@ -52,6 +52,7 @@ from backend.orchestration.peer_training import (
 )
 from backend.orchestration.workforce_planner import (
     analyze_workforce_demand,
+    build_rolling_15_day_plan,
     dispatch_hiring_update_and_training_pack,
     run_automated_staffing_cycle,
 )
@@ -1282,6 +1283,14 @@ async def get_workforce_demand_plan_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     return await analyze_workforce_demand(db, principal.tenant_id)
+
+
+@router.get("/enterprise/next-15-days-plan")
+async def get_rolling_15_day_plan_endpoint(
+    principal: AuthenticatedPrincipal = Depends(require_permission("dashboard:read")),
+    db: AsyncSession = Depends(get_db),
+):
+    return await build_rolling_15_day_plan(db, principal.tenant_id)
 
 
 @router.post("/enterprise/workforce-plan/generate-onboarding", status_code=status.HTTP_201_CREATED)

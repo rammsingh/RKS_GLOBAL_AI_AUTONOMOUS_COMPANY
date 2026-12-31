@@ -9,7 +9,7 @@ interface TrainingProps {
   onNavigate: (mod: ModuleId) => void;
 }
 
-type TrainingTab = "quickstart" | "workflows" | "workforce" | "governance" | "operations";
+type TrainingTab = "quickstart" | "workflows" | "workforce" | "governance" | "operations" | "plan15";
 
 function renderCodeAndItalic(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`|\*[^*]+\*)/g);
@@ -87,6 +87,30 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
   const [tab, setTab] = useState<TrainingTab>("quickstart");
   const [docData, setDocData] = useState<{ filename: string; title: string; content: string } | null>(null);
   const [docErr, setDocErr] = useState<string>("");
+  const [plan15, setPlan15] = useState<any>(null);
+  const [planErr, setPlanErr] = useState<string>("");
+
+  useEffect(() => {
+    if (tab !== "plan15" && mode === "document") return;
+    let active = true;
+    fetch(`${API_BASE}/api/v1/enterprise/next-15-days-plan`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        if (active) {
+          setPlanErr("");
+          setPlan15(data);
+        }
+      })
+      .catch((e) => {
+        if (active) setPlanErr(e.message || "Unable to load 15-day plan");
+      });
+    return () => {
+      active = false;
+    };
+  }, [tab, mode, token]);
 
   useEffect(() => {
     if (mode !== "document") return;
@@ -164,11 +188,12 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
   }
 
   const tabs: readonly [TrainingTab, string][] = [
-    ["quickstart", "1. Platform Quick Start"],
+    ["quickstart", "1. Platform Quick Start & Step-by-Step"],
     ["workflows", "2. Core Business Workflows"],
-    ["workforce", "3. 100 Agents & 10 Seats"],
+    ["workforce", "3. 100 Agents & Role Hierarchy"],
     ["governance", "4. Approvals & ₹50K Budget"],
     ["operations", "5. Local Mode vs AWS"],
+    ["plan15", "6. Next 15-Day Plan (Always Ahead)"],
   ];
 
   return (
@@ -208,21 +233,21 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
         <div className="space-y-4">
           <div className="grid gap-3 md:grid-cols-3">
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-1.5">
-              <p className="font-semibold text-indigo-300">Step 1 — Sign In &amp; Founder Seat</p>
+              <p className="font-semibold text-indigo-300">Step 1 — Sign In &amp; Password Reset</p>
               <p className="text-slate-300">
-                The Founder logs into seat <strong>H01</strong>. Start solo today or assign up to 10 human supervisors as the team grows.
+                Sign in with User ID or Email (`480`-min session). New employees automatically reset their temp password &amp; explain their profile/skills on first login.
               </p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-1.5">
-              <p className="font-semibold text-indigo-300">Step 2 — Pick a Division on the Left</p>
+              <p className="font-semibold text-indigo-300">Step 2 — Role-Tailored Workspace</p>
               <p className="text-slate-300">
-                CRM, ERP &amp; Delivery, Support, Finance &amp; GST, HR, Corporate Admin, and Platform tools are separated cleanly into divisions.
+                <strong>Admin → VP → HR</strong> assign roles, departments, and seats (`H01–H10`), and can promote or demote team members with full audit trails.
               </p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-1.5">
-              <p className="font-semibold text-indigo-300">Step 3 — Approve Before External Action</p>
+              <p className="font-semibold text-indigo-300">Step 3 — Execute, Research &amp; Approve</p>
               <p className="text-slate-300">
-                AI agents draft leads, proposals, quotes, GST prep, WhatsApp replies, JDs, and offers—humans click Approve in <strong>Approval Inbox</strong>.
+                Run Marketing, CRM, 10–15d Hiring Alerts, or <strong>RND-008 Global Market Research</strong>—and clear actions in <strong>Approval Inbox</strong>.
               </p>
             </div>
           </div>
@@ -290,6 +315,18 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
               steps: "1. Open Customer Support -> Log inquiry -> Agent auto-classifies ticket and pulls Knowledge Base context -> Draft reply waits for human approval before external send.",
               mod: "support" as ModuleId,
               btn: "Open Customer Support",
+            },
+            {
+              title: "Workflow F — Global Market & SaaS Product Launch Research (RND-008 -> H01)",
+              steps: "1. Open Division 7 -> Market Research, R&D & OPC -> 2. Run World-Market Radar Scan or analyze a custom product idea (Voice AI, Fabric Copilot, Algo Trading, Astro AI) -> 3. Inspect Demand Score, Investment Breakdown, M3/M6/M12 Scenarios & Growth Plan -> 4. Executive Director (H01/VP) clicks Approve MVP Product Track (creates Product + HITL Approval).",
+              mod: "research" as ModuleId,
+              btn: "Open Market Research (RND-008)",
+            },
+            {
+              title: "Workflow G — Multi-User Logins, Profile & Promote/Demote (Admin -> VP -> HR)",
+              steps: "1. Open Settings (or HR Tab 5) -> 2. Admin/VP/HR assigns User ID + temp password + department profile -> 3. Employee logs in, resets password & explains profile/skills -> 4. Admin/VP/HR promotes or demotes eligible roles with immutable audit logging.",
+              mod: "settings" as ModuleId,
+              btn: "Open Access & Role Console",
             },
           ].map((wf) => (
             <div key={wf.title} className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 flex flex-wrap items-center justify-between gap-3">
@@ -375,8 +412,68 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
           </p>
           <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] text-slate-300 space-y-1">
             <div># Start Backend: .\.venv\Scripts\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000</div>
-            <div># Start Frontend: cmd /c &quot;cd frontend &amp;&amp; npm.cmd run start -- -H 127.0.0.1 -p 3000&quot;</div>
+            <div># Start Frontend: node frontend\.next\standalone\server.js</div>
             <div># Full Training Reference Doc: docs/TRAINING_GUIDE.md</div>
+          </div>
+        </div>
+      )}
+
+      {tab === "plan15" && (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-emerald-800/60 bg-slate-900/80 p-4 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-semibold text-white">
+                  Rolling Next 15-Day Advance Operating Plan ({plan15?.window_start || "Tomorrow"} → {plan15?.window_end || "Day +15"})
+                </h4>
+                <p className="text-slate-400">
+                  Always shifts forward dynamically from tomorrow through Day +15 using live database counts so your team always stays 15 days ahead.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate("training_doc")}
+                className="rounded bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-500"
+              >
+                Export Full SOP &amp; Plan (.md)
+              </button>
+            </div>
+            {plan15?.live_context && (
+              <div className="grid grid-cols-2 gap-2 pt-2 md:grid-cols-6">
+                <div className="rounded border border-slate-800 bg-slate-950 p-2"><div className="text-slate-400">Pending Approvals</div><div className="text-base font-bold text-amber-300">{plan15.live_context.pending_approvals}</div></div>
+                <div className="rounded border border-slate-800 bg-slate-950 p-2"><div className="text-slate-400">CRM Leads</div><div className="text-base font-bold text-white">{plan15.live_context.open_leads}</div></div>
+                <div className="rounded border border-slate-800 bg-slate-950 p-2"><div className="text-slate-400">Active Projects</div><div className="text-base font-bold text-white">{plan15.live_context.active_projects}</div></div>
+                <div className="rounded border border-slate-800 bg-slate-950 p-2"><div className="text-slate-400">10-15d Hires Needed</div><div className="text-base font-bold text-emerald-300">{plan15.live_context.staffing_headcount_needed}</div></div>
+                <div className="rounded border border-slate-800 bg-slate-950 p-2"><div className="text-slate-400">RND-008 Briefs</div><div className="text-base font-bold text-indigo-300">{plan15.live_context.research_briefs_count}</div></div>
+                <div className="rounded border border-slate-800 bg-slate-950 p-2"><div className="text-slate-400">Active Logins</div><div className="text-base font-bold text-white">{plan15.live_context.active_users}</div></div>
+              </div>
+            )}
+          </div>
+          {planErr && <div className="rounded border border-rose-700 bg-rose-950/50 p-3 text-rose-200">{planErr}</div>}
+          <div className="space-y-3">
+            {(plan15?.blocks || []).map((blk: any) => (
+              <div key={blk.window} className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-mono text-emerald-300 font-semibold">{blk.window}</span>
+                    <span className="ml-2 font-semibold text-white">• {blk.phase}</span>
+                    <div className="text-[11px] text-slate-400">Owner: {blk.owner}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(blk.target_module as ModuleId)}
+                    className="rounded bg-indigo-600/80 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-indigo-500"
+                  >
+                    Open Module →
+                  </button>
+                </div>
+                <ol className="list-decimal pl-5 space-y-1 text-slate-300">
+                  {(blk.steps || []).map((st: string, i: number) => (
+                    <li key={i}>{st}</li>
+                  ))}
+                </ol>
+              </div>
+            ))}
           </div>
         </div>
       )}
