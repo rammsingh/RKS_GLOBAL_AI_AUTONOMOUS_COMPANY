@@ -25,6 +25,7 @@ MANDATORY_APPROVAL_CATEGORIES: dict[str, tuple[str, str]] = {
     "payment_or_refund": ("critical", "H08"),
     "statutory_filing": ("critical", "H08"),
     "opc_legal_change": ("critical", "H01"),
+    "product_launch_investment": ("high", "H01"),
     "hr_jd_publish": ("medium", "H10"),
     "offer_letter_issue": ("high", "H10"),
     "cli_harness_merge": ("high", "H06"),

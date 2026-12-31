@@ -169,7 +169,7 @@ _AGENT_TUPLES: list[tuple[str, str, str, str, str | None, str, str, float, int, 
     ("RND-005", "Technology Research Agent", "RND", "on_demand", "RND-001", "L2_INTERNAL_WRITE", "reasoning_pro", 200.0, 180, ["authorized_search", "github_read", "poc_spec_draft"], "Evaluates new LLM models, LangGraph/Fabric features, and cost-performance tradeoffs."),
     ("RND-006", "Product Innovation Agent", "RND", "on_demand", "RND-001", "L2_INTERNAL_WRITE", "reasoning_pro", 200.0, 180, ["knowledge_rag", "proposal_draft"], "Designs reusable RKS accelerators, templates, and AI agent offerings."),
     ("RND-007", "Pricing Research Agent", "RND", "on_demand", "RND-001", "L2_INTERNAL_WRITE", "reasoning_pro", 150.0, 150, ["authorized_search", "pricing_model_draft"], "Benchmarks consulting retainers, fixed-bid tiers, and margin models."),
-    ("RND-008", "Business Opportunity Agent", "RND", "scheduled", "RND-001", "L2_INTERNAL_WRITE", "reasoning_pro", 150.0, 180, ["knowledge_rag", "crm_read", "opportunity_brief"], "Identifies high-ROI expansion opportunities from market and CRM signals."),
+    ("RND-008", "Global Market & Product Research Agent", "RND", "scheduled", "MGT-001", "L2_INTERNAL_WRITE", "reasoning_pro", 150.0, 180, ["authorized_search", "knowledge_rag", "crm_read", "opportunity_brief", "pricing_model_draft"], "Dedicated world-market research agent reporting to Founder/Executive Director (H01); evaluates trending AI agents/SaaS/software demand, required investment, projected revenue, risks, and growth plans."),
 
     # DEPARTMENT 10 — OPERATIONS & ADMINISTRATION (7) -> Sum = 650.0 INR
     ("OPS-001", "Operations Manager", "OPS", "always_on", "MGT-001", "L2_INTERNAL_WRITE", "gemini_flash", 150.0, 120, ["task_read", "worker_health_read", "task_assign_dept"], "Monitors cross-company execution health, SLAs, and operational bottlenecks."),
@@ -200,7 +200,7 @@ def build_agent_definitions() -> list[dict[str, Any]]:
         tools,
         job_desc,
     ) in _AGENT_TUPLES:
-        seat = DEPT_SEAT_MAP[dept]
+        seat = "H01" if code == "RND-008" else DEPT_SEAT_MAP[dept]
         definitions.append(
             {
                 "agent_code": code,

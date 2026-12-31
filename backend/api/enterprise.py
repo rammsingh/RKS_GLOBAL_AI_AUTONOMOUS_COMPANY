@@ -55,6 +55,11 @@ from backend.orchestration.workforce_planner import (
     dispatch_hiring_update_and_training_pack,
     run_automated_staffing_cycle,
 )
+from backend.orchestration.market_research_engine import (
+    decide_market_research_opportunity,
+    get_market_research_dashboard,
+    run_market_research,
+)
 from backend.security.rbac import AuthenticatedPrincipal, require_permission, require_seats
 
 router = APIRouter(prefix="/api/v1", tags=["50-Crore Revenue, Missions, Memory & Delivery"])
@@ -206,6 +211,19 @@ class GrowthSimulationRequest(BaseModel):
     initial_ai_budget_inr: float = Field(default=75000.0, ge=25000.0, le=500000.0)
     reinvest_recurring_pct: float = Field(default=60.0, ge=0.0, le=100.0)
     target_final_leverage: int = Field(default=100, ge=5, le=100)
+
+
+class MarketResearchRunRequest(BaseModel):
+    run_global_radar: bool = False
+    topic: str = Field(default="", max_length=240)
+    product_type: str = Field(default="SaaS / AI Agent", max_length=80)
+    target_budget_inr: float = Field(default=100000.0, ge=10000.0, le=50000000.0)
+    target_market: str = Field(default="Global (India + USA + UK)", max_length=120)
+
+
+class MarketResearchDecisionRequest(BaseModel):
+    decision: str = Field(pattern="^(approve_mvp_track|hold_monitor|reject)$")
+    comment: str = Field(default="", max_length=600)
 
 
 class PeerTrainingRequest(BaseModel):
@@ -1316,3 +1334,59 @@ async def download_role_training_doc_endpoint(
         media_type="text/markdown; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{safe_name or "RKS_Role_Training"}.md"'},
     )
+
+
+@router.get("/enterprise/market-research")
+async def get_market_research_endpoint(
+    principal: AuthenticatedPrincipal = Depends(require_permission("dashboard:read")),
+    db: AsyncSession = Depends(get_db),
+):
+    return await get_market_research_dashboard(db, principal.tenant_id)
+
+
+@router.post("/enterprise/market-research/run", status_code=status.HTTP_201_CREATED)
+async def run_market_research_endpoint(
+    body: MarketResearchRunRequest,
+    principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
+    db: AsyncSession = Depends(get_db),
+):
+    return await run_market_research(
+        db,
+        tenant_id=principal.tenant_id,
+        actor_user_id=principal.user_id,
+        run_global_radar=body.run_global_radar,
+        topic=body.topic,
+        product_type=body.product_type,
+        target_budget_inr=body.target_budget_inr,
+        target_market=body.target_market,
+    )
+
+
+@router.post("/enterprise/market-research/{report_id}/decide")
+async def decide_market_research_endpoint(
+    report_id: str,
+    body: MarketResearchDecisionRequest,
+    principal: AuthenticatedPrincipal = Depends(require_permission("approvals:decide")),
+    db: AsyncSession = Depends(get_db),
+):
+    if not (
+        principal.is_founder
+        or "H01" in principal.seats
+        or principal.org_role in {"admin", "vp"}
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only Founder / Executive Director (H01 / Admin / VP) can authorize new product tracks.",
+        )
+    try:
+        return await decide_market_research_opportunity(
+            db,
+            tenant_id=principal.tenant_id,
+            report_id=report_id,
+            decision=body.decision,
+            comment=body.comment,
+            decided_by_name=principal.full_name,
+            decided_by_user_id=principal.user_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

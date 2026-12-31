@@ -16,6 +16,7 @@ import {
   EvalKernelAndToolGatewayPanel,
 } from "@/components/PaperclipModules";
 import { UserAccessManager } from "@/components/UserAccessManager";
+import { MarketResearchStudio } from "@/components/MarketResearchStudio";
 
 interface ModuleProps {
   active: ModuleId;
@@ -1457,35 +1458,16 @@ export function ModuleContent(p: ModuleProps) {
   if (active === "research") {
     const rndAgents = p.agents.filter((a) => a.department_code === "RND");
     return (
-      <div className="space-y-4 text-xs">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-white">Research &amp; Innovation Workforce ({rndAgents.length} Agents)</h3>
-          <div className="grid gap-2.5 md:grid-cols-2">
-            {rndAgents.map((ag: any) => (
-              <div key={ag.agent_code} className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 flex items-center justify-between">
-                <div>
-                  <div className="font-mono text-indigo-300">{ag.agent_code} • {ag.execution_type}</div>
-                  <div className="font-medium text-white">{ag.name}</div>
-                  <div className="text-slate-400">Model: {ag.model_preference} • Cap: ₹{ag.monthly_budget_inr}/mo</div>
-                </div>
-                <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] uppercase text-emerald-300">{ag.is_paused ? "paused" : ag.status}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
-          <h3 className="text-sm font-semibold text-white">OPC Corporate Structure &amp; Compliance Workstream ({p.opcItems.length})</h3>
-          {p.opcItems.map((opc: any) => (
-            <div key={opc.code || opc.id} className="rounded border border-slate-800 bg-slate-950/70 p-2.5 flex items-center justify-between">
-              <div>
-                <div className="font-semibold text-white">{opc.code} — {opc.title}</div>
-                <div className="text-slate-400">{opc.description}</div>
-              </div>
-              <span className="rounded bg-amber-950/60 border border-amber-700/50 px-2 py-0.5 text-[10px] uppercase text-amber-300">{opc.status}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <MarketResearchStudio
+        token={p.token}
+        currentUser={p.currentUser}
+        marketData={p.entData?.marketResearch}
+        rndAgents={rndAgents}
+        opcItems={p.opcItems}
+        onRefresh={p.onRefresh}
+        setStatusMsg={p.setStatusMsg}
+        setErrorMsg={p.setErrorMsg}
+      />
     );
   }
 
