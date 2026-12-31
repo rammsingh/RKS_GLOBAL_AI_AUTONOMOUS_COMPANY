@@ -292,6 +292,47 @@ async def get_revenue_command_center(
             "Q3": round(sum(e.q3_target_inr for e in committed_engines), 2),
             "Q4": round(sum(e.q4_target_inr for e in committed_engines), 2),
         },
+        "year1_operating_plan": {
+            "plan_label": "Realistic Year-1 Operating Overlay (13 Starting Humans -> AI-Augmented Pods)",
+            "starting_team": {
+                "founder_experience_years": 20,
+                "founder_daily_hours": "3-5 hrs/day",
+                "leads_count": 2,
+                "freshers_count": 10,
+                "total_humans": 13,
+                "pods_count": 2,
+            },
+            "base_case_inr": 20000000.0,      # ₹2.0 Cr realistic base (₹1.2–2.5 Cr range)
+            "stretch_case_inr": 45000000.0,   # ₹4.5 Cr stretch with UK/US/ME retainers (₹3.5–6.0 Cr range)
+            "year1_exit_arr_with_reinvestment_inr": 100000000.0,  # ₹10 Cr Exit ARR (₹8–15 Cr range)
+            "scale_path": [
+                {"horizon": "Year 1 (Base -> Reinvested)", "pods": "2 -> 4 Pods (13 -> 28 Humans)", "active_agents": "15 -> 65 Agents", "target_range": "₹2.0 Cr – ₹6.0 Cr (Exit ARR ₹8–15 Cr)"},
+                {"horizon": "Year 2 (Pod + Angel Scale)", "pods": "8–10 Pods (45–60 Humans)", "active_agents": "80–100 Agents", "target_range": "₹18 Cr – ₹30 Cr"},
+                {"horizon": "Year 3 (TCS/HCL/Infy AI-Native)", "pods": "15–20 Pods (80–120 Humans)", "active_agents": "100+ Fleet", "target_range": "₹50 Cr+"},
+            ],
+            "reinvestment_stages": [
+                {
+                    "stage": "Stage 1 (Months 1–4): Foundation & Cash Proof",
+                    "recommended_agents": "15 Wave-1 Agents (solo/2 pods)",
+                    "ai_budget_cap_inr": 50000.0,
+                    "reinvest_into": "Keep AI API cost near ₹0 (free_first + cache); Founder closes 2–4 Fabric/AI pilots (`₹30L–₹60L`).",
+                },
+                {
+                    "stage": "Stage 2 (Months 5–8): Profit Reinvestment + Angel Trigger",
+                    "recommended_agents": "45–65 Active Agents (across 4 Pods)",
+                    "ai_budget_cap_inr": 50000.0,
+                    "reinvest_into": "Reinvest 40%–60% net margin to add 2 Leads + 10 Freshers (Pod C/D) + staging infra; hit ₹50L–₹1Cr collected cash -> raise ₹1–3 Cr Angel round.",
+                },
+                {
+                    "stage": "Stage 3 (Months 9–12): Enterprise SLA & IP Licensing",
+                    "recommended_agents": "80–100 Active Agents",
+                    "ai_budget_cap_inr": 50000.0,
+                    "reinvest_into": "Package repeatable RKS OS + Fabric accelerators (`ENG-02` recurring licenses) + international MSA retainers.",
+                },
+            ],
+            "actual_vs_year1_base_pct": round((recognized_revenue / 20000000.0) * 100.0, 2),
+            "angel_readiness_threshold_inr": 5000000.0,  # ₹50 Lakh collected cash + 3-5 B2B clients
+        },
         "actuals": {
             "pipeline_value_inr": pipeline_value,
             "weighted_pipeline_inr": weighted_pipeline,

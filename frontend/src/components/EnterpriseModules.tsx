@@ -34,10 +34,18 @@ export function RevenueAndMissionControlPanel(
   const [missionObj, setMissionObj] = useState("");
   const [missionEng, setMissionEng] = useState("ENG-01");
   const [weekFilter, setWeekFilter] = useState<number>(0);
+  const [reinvestPct, setReinvestPct] = useState<number>(50);
 
   const a = p.revenueCenter?.actuals || {};
   const engines: any[] = p.revenueCenter?.engines || [];
+  const y1 = p.revenueCenter?.year1_operating_plan || null;
   const filteredRoadmap = (p.roadmap || []).filter((r) => !weekFilter || r.week_number === weekFilter);
+  const cashActual = Number(a.cash_collected_inr ?? 0);
+  const angelTarget = Number(y1?.angel_readiness_threshold_inr ?? 5000000);
+  const angelPct = Math.min(100, Math.round((cashActual / angelTarget) * 100));
+  const simExitArrCr = reinvestPct >= 70 ? 12.0 : reinvestPct >= 50 ? 9.5 : 5.5;
+  const simActiveAgents = reinvestPct >= 70 ? 100 : reinvestPct >= 50 ? 65 : 35;
+  const simPods = reinvestPct >= 70 ? "5–6 Pods (35–42 Humans)" : reinvestPct >= 50 ? "4 Pods (25 Humans)" : "2–3 Pods (18 Humans)";
 
   return (
     <div className="space-y-5">
@@ -106,6 +114,80 @@ export function RevenueAndMissionControlPanel(
             </div>
           ))}
         </div>
+
+        {/* Realistic Year-1 Operating Plan Overlay & Reinvestment Compounding */}
+        {y1 && (
+          <div className="rounded-lg border border-emerald-800/50 bg-slate-950/80 p-4 space-y-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="font-semibold text-emerald-300">
+                  {y1.plan_label}
+                </h4>
+                <p className="text-[11px] text-slate-400">
+                  Starting Team: {y1.starting_team?.total_humans} Humans (Founder {y1.starting_team?.founder_experience_years}y @ {y1.starting_team?.founder_daily_hours} + {y1.starting_team?.leads_count} Leads + {y1.starting_team?.freshers_count} Freshers) • Preserves ₹50 Cr 3-Yr Ambition
+                </p>
+              </div>
+              <span className="rounded bg-emerald-950 border border-emerald-700/60 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+                Year-1 Base: ₹{(Number(y1.base_case_inr || 20000000) / 10000000).toFixed(1)} Cr ({y1.actual_vs_year1_base_pct ?? 0}% achieved)
+              </span>
+            </div>
+
+            <div className="grid gap-2.5 md:grid-cols-4">
+              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
+                <div className="text-slate-400">Year-1 Base Target</div>
+                <div className="font-bold text-white">₹1.2 Cr – ₹2.5 Cr</div>
+                <div className="text-[10px] text-slate-400">2 Pods • 15–30 Active Agents</div>
+              </div>
+              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
+                <div className="text-slate-400">Year-1 Stretch Target</div>
+                <div className="font-bold text-indigo-300">₹3.5 Cr – ₹6.0 Cr</div>
+                <div className="text-[10px] text-slate-400">UK/USA/ME Dedicated Pods</div>
+              </div>
+              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
+                <div className="text-slate-400">Angel Readiness Gate</div>
+                <div className="font-bold text-amber-300">₹50L Collected ({angelPct}%)</div>
+                <div className="text-[10px] text-slate-400">3–5 B2B Clients @ 50%+ Margin</div>
+              </div>
+              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
+                <div className="text-slate-400">3-Year TCS/HCL/IBM Path</div>
+                <div className="font-bold text-emerald-300">Y1: ₹2–6Cr → Y2: ₹20Cr → Y3: ₹50Cr+</div>
+                <div className="text-[10px] text-slate-400">Pod Replication + 100 AI Agents</div>
+              </div>
+            </div>
+
+            <div className="rounded border border-slate-800 bg-slate-900/50 p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-white">Profit-Reinvestment Compounding Simulator (Reinvested Earnings → Pods + Agents):</span>
+                <div className="flex gap-1.5">
+                  {[
+                    [30, "30% Reinvest"],
+                    [50, "50% Reinvest"],
+                    [70, "70% Max Compound"],
+                  ].map(([pct, label]) => (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() => setReinvestPct(Number(pct))}
+                      className={`rounded border px-2 py-0.5 text-[11px] ${
+                        reinvestPct === Number(pct)
+                          ? "border-emerald-500 bg-emerald-600/30 text-white"
+                          : "border-slate-700 text-slate-300"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="text-slate-300">
+                At <span className="font-semibold text-emerald-300">{reinvestPct}% profit reinvestment</span>: scale from 2 starter pods to{" "}
+                <span className="font-semibold text-white">{simPods}</span> supervising{" "}
+                <span className="font-semibold text-indigo-300">{simActiveAgents} active AI agents</span> → projected Year-1 Exit Run-Rate:{" "}
+                <span className="font-semibold text-emerald-300">~₹{simExitArrCr} Cr/yr</span> (keep AI API budget under ₹50k/mo via free/cache routing; invest profits into Delivery Leads, Sales, and Cloud).
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Durable Mission Control Tower (CEO -> Dept Director -> Specialist + TAO) */}

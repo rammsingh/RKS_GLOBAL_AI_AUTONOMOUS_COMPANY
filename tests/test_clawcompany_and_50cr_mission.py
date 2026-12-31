@@ -175,6 +175,8 @@ async def test_clawcompany_upgrades_and_50cr_business_mission(isolated_db):
             # 4. ₹50 Crore Revenue Engines, 5 Offers, Multi-Year Contract Proration & Command Center
             rc_init = (await client.get("/api/v1/revenue/command-center", headers=h01)).json()
             assert rc_init["annual_target_inr"] == 500000000.0  # ₹50 Crore
+            assert rc_init["year1_operating_plan"]["base_case_inr"] == 20000000.0
+            assert rc_init["year1_operating_plan"]["starting_team"]["total_humans"] == 13
             fitnex = next(e for e in rc_init["engines"] if e["code"] == "FITNEX-INC")
             assert fitnex["is_incubated"] is True and fitnex["annual_target_inr"] == 0.0
 
