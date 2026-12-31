@@ -12,6 +12,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.core.database import get_db
 from backend.models.identity import Role, RolePermission, Permission, User, UserRole
 from backend.security.auth import decode_token, verify_csrf_token
+from backend.security.org_hierarchy import (
+    get_effective_actor_role,
+    get_role_rank,
+    normalize_org_role,
+    resolve_profile_modules,
+)
 
 
 @dataclass
@@ -23,6 +29,17 @@ class AuthenticatedPrincipal:
     is_founder: bool
     seats: list[str]
     permissions: set[str]
+    username: str | None = None
+    org_role: str = "specialist"
+    role_rank: int = 30
+    job_title: str = "Team Member"
+    department_code: str = "MGT"
+    experience_band: str = "2 yr"
+    profile_summary: str = ""
+    skills: list[str] | None = None
+    allowed_modules: list[str] | None = None
+    default_module: str = "executive"
+    must_reset_password: bool = False
 
 
 async def get_current_principal(
@@ -109,10 +126,20 @@ async def get_current_principal(
         ).scalars().all()
         perm_codes.update(perm_rows)
 
-    if user.is_founder:
+    eff_role = get_effective_actor_role(user.is_founder, getattr(user, "org_role", None), seats)
+    if eff_role in {"admin", "vp", "hr"}:
+        perm_codes.add("users:manage")
+        perm_codes.add("dashboard:read")
+
+    if user.is_founder or eff_role == "admin":
         perm_codes.add("*")
-        if "H01" not in seats:
+        if user.is_founder and "H01" not in seats:
             seats.insert(0, "H01")
+
+    norm_role = normalize_org_role(getattr(user, "org_role", None), is_founder=user.is_founder)
+    dept_code = getattr(user, "department_code", "MGT") or "MGT"
+    explicit_mods = getattr(user, "allowed_modules_json", None) or []
+    resolved_mods, default_mod = resolve_profile_modules(norm_role, dept_code, explicit_mods)
 
     return AuthenticatedPrincipal(
         user_id=user.id,
@@ -122,6 +149,17 @@ async def get_current_principal(
         is_founder=user.is_founder,
         seats=seats,
         permissions=perm_codes,
+        username=getattr(user, "username", None),
+        org_role=norm_role,
+        role_rank=get_role_rank(norm_role, is_founder=user.is_founder),
+        job_title=getattr(user, "job_title", "Team Member") or "Team Member",
+        department_code=dept_code,
+        experience_band=getattr(user, "experience_band", "2 yr") or "2 yr",
+        profile_summary=getattr(user, "profile_summary", "") or "",
+        skills=list(getattr(user, "skills_json", None) or []),
+        allowed_modules=resolved_mods,
+        default_module=default_mod,
+        must_reset_password=bool(getattr(user, "must_reset_password", False)),
     )
 
 

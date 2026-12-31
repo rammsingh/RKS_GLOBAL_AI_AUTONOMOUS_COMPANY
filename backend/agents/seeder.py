@@ -417,13 +417,23 @@ async def ensure_founder_account(
     tid = tenant_id or settings.tenant_id
     user = await db.scalar(select(User).where(User.tenant_id == tid, User.email == email))
     if not user:
+        local_user_id = email.split("@", 1)[0].lower()
         user = User(
             tenant_id=tid,
+            username=local_user_id,
             email=email,
             full_name=full_name,
             password_hash=hash_password(password),
             is_active=True,
             is_founder=True,
+            org_role="admin",
+            job_title="Founder & CEO",
+            department_code="MGT",
+            experience_band="20+ yr (Founder)",
+            profile_summary="Founder & Chief Executive Officer — RKS Global AI Consulting Pvt. Ltd.",
+            skills_json=["Enterprise AI Strategy", "Microsoft Fabric", "Data Architecture", "Governance"],
+            allowed_modules_json=["*"],
+            must_reset_password=False,
         )
         db.add(user)
         await db.flush()

@@ -25,9 +25,13 @@ const stripModuleNumber = (label: string) => label.replace(/^\d+\.\s*/, "");
 
 export default function CommandCenterPage() {
   const [token, setToken] = useState<string | null>(null);
+  const [currentUser, setCurrentUser] = useState<any>(null);
   const [activeModule, setActiveModule] = useState<ModuleId>("executive");
   const [navHistory, setNavHistory] = useState<ModuleId[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [firstLoginPw, setFirstLoginPw] = useState({ current_password: "", new_password: "", confirm_password: "" });
+  const [firstLoginProfile, setFirstLoginProfile] = useState({ job_title: "", profile_summary: "", skills_csv: "" });
 
   const navigateTo = useCallback(
     (nextMod: ModuleId) => {
@@ -132,7 +136,7 @@ export default function CommandCenterPage() {
       const [
         dExec, dDepts, dAgents, dTasks, dWfs, dApps, dLeads, dProps, dQuotes,
         dProj, dCamp, dCust, dCat, dProd, dOpc, dTix, dInv, dHr, dInt, dProv,
-        dUsage, dBud, dLed, dAud, dInc, dOrg, dMedia, dSysHealth
+        dUsage, dBud, dLed, dAud, dInc, dOrg, dMedia, dSysHealth, dMe
       ] = await Promise.all([
         apiFetch("/api/v1/dashboard/executive", {}, jwt),
         apiFetch("/api/v1/departments", {}, jwt),
@@ -162,7 +166,16 @@ export default function CommandCenterPage() {
         apiFetch("/api/v1/auth/organization", {}, jwt),
         apiFetch("/api/v1/integrations/media-studio/status", {}, jwt),
         apiFetch("/api/v1/system/health", {}, jwt),
+        apiFetch("/api/v1/auth/me", {}, jwt).catch(() => null),
       ]);
+      if (dMe) {
+        setCurrentUser(dMe);
+        setFirstLoginProfile({
+          job_title: dMe.job_title || "",
+          profile_summary: dMe.profile_summary || "",
+          skills_csv: (dMe.skills || []).join(", "),
+        });
+      }
       setExecData(dExec);
       setDepartments(dDepts.departments || []);
       setAgents(dAgents.agents || []);
@@ -285,10 +298,27 @@ export default function CommandCenterPage() {
       }
       const res = await apiFetch("/api/v1/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ identifier: email.trim(), password }),
       });
       window.sessionStorage.setItem("rks_token", res.access_token);
       setToken(res.access_token);
+      if (res.user) {
+        setCurrentUser(res.user);
+        setFirstLoginProfile({
+          job_title: res.user.job_title || "",
+          profile_summary: res.user.profile_summary || "",
+          skills_csv: (res.user.skills || []).join(", "),
+        });
+        if (
+          res.user.default_module &&
+          res.user.allowed_modules &&
+          !res.user.allowed_modules.includes("*")
+        ) {
+          setActiveModule(res.user.default_module as ModuleId);
+        } else {
+          setActiveModule("executive");
+        }
+      }
       await refreshAll(res.access_token);
     } catch (err: any) {
       setErrorMsg(err.message);
@@ -398,7 +428,7 @@ export default function CommandCenterPage() {
           {bootstrapMode && (
             <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Founder Full Name" required className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           )}
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          <input type="text" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="User ID or Email (e.g. emp.rahul or email)" required className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (min 10 chars)" required className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           <button type="submit" className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">
             {bootstrapMode ? "Bootstrap Founder (H01) & Enter" : "Sign In to Command Center"}
@@ -411,10 +441,154 @@ export default function CommandCenterPage() {
     );
   }
 
+  if (currentUser?.must_reset_password) {
+    const handleCompleteOnboarding = async (e: React.FormEvent) => {
+      e.preventDefault();
+      setErrorMsg("");
+      setStatusMsg("");
+      if (firstLoginPw.new_password.length < 10) {
+        setErrorMsg("New password must be at least 10 characters.");
+        return;
+      }
+      if (firstLoginPw.new_password !== firstLoginPw.confirm_password) {
+        setErrorMsg("New password and confirm password must match.");
+        return;
+      }
+      try {
+        await apiFetch(
+          "/api/v1/auth/reset-password",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              current_password: firstLoginPw.current_password,
+              new_password: firstLoginPw.new_password,
+            }),
+          },
+          token
+        );
+        const skills = firstLoginProfile.skills_csv
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        await apiFetch(
+          "/api/v1/auth/me/profile",
+          {
+            method: "PUT",
+            body: JSON.stringify({
+              job_title: firstLoginProfile.job_title || undefined,
+              profile_summary: firstLoginProfile.profile_summary,
+              skills,
+            }),
+          },
+          token
+        );
+        setFirstLoginPw({ current_password: "", new_password: "", confirm_password: "" });
+        setStatusMsg("Password reset & profile saved! Welcome to RKS AI Automation OS.");
+        await refreshAll(token);
+      } catch (err: any) {
+        setErrorMsg(err.message || "Failed to complete password reset");
+      }
+    };
+
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#090d16] p-4">
+        <form onSubmit={handleCompleteOnboarding} className="w-full max-w-lg space-y-4 rounded-2xl border border-indigo-800/60 bg-slate-900 p-6 shadow-xl text-xs">
+          <div className="flex items-start justify-between gap-2">
+            <div className="space-y-1">
+              <RksBrandLogo compact />
+              <h1 className="text-lg font-bold text-white pt-1">Reset Your Password &amp; Explain Your Profile</h1>
+              <p className="text-slate-400">
+                Welcome, <span className="text-white font-semibold">{currentUser.full_name}</span> (@{currentUser.username}) • Role:{" "}
+                <span className="uppercase text-indigo-300 font-semibold">{currentUser.org_role}</span> • Dept:{" "}
+                <span className="text-emerald-300 font-semibold">{currentUser.department_code}</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                apiFetch("/api/v1/auth/logout", { method: "POST" }, token).catch(() => {});
+                window.sessionStorage.removeItem("rks_token");
+                setToken(null);
+                setCurrentUser(null);
+              }}
+              className="rounded border border-slate-700 px-2.5 py-1 text-slate-300 hover:bg-slate-800"
+            >
+              Sign Out
+            </button>
+          </div>
+          {errorMsg && <div className="rounded bg-rose-950/70 p-2.5 text-rose-300">{errorMsg}</div>}
+          <div className="space-y-2 border-t border-slate-800 pt-3">
+            <div className="font-semibold text-white">1. Set Your Personal Password</div>
+            <input
+              type="password"
+              value={firstLoginPw.current_password}
+              onChange={(e) => setFirstLoginPw({ ...firstLoginPw, current_password: e.target.value })}
+              placeholder="Temporary Password assigned by Admin / VP / HR"
+              required
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+            />
+            <div className="grid gap-2 sm:grid-cols-2">
+              <input
+                type="password"
+                value={firstLoginPw.new_password}
+                onChange={(e) => setFirstLoginPw({ ...firstLoginPw, new_password: e.target.value })}
+                placeholder="New Password (min 10 chars)"
+                required
+                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+              />
+              <input
+                type="password"
+                value={firstLoginPw.confirm_password}
+                onChange={(e) => setFirstLoginPw({ ...firstLoginPw, confirm_password: e.target.value })}
+                placeholder="Confirm New Password"
+                required
+                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+              />
+            </div>
+          </div>
+          <div className="space-y-2 border-t border-slate-800 pt-3">
+            <div className="font-semibold text-white">2. Explain Your Profile &amp; Skills (Agreed with Management)</div>
+            <input
+              value={firstLoginProfile.job_title}
+              onChange={(e) => setFirstLoginProfile({ ...firstLoginProfile, job_title: e.target.value })}
+              placeholder="Your Role / Job Title"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+            />
+            <textarea
+              rows={3}
+              value={firstLoginProfile.profile_summary}
+              onChange={(e) => setFirstLoginProfile({ ...firstLoginProfile, profile_summary: e.target.value })}
+              placeholder="Explain your background, domain strengths, and responsibilities in RKS Global AI..."
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+            />
+            <input
+              value={firstLoginProfile.skills_csv}
+              onChange={(e) => setFirstLoginProfile({ ...firstLoginProfile, skills_csv: e.target.value })}
+              placeholder="Key Skills (comma-separated, e.g. Sales CRM, Microsoft Fabric, Python)"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+            />
+          </div>
+          <button type="submit" className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">
+            Save Password &amp; Profile → Start Work
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  const allowedModulesList: string[] = currentUser?.allowed_modules || ["*"];
+  const hasFullAccess = allowedModulesList.includes("*");
+  const allowedSet = new Set(allowedModulesList);
+  const visibleDivisions = hasFullAccess
+    ? COMMAND_CENTER_DIVISIONS
+    : COMMAND_CENTER_DIVISIONS.filter((d) => d.modules.some((m) => allowedSet.has(m)));
   const activeDivision =
-    COMMAND_CENTER_DIVISIONS.find((d) => d.modules.includes(activeModule)) ?? COMMAND_CENTER_DIVISIONS[0];
+    visibleDivisions.find((d) => d.modules.includes(activeModule)) ?? visibleDivisions[0] ?? COMMAND_CENTER_DIVISIONS[0];
+  const visibleTabModules = hasFullAccess
+    ? activeDivision.modules
+    : activeDivision.modules.filter((m) => allowedSet.has(m));
   const pendingApprovalsCount = approvals.filter((a) => a.status === "pending").length;
-  const activeSubIndex = Math.max(0, activeDivision.modules.indexOf(activeModule));
+  const activeSubIndex = Math.max(0, visibleTabModules.indexOf(activeModule));
   const activeModRaw = COMMAND_CENTER_MODULES.find((m) => m.id === activeModule);
   const activeModDisplay = `${activeSubIndex + 1}. ${stripModuleNumber(activeModRaw?.label || activeModule)}`;
 
@@ -435,14 +609,20 @@ export default function CommandCenterPage() {
           <button onClick={() => setMobileMenuOpen(false)} className="lg:hidden"><X className="h-5 w-5" /></button>
         </div>
         <nav className="space-y-1.5">
-          {COMMAND_CENTER_DIVISIONS.map((div) => {
+          {visibleDivisions.map((div) => {
             const isActiveDiv = activeDivision.id === div.id;
+            const firstAllowedInDiv = hasFullAccess
+              ? div.modules[0]
+              : div.modules.find((m) => allowedSet.has(m)) || div.modules[0];
+            const modCount = hasFullAccess
+              ? div.modules.length
+              : div.modules.filter((m) => allowedSet.has(m)).length;
             return (
               <button
                 key={div.id}
                 onClick={() => {
                   if (!div.modules.includes(activeModule)) {
-                    navigateTo(div.modules[0]);
+                    navigateTo(firstAllowedInDiv);
                   }
                   setMobileMenuOpen(false);
                 }}
@@ -455,7 +635,7 @@ export default function CommandCenterPage() {
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span>{div.label}</span>
                   <span className={`rounded px-1.5 py-0.5 text-[10px] font-mono ${isActiveDiv ? "bg-indigo-800/80 text-indigo-100" : "bg-slate-900 text-slate-400"}`}>
-                    {div.modules.length}
+                    {modCount}
                   </span>
                 </div>
                 {div.id === "executive_cmd" && pendingApprovalsCount > 0 && (
@@ -516,12 +696,24 @@ export default function CommandCenterPage() {
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
               <span>{isRefreshing ? "Refreshing..." : "Refresh"}</span>
             </button>
-            <button onClick={() => { apiFetch("/api/v1/auth/logout", { method: "POST" }, token).catch(() => {}); window.sessionStorage.removeItem("rks_token"); setToken(null); setNavHistory([]); }} className="rounded border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800">Sign Out</button>
+            {currentUser && (
+              <button
+                type="button"
+                onClick={() => navigateTo("settings")}
+                title="Open My Profile, Password Reset & Role Governance"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded border border-indigo-700/60 bg-indigo-950/60 px-2.5 py-1.5 text-[11px] text-indigo-200 hover:bg-indigo-900/60"
+              >
+                <span className="font-mono">@{currentUser.username}</span>
+                <span className="uppercase font-semibold text-white">• {currentUser.org_role}</span>
+                <span className="text-emerald-300">({currentUser.department_code})</span>
+              </button>
+            )}
+            <button onClick={() => { apiFetch("/api/v1/auth/logout", { method: "POST" }, token).catch(() => {}); window.sessionStorage.removeItem("rks_token"); setToken(null); setCurrentUser(null); setNavHistory([]); }} className="rounded border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800">Sign Out</button>
           </div>
         </header>
 
         <div className="mb-5 flex flex-wrap gap-1.5 border-b border-slate-800 pb-3" role="tablist" aria-label="Division Submenu Tabs">
-          {activeDivision.modules.map((modId, idx) => {
+          {visibleTabModules.map((modId, idx) => {
             const mod = COMMAND_CENTER_MODULES.find((m) => m.id === modId);
             if (!mod) return null;
             const isTabActive = activeModule === modId;
@@ -574,6 +766,7 @@ export default function CommandCenterPage() {
           <ModuleContent
           active={activeModule}
           token={token}
+          currentUser={currentUser}
           execData={execData}
           departments={departments}
           agents={agents}

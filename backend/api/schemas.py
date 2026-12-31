@@ -3,25 +3,79 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, model_validator
 
 
 class BootstrapFounderRequest(BaseModel):
     email: EmailStr
     full_name: str = Field(min_length=2, max_length=150)
     password: str = Field(min_length=10, max_length=128)
+    username: str | None = Field(default=None, min_length=3, max_length=64)
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
+    email: str | None = Field(default=None, max_length=255)
+    identifier: str | None = Field(default=None, max_length=255)
     password: str = Field(min_length=1, max_length=128)
+
+    @model_validator(mode="after")
+    def _ensure_identifier(self) -> "LoginRequest":
+        ident = (self.identifier or self.email or "").strip()
+        if not ident:
+            raise ValueError("Provide either User ID (identifier) or email.")
+        self.identifier = ident
+        return self
 
 
 class CreateUserRequest(BaseModel):
     email: EmailStr
     full_name: str = Field(min_length=2, max_length=150)
     password: str = Field(min_length=10, max_length=128)
+    username: str | None = Field(default=None, min_length=3, max_length=64)
     seat_codes: list[str] = Field(default_factory=list)
+    org_role: str = Field(default="specialist", max_length=32)
+    job_title: str = Field(default="Team Member", max_length=140)
+    department_code: str = Field(default="MGT", max_length=16)
+    experience_band: str = Field(default="2 yr", max_length=32)
+    profile_summary: str = Field(default="", max_length=2000)
+    skills: list[str] = Field(default_factory=list)
+    allowed_modules: list[str] = Field(default_factory=list)
+    must_reset_password: bool = True
+    reporting_to_user_id: str | None = None
+
+
+class ResetPasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=10, max_length=128)
+
+
+class AdminResetUserPasswordRequest(BaseModel):
+    temporary_password: str = Field(min_length=10, max_length=128)
+    require_reset_on_login: bool = True
+
+
+class UpdateOwnProfileRequest(BaseModel):
+    full_name: str | None = Field(default=None, min_length=2, max_length=150)
+    job_title: str | None = Field(default=None, min_length=2, max_length=140)
+    experience_band: str | None = Field(default=None, max_length=32)
+    profile_summary: str | None = Field(default=None, max_length=3000)
+    skills: list[str] | None = None
+
+
+class RoleChangeRequest(BaseModel):
+    new_org_role: str = Field(min_length=2, max_length=32)
+    new_job_title: str | None = Field(default=None, max_length=140)
+    new_department_code: str | None = Field(default=None, max_length=16)
+    new_experience_band: str | None = Field(default=None, max_length=32)
+    seat_codes: list[str] | None = None
+    allowed_modules: list[str] | None = None
+    reporting_to_user_id: str | None = None
+    reason: str = Field(min_length=3, max_length=500)
+
+
+class ToggleUserActiveRequest(BaseModel):
+    is_active: bool
+    reason: str = Field(default="", max_length=500)
 
 
 class AssignSeatRequest(BaseModel):

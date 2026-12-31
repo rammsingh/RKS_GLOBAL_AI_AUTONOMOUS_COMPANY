@@ -21,14 +21,28 @@ from backend.models.base import SoftDeleteMixin, TenantMixin, TimestampMixin, ne
 
 class User(Base, TenantMixin, TimestampMixin, SoftDeleteMixin):
     __tablename__ = "users"
-    __table_args__ = (UniqueConstraint("tenant_id", "email", name="uq_users_tenant_email"),)
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "email", name="uq_users_tenant_email"),
+        UniqueConstraint("tenant_id", "username", name="uq_users_tenant_username"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    username: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     email: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     full_name: Mapped[str] = mapped_column(String(200), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_founder: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    org_role: Mapped[str] = mapped_column(String(32), default="specialist", nullable=False, index=True)
+    job_title: Mapped[str] = mapped_column(String(140), default="Team Member", nullable=False)
+    department_code: Mapped[str] = mapped_column(String(16), default="MGT", nullable=False, index=True)
+    experience_band: Mapped[str] = mapped_column(String(32), default="2 yr", nullable=False)
+    profile_summary: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    skills_json: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    allowed_modules_json: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    must_reset_password: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reporting_to_user_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
     mfa_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

@@ -15,10 +15,12 @@ import {
   CliHarnessWorktreePanel,
   EvalKernelAndToolGatewayPanel,
 } from "@/components/PaperclipModules";
+import { UserAccessManager } from "@/components/UserAccessManager";
 
 interface ModuleProps {
   active: ModuleId;
   token: string;
+  currentUser?: any;
   execData: any;
   departments: any[];
   agents: any[];
@@ -100,9 +102,8 @@ export function ModuleContent(p: ModuleProps) {
   const [kernelArg, setKernelArg] = useState("");
   const [projForm, setProjForm] = useState({ name: "", department_code: "DEV", scope_summary: "" });
   const [hrForm, setHrForm] = useState({ job_title: "Senior Fabric Engineer", department_code: "DAT", candidate_name: "", candidate_email: "", resume_text: "" });
-  const [empForm, setEmpForm] = useState({ full_name: "", email: "", password: "", seat_code: "H03" });
   const [finTab, setFinTab] = useState<"invoices" | "gst">("invoices");
-  const [hrTab, setHrTab] = useState<"screening" | "jds" | "offers" | "staffing">("staffing");
+  const [hrTab, setHrTab] = useState<"screening" | "jds" | "offers" | "staffing" | "access">("staffing");
   const [onboardForm, setOnboardForm] = useState({ role_key: "FRESH-SAL-0Y", candidate_name: "New Onboarding Cohort", headcount: 1 });
   const [generatedTrainingPack, setGeneratedTrainingPack] = useState<any>(null);
 
@@ -878,10 +879,11 @@ export function ModuleContent(p: ModuleProps) {
             ["screening", "2. Candidate Screening"],
             ["jds", "3. Job Descriptions (All Depts)"],
             ["offers", "4. Offer Letters (H01/H10)"],
+            ["access", "5. Logins, Roles & Promotions"],
           ].map(([id, label]) => (
             <button
               key={id}
-              onClick={() => setHrTab(id as "screening" | "jds" | "offers" | "staffing")}
+              onClick={() => setHrTab(id as "screening" | "jds" | "offers" | "staffing" | "access")}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium ${hrTab === id ? "bg-indigo-600 text-white" : "bg-slate-900 text-slate-300 hover:bg-slate-800"}`}
             >
               {label}
@@ -1133,6 +1135,16 @@ export function ModuleContent(p: ModuleProps) {
             setErrorMsg={p.setErrorMsg}
           />
         )}
+        {hrTab === "access" && (
+          <UserAccessManager
+            token={p.token}
+            currentUser={p.currentUser}
+            org={p.org}
+            onRefresh={p.onRefresh}
+            setStatusMsg={p.setStatusMsg}
+            setErrorMsg={p.setErrorMsg}
+          />
+        )}
       </div>
     );
   }
@@ -1275,31 +1287,31 @@ export function ModuleContent(p: ModuleProps) {
 
   if (active === "settings") {
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div className="grid gap-4 md:grid-cols-3">
           <KpiCard label="Actual Human Employees" value={p.org?.actual_employee_count ?? 0} sub={`Organizational Target: ${p.org?.target_employee_headcount ?? 10}`} />
           <KpiCard label="Occupied Supervisory Seats" value={`${p.org?.occupied_seat_count ?? 0} / ${p.org?.total_supervisory_seats ?? 10}`} sub="Multiple seats per employee supported" />
-          <div className="rounded-xl border border-rose-900/60 bg-rose-950/30 p-4 flex flex-col justify-between">
-            <p className="text-xs uppercase text-rose-300">Global Emergency Kill Switch</p>
-            <button onClick={() => p.onAction("emergency_stop", { enabled: !p.budget?.emergency_stop_active })} className="mt-2 rounded bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-500">
-              {p.budget?.emergency_stop_active ? "Deactivate Emergency Stop" : "Activate Global Emergency Stop"}
-            </button>
-          </div>
+          {(p.currentUser?.is_founder || p.currentUser?.org_role === "admin" || (p.currentUser?.seats || []).includes("H01")) ? (
+            <div className="rounded-xl border border-rose-900/60 bg-rose-950/30 p-4 flex flex-col justify-between">
+              <p className="text-xs uppercase text-rose-300">Global Emergency Kill Switch</p>
+              <button onClick={() => p.onAction("emergency_stop", { enabled: !p.budget?.emergency_stop_active })} className="mt-2 rounded bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-500">
+                {p.budget?.emergency_stop_active ? "Deactivate Emergency Stop" : "Activate Global Emergency Stop"}
+              </button>
+            </div>
+          ) : (
+            <KpiCard label="Your Profile Role" value={String(p.currentUser?.org_role || "member").toUpperCase()} sub={`Dept: ${p.currentUser?.department_code || "MGT"} • @${p.currentUser?.username || ""}`} />
+          )}
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-xs space-y-2">
-          <div className="font-semibold text-white">Add Human Employee & Assign Supervisory Seat</div>
-          <div className="grid gap-2 sm:grid-cols-4">
-            <input value={empForm.full_name} onChange={(e) => setEmpForm({ ...empForm, full_name: e.target.value })} placeholder="Full Name" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
-            <input value={empForm.email} onChange={(e) => setEmpForm({ ...empForm, email: e.target.value })} placeholder="Email" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
-            <input type="password" value={empForm.password} onChange={(e) => setEmpForm({ ...empForm, password: e.target.value })} placeholder="Password (min 10)" className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5" />
-            <select value={empForm.seat_code} onChange={(e) => setEmpForm({ ...empForm, seat_code: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5">
-              {(p.org?.seats || []).map((s: any) => (
-                <option key={s.code} value={s.code}>{s.code} — {s.name}</option>
-              ))}
-            </select>
-          </div>
-          <button onClick={() => p.onAction("create_employee", empForm)} className="rounded bg-indigo-600 px-3 py-1.5 text-white">Add Employee & Assign Seat</button>
-        </div>
+
+        <UserAccessManager
+          token={p.token}
+          currentUser={p.currentUser}
+          org={p.org}
+          onRefresh={p.onRefresh}
+          setStatusMsg={p.setStatusMsg}
+          setErrorMsg={p.setErrorMsg}
+        />
+
         <div className="grid gap-3 md:grid-cols-2">
           {(p.org?.seats || []).map((s: any) => (
             <div key={s.code} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-xs">

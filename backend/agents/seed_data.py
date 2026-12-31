@@ -41,7 +41,7 @@ SEAT_PERMISSION_MAP: dict[str, list[str]] = {
     "H07": ["dashboard:read", "agents:read", "tasks:create", "tasks:read", "approvals:read", "approvals:decide"],
     "H08": ["dashboard:read", "agents:read", "tasks:create", "tasks:read", "approvals:read", "approvals:decide", "budget:read"],
     "H09": ["dashboard:read", "agents:read", "tasks:create", "tasks:read", "approvals:read", "approvals:decide"],
-    "H10": ["dashboard:read", "agents:read", "tasks:create", "tasks:read", "approvals:read", "approvals:decide"],
+    "H10": ["dashboard:read", "agents:read", "tasks:create", "tasks:read", "approvals:read", "approvals:decide", "users:manage"],
 }
 
 DEPARTMENTS: list[dict[str, Any]] = [
