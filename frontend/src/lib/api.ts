@@ -2,6 +2,15 @@ export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ??
   (typeof window !== "undefined" ? "" : "http://127.0.0.1:8000");
 
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 export async function apiFetch<T = any>(
   path: string,
   options: RequestInit = {},
@@ -26,7 +35,7 @@ export async function apiFetch<T = any>(
     } catch {
       // ignore json parse failure
     }
-    throw new Error(msg);
+    throw new ApiError(msg, res.status);
   }
   return res.json() as Promise<T>;
 }

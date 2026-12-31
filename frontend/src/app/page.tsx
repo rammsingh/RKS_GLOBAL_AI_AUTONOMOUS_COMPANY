@@ -274,7 +274,16 @@ export default function CommandCenterPage() {
         setStatusMsg(`Live data refreshed at ${new Date().toLocaleTimeString()}`);
       }
     } catch (e: any) {
-      setErrorMsg(e.message || "Failed to load dashboard data");
+      const msg = String(e?.message || "Failed to load dashboard data");
+      if (e?.status === 401 || /invalid or expired token|authentication required|user inactive/i.test(msg)) {
+        window.sessionStorage.removeItem("rks_token");
+        setToken(null);
+        setCurrentUser(null);
+        setNavHistory([]);
+        setErrorMsg("Your session expired. Please sign in again to continue.");
+      } else {
+        setErrorMsg(msg);
+      }
     } finally {
       setIsRefreshing(false);
     }
@@ -413,7 +422,16 @@ export default function CommandCenterPage() {
       }
       await refreshAll(token);
     } catch (err: any) {
-      setErrorMsg(err.message);
+      const msg = String(err?.message || "Action failed");
+      if (err?.status === 401 || /invalid or expired token|authentication required|user inactive/i.test(msg)) {
+        window.sessionStorage.removeItem("rks_token");
+        setToken(null);
+        setCurrentUser(null);
+        setNavHistory([]);
+        setErrorMsg("Your session expired. Please sign in again to continue.");
+      } else {
+        setErrorMsg(msg);
+      }
     }
   };
 

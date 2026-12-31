@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     # Security
     jwt_secret_key: str = Field(default="dev-only-jwt-secret-change-in-production-32bytes")
     jwt_algorithm: str = "HS256"
-    access_token_expire_minutes: int = 60
+    access_token_expire_minutes: int = 480
     refresh_token_expire_days: int = 7
     csrf_secret_key: str = Field(default="dev-only-csrf-secret-change-in-production")
 
