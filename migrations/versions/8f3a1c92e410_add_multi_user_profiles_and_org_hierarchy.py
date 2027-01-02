@@ -41,7 +41,7 @@ def upgrade() -> None:
             sa.Column("allowed_modules_json", sa.JSON(), nullable=False, server_default="[]")
         )
         batch_op.add_column(
-            sa.Column("must_reset_password", sa.Boolean(), nullable=False, server_default=sa.text("0"))
+            sa.Column("must_reset_password", sa.Boolean(), nullable=False, server_default=sa.false())
         )
         batch_op.add_column(
             sa.Column("password_changed_at", sa.DateTime(timezone=True), nullable=True)
