@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.core.config import get_settings
 from backend.core.database import get_db
 from backend.models.governance import AuditLog
 from backend.models.identity import Department
@@ -97,8 +98,10 @@ async def list_agents(
     if execution_type:
         stmt = stmt.where(Agent.execution_type == execution_type)
     agents = (await db.scalars(stmt.order_by(Agent.agent_code))).all()
+    settings = get_settings()
     return {
         "total": len(agents),
+        "poc_allowlist_enabled": settings.poc_allowlist_enabled,
         "agents": [
             {
                 "id": a.id,
@@ -206,6 +209,12 @@ async def toggle_agent_pause(
     )
     if not agent:
         raise HTTPException(status_code=404, detail="Agent not found")
+    settings = get_settings()
+    if settings.poc_allowlist_enabled and not paused and agent.agent_code not in settings.poc_allowed_agent_set:
+        raise HTTPException(
+            status_code=403,
+            detail=f"Agent {agent.agent_code} is outside active POC_ALLOWED_AGENTS allowlist.",
+        )
     agent.is_paused = paused
     agent.status = "paused" if paused else "idle"
     await db.commit()

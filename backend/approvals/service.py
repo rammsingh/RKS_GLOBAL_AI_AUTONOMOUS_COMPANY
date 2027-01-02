@@ -166,12 +166,34 @@ async def decide_approval(
 
 
 async def assert_approved_at_execution(db: AsyncSession, approval_id: str | None) -> Approval:
-    """Backend execution gate: an agent may NEVER execute restricted action without verified human approval."""
+    """Backend execution gate: an agent may NEVER execute restricted action without verified human approval or during emergency stop."""
     if not approval_id:
         raise PermissionError("Restricted action blocked: missing approval_id.")
     approval = await db.scalar(select(Approval).where(Approval.id == approval_id))
     if not approval:
         raise PermissionError("Restricted action blocked: approval record not found.")
+
+    from backend.budgeting.service import current_billing_month
+    from backend.models.governance import BudgetPolicy
+    from backend.models.identity import SystemSetting
+
+    kill_setting = await db.scalar(
+        select(SystemSetting).where(
+            SystemSetting.tenant_id == approval.tenant_id,
+            SystemSetting.key == "global_kill_switch",
+        )
+    )
+    policy = await db.scalar(
+        select(BudgetPolicy).where(
+            BudgetPolicy.tenant_id == approval.tenant_id,
+            BudgetPolicy.billing_month == current_billing_month(),
+        )
+    )
+    if (kill_setting and bool((kill_setting.value_json or {}).get("enabled", False))) or (
+        policy and policy.emergency_stop_active
+    ):
+        raise PermissionError("Execution blocked: Global Emergency Stop kill switch is ACTIVE.")
+
     if approval.status != "approved" or not approval.decided_by_user_id:
         raise PermissionError(
             f"Restricted action blocked: approval status is '{approval.status}', not 'approved'."

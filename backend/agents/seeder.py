@@ -183,9 +183,12 @@ async def seed_core_organization(db: AsyncSession, tenant_id: str | None = None)
 
     # 4. Exactly 100 Specialized Agents
     agent_defs = build_agent_definitions()
+    poc_only = settings.poc_allowlist_enabled
+    poc_set = settings.poc_allowed_agent_set
     created_agents = 0
     for spec in agent_defs:
         dept = dept_map[spec["department_code"]]
+        is_poc_paused = poc_only and (spec["agent_code"] not in poc_set)
         agent = await db.scalar(
             select(Agent).where(Agent.tenant_id == tid, Agent.agent_code == spec["agent_code"])
         )
@@ -205,8 +208,8 @@ async def seed_core_organization(db: AsyncSession, tenant_id: str | None = None)
                 timeout_seconds=spec["timeout_seconds"],
                 retry_policy_json=spec["retry_policy"],
                 is_active=spec["is_active"],
-                is_paused=False,
-                status="idle",
+                is_paused=is_poc_paused,
+                status="paused" if is_poc_paused else "idle",
             )
             db.add(agent)
             await db.flush()
@@ -247,7 +250,12 @@ async def seed_core_organization(db: AsyncSession, tenant_id: str | None = None)
                 )
             )
             if spec["execution_type"] == "scheduled":
-                # Keep all 100 agents registered; enable Wave-1 (MGT/SAL) + dedicated Executive Market Research agent (RND-008).
+                # Keep all 100 agents registered; enable Wave-1 (MGT/SAL) + RND-008, or strictly POC allowlist if enabled.
+                sched_enabled = (
+                    (spec["agent_code"] in poc_set)
+                    if poc_only
+                    else (spec["department_code"] in {"MGT", "SAL"} or spec["agent_code"] == "RND-008")
+                )
                 db.add(
                     AgentSchedule(
                         tenant_id=tid,
@@ -255,19 +263,26 @@ async def seed_core_organization(db: AsyncSession, tenant_id: str | None = None)
                         cron_expr="0 9 * * *",
                         timezone="Asia/Kolkata",
                         payload_json={"objective": f"Run scheduled cycle for {spec['agent_code']}"},
-                        is_enabled=spec["department_code"] in {"MGT", "SAL"} or spec["agent_code"] == "RND-008",
+                        is_enabled=sched_enabled,
                     )
                 )
-        elif spec["agent_code"] == "RND-008":
-            # Ensure dedicated Executive Market Research agent stays directly assigned to H01 & MGT-001
-            agent.name = spec["name"]
-            agent.supervisor_seat_code = "H01"
-            agent.manager_agent_code = "MGT-001"
+        else:
+            if spec["agent_code"] == "RND-008":
+                # Ensure dedicated Executive Market Research agent stays directly assigned to H01 & MGT-001
+                agent.name = spec["name"]
+                agent.supervisor_seat_code = "H01"
+                agent.manager_agent_code = "MGT-001"
+            if poc_only:
+                agent.is_paused = is_poc_paused
+                agent.status = "paused" if is_poc_paused else "idle"
             sched = await db.scalar(
                 select(AgentSchedule).where(AgentSchedule.agent_id == agent.id)
             )
-            if sched and not sched.is_enabled:
-                sched.is_enabled = True
+            if sched:
+                if poc_only:
+                    sched.is_enabled = spec["agent_code"] in poc_set
+                elif spec["agent_code"] == "RND-008" and not sched.is_enabled:
+                    sched.is_enabled = True
 
     # 5. Model Providers (credential flags strictly reflect actual env config)
     cred_flags = {

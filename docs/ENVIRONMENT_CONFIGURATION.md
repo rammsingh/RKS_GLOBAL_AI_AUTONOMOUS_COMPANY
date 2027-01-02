@@ -21,6 +21,7 @@ Never commit `.env`, `.pem`, `.key`, credentials, or SQLite files to Git.
 | `SYNC_DATABASE_URL` | `sqlite:///./rks_autonomous_dev.db` | Production: `postgresql+psycopg://<user>:<pass>@postgres:5432/rks_autonomous` |
 | `REDIS_URL` | `""` *(DB queue fallback active)* | Staging/Prod: `redis://redis:6379/0` |
 | `WORKER_CONCURRENCY` | `5` | Strictly bounded `1..25` in Pydantic `Settings` |
+| `POC_ALLOWLIST_ENABLED` / `POC_ALLOWED_AGENTS` | `false` / `MGT-001,SAL-002,SAL-006,SAL-011,FIN-002` | Set `true` in initial 5-agent staging POC to pause all other 95 agents safely |
 | `MONTHLY_BUDGET_HARD_LIMIT_INR` | `50000` | Fail-closed invariants: `warning <= review <= founder_approval <= hard_limit <= 50000` & `daily <= hard_limit` |
 | `GEMINI_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY` | `""` *(unconfigured = deterministic fallback)* | Required only when activating live paid LLM calls |
 | `OLLAMA_BASE_URL` | `""` *(disabled on 7.68 GB dev host)* | Optional self-hosted Ollama URL on `>= 8 GB` host |

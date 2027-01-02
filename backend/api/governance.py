@@ -164,6 +164,15 @@ async def toggle_global_emergency_stop(
     if setting:
         setting.value_json = {"enabled": body.enabled, "reason": body.reason}
         setting.updated_by = principal.user_id
+    else:
+        db.add(
+            SystemSetting(
+                tenant_id=principal.tenant_id,
+                key="global_kill_switch",
+                value_json={"enabled": body.enabled, "reason": body.reason},
+                updated_by=principal.user_id,
+            )
+        )
     policy = await _get_or_create_policy(db, principal.tenant_id, current_billing_month(), lock=True)
     policy.emergency_stop_active = body.enabled
     db.add(

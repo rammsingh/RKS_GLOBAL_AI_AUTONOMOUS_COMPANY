@@ -133,7 +133,7 @@ class CreateQuotationRequest(BaseModel):
 
 
 class EmergencyStopRequest(BaseModel):
-    enabled: bool
+    enabled: bool = True
     reason: str = Field(default="", max_length=500)
 
 

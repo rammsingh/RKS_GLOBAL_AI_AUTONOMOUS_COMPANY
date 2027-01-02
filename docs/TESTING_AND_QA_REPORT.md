@@ -1,6 +1,6 @@
 # Testing & QA Report — RKS AI Automation OS (AWS Staging Readiness Audit — Jan 2, 2027)
 
-**QA Execution Date:** 2027-01-02 • **Overall Result:** **PASSED (`37 / 37` Pytest + `5 / 5` Frontend Frame Unit Tests + `Next.js 16.5.2` Build + 6-Revision Alembic Roundtrip + `100`-Agent Seed + `149` OpenAPI Paths)**
+**QA Execution Date:** 2027-01-02 • **Overall Result:** **PASSED (`38 / 38` Pytest + `5 / 5` Frontend Frame Unit Tests + `Next.js 16.5.2` Build + 6-Revision Alembic Roundtrip + `100`-Agent Seed + `149` OpenAPI Paths)**
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Check | Exact Command | Result | Observed Evidence / Duration |
 | :--- | :--- | :---: | :--- |
-| **Complete Backend & Staging Audit Suite** | `.\.venv\Scripts\python.exe -m pytest -v` | **PASSED (`37 / 37`)** | `68.52s (0:01:08)` (`0` failed, `0` skipped); includes [test_staging_audit_and_regions.py](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/tests/test_staging_audit_and_regions.py) (fail-closed `Settings`, unconfigured send blocks, Hiring→Scorecard→Panel→Offer→Onboarding, India/UAE/US commercial profiles) & calendar-rollover fix in `test_scenarios_a_through_g.py` |
+| **Complete Backend & Staging Audit Suite** | `.\.venv\Scripts\python.exe -m pytest -v` | **PASSED (`38 / 38`)** | `92.27s (0:01:32)` (`0` failed, `0` skipped); includes [test_staging_audit_and_regions.py](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/tests/test_staging_audit_and_regions.py) & [test_poc_guardrails.py](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/tests/test_poc_guardrails.py) (5-agent POC allowlist, non-H01 kill-switch 403, H01 kill-switch blocking approved dispatch) |
 | **Frontend Frame Unit Suite** | `npm.cmd --prefix frontend test` | **PASSED (`5 / 5`)** | `128.54ms`; verifies `9` divisions, `27` module frames, ADM/Training subframes, 10-step `Back`/`Refresh`/`Logout`, runtime proxy & assets |
 | **Frontend TypeScript Check** | `cmd /c "cd frontend && npx.cmd tsc --noEmit"` | **PASSED** | Exit code `0` (`0` type errors) |
 | **Frontend Production Build** | `cmd /c "cd frontend && npm.cmd run build"` | **PASSED** | `Next.js 16.5.2 (Turbopack)`, `Compiled successfully in 4.4s`, `Finished TypeScript in 4.2s`, routes `/`, `/_not-found`, `ƒ /api/v1/[...path]`, `ƒ /health` |

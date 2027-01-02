@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     # Queue & Workers
     redis_url: str = ""
     worker_concurrency: int = Field(default=5, ge=1, le=25)
+    poc_allowlist_enabled: bool = False
+    poc_allowed_agents: str = "MGT-001,SAL-002,SAL-006,SAL-011,FIN-002"
 
     # Hard Budget Governance (INR)
     monthly_budget_target_inr: float = Field(default=40000.0, ge=1000.0, le=50000.0)
@@ -93,6 +95,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> List[str]:
         return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
+
+    @property
+    def poc_allowed_agent_set(self) -> set[str]:
+        return {code.strip().upper() for code in self.poc_allowed_agents.split(",") if code.strip()}
 
     @property
     def is_postgres(self) -> bool:
