@@ -52,25 +52,35 @@ async def test_poc_kill_switch_and_hitl_gates(async_client, founder_headers, sal
     bad_stop = await async_client.post(
         "/api/v1/system/emergency-stop",
         headers=sales_headers,
-        json={"reason": "Unauthorized test"},
+        json={"enabled": True, "reason": "Unauthorized test"},
     )
     assert bad_stop.status_code == 403
 
-    # 3. Verify H01 emergency stop triggers cleanly and blocks even approved external dispatch
-    good_stop = await async_client.post(
-        "/api/v1/system/emergency-stop",
-        headers=founder_headers,
-        json={"reason": "POC kill-switch drill"},
-    )
-    assert good_stop.status_code == 200
-    assert good_stop.json()["global_emergency_stop"] is True
+    # 3. Verify H01 emergency stop triggers cleanly and blocks even approved external dispatch,
+    #    then cleanly revert emergency-stop inside try/finally inside the isolated test DB fixture.
+    try:
+        good_stop = await async_client.post(
+            "/api/v1/system/emergency-stop",
+            headers=founder_headers,
+            json={"enabled": True, "reason": "POC kill-switch drill"},
+        )
+        assert good_stop.status_code == 200
+        assert good_stop.json()["global_emergency_stop"] is True
 
-    blocked_exec = await async_client.post(
-        f"/api/v1/workflows/sales-to-quotation/{quotation_id}/execute-approved?approval_id={approval_id}",
-        headers=founder_headers,
-    )
-    assert blocked_exec.status_code == 403
+        blocked_exec = await async_client.post(
+            f"/api/v1/workflows/sales-to-quotation/{quotation_id}/execute-approved?approval_id={approval_id}",
+            headers=founder_headers,
+        )
+        assert blocked_exec.status_code == 403
 
-    # 4. Verify readiness endpoint remains responsive during kill-switch
-    ready = await async_client.get("/ready")
-    assert ready.status_code == 200
+        # 4. Verify readiness endpoint remains responsive during kill-switch
+        ready = await async_client.get("/ready")
+        assert ready.status_code == 200
+    finally:
+        revert_stop = await async_client.post(
+            "/api/v1/system/emergency-stop",
+            headers=founder_headers,
+            json={"enabled": False, "reason": "Revert POC kill-switch drill"},
+        )
+        assert revert_stop.status_code == 200
+        assert revert_stop.json()["global_emergency_stop"] is False
