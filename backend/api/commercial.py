@@ -37,8 +37,11 @@ from backend.workflows.department_workflows import (
     run_support_ticket_workflow,
     search_knowledge_chunks,
 )
-
-CURRENCY_TO_INR = {"INR": 1.0, "USD": 85.0, "GBP": 108.0}
+from backend.workflows.sales_to_quotation import (
+    CURRENCY_TO_INR,
+    REGION_COMMERCIAL_PROFILES,
+    resolve_region_commercial_profile,
+)
 
 router = APIRouter(prefix="/api/v1", tags=["CRM, Quotations, Products & OPC Governance"])
 
@@ -148,12 +151,26 @@ async def create_quotation(
     db: AsyncSession = Depends(get_db),
 ):
     fx = CURRENCY_TO_INR.get(body.currency, 1.0)
+    region_profile = resolve_region_commercial_profile(
+        country=REGION_COMMERCIAL_PROFILES.get(body.region_code or "IN", {}).get("country_name", "India"),
+        region_code=body.region_code,
+        currency=body.currency,
+        tax_id_ref=body.tax_id_ref,
+    ) if body.region_code else None
+    effective_tax_rate = region_profile["tax_rate_pct"] if region_profile else body.tax_rate_pct
     one_time = round(body.estimated_hours * body.hourly_rate_inr * fx, 2)
     mrc_inr = round(body.monthly_recurring_inr * fx, 2)
     subtotal = (one_time + mrc_inr) * (1.0 - body.discount_pct / 100.0)
-    tax = round(subtotal * (body.tax_rate_pct / 100.0), 2)
+    tax = round(subtotal * (effective_tax_rate / 100.0), 2)
     total = round(subtotal + tax, 2)
     quote_number = f"RKS-Q-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:5].upper()}"
+
+    line_items = [
+        {"item": body.title, "hours": body.estimated_hours, "hourly_rate_inr": body.hourly_rate_inr * fx, "amount_inr": one_time},
+        {"item": "Monthly Recurring Support", "hours": 0, "amount_inr": mrc_inr},
+    ]
+    if region_profile:
+        line_items.append({"region_profile": region_profile})
 
     quotation = Quotation(
         tenant_id=principal.tenant_id,
@@ -166,15 +183,12 @@ async def create_quotation(
         one_time_fee_inr=one_time,
         monthly_recurring_inr=mrc_inr,
         discount_pct=body.discount_pct,
-        tax_rate_pct=body.tax_rate_pct,
+        tax_rate_pct=effective_tax_rate,
         tax_amount_inr=tax,
         total_inr=total,
         status="pending_approval" if body.submit_for_approval else "draft",
         current_version=1,
-        line_items_json=[
-            {"item": body.title, "hours": body.estimated_hours, "hourly_rate_inr": body.hourly_rate_inr * fx, "amount_inr": one_time},
-            {"item": "Monthly Recurring Support", "hours": 0, "amount_inr": mrc_inr},
-        ],
+        line_items_json=line_items,
     )
     db.add(quotation)
     await db.flush()
@@ -372,6 +386,31 @@ async def list_service_catalog(
             }
             for r in rates
         ],
+    }
+
+
+@router.get("/catalog/region-profiles")
+async def list_region_commercial_profiles(
+    principal: AuthenticatedPrincipal = Depends(require_permission("dashboard:read")),
+    db: AsyncSession = Depends(get_db),
+):
+    from sqlalchemy import func as sa_func
+
+    day_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    used_today = int(
+        await db.scalar(
+            select(sa_func.count(AuditLog.id)).where(
+                AuditLog.tenant_id == principal.tenant_id,
+                AuditLog.action == "approved_quotation_outreach_executed",
+                AuditLog.created_at >= day_start,
+            )
+        )
+        or 0
+    )
+    return {
+        "fx_to_inr": CURRENCY_TO_INR,
+        "outreach_executed_today": used_today,
+        "profiles": list(REGION_COMMERCIAL_PROFILES.values()),
     }
 
 
@@ -783,6 +822,7 @@ async def trigger_marketing_content(
     channel: str = Query(..., min_length=2, max_length=60),
     topic: str = Query(..., min_length=2, max_length=500),
     skill_code: str = "SKL-MARKETING",
+    region_code: str = Query(default="IN", pattern=r"^(IN|AE|US)$"),
     principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
     db: AsyncSession = Depends(get_db),
 ):
@@ -790,8 +830,16 @@ async def trigger_marketing_content(
         raise HTTPException(status_code=422, detail="Campaign name and topic must not be blank")
     try:
         return await run_marketing_content_workflow(
-            db, principal.tenant_id, campaign_name.strip(), channel.strip(), topic.strip(), skill_code=skill_code
+            db,
+            principal.tenant_id,
+            campaign_name.strip(),
+            channel.strip(),
+            topic.strip(),
+            skill_code=skill_code,
+            region_code=region_code,
         )
+    except PermissionError as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=403 if "disabled" in str(exc).lower() else 400, detail=str(exc)) from exc
 

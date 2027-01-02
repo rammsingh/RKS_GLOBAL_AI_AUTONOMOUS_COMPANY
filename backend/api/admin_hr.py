@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.approvals.service import assert_approved_at_execution, create_approval_request
 from backend.core.database import get_db
+from backend.integrations.adapters import get_integration_configured_map
 from backend.models.admin_hr import (
     AdmCompanyProfile,
     AdmGstReminder,
@@ -26,6 +27,11 @@ from backend.models.workforce import Agent
 from backend.routing.model_router import RoutingRequest, route_and_execute
 from backend.security.prompt_defense import isolate_untrusted_content
 from backend.security.rbac import AuthenticatedPrincipal, require_permission, require_seats
+from backend.workflows.hiring_pipeline import (
+    finalize_human_panel_decision,
+    onboard_issued_offer_to_user,
+    submit_interview_scorecard,
+)
 
 router = APIRouter(prefix="/api/v1/adm", tags=["Admin, HR & Corporate Affairs (ADM)"])
 
@@ -103,6 +109,37 @@ class OfferLetterRevise(BaseModel):
     annual_ctc_inr: float | None = Field(default=None, gt=0.0)
     joining_date: str | None = None
     employment_terms: str | None = None
+
+
+class InterviewScorecardCreate(BaseModel):
+    technical_score: int = Field(ge=0, le=100)
+    communication_score: int = Field(ge=0, le=100)
+    ai_leverage_score: int = Field(ge=0, le=100)
+    recommended_role: str = Field(default="specialist", max_length=32)
+    recommended_department: str = Field(default="DEV", max_length=16)
+    recommended_ctc_inr: float = Field(default=600000.0, gt=0.0, le=50000000.0)
+    interviewer_notes: str = Field(default="", max_length=2000)
+
+
+class HumanPanelDecisionRequest(BaseModel):
+    approval_id: str
+    decision: str = Field(pattern=r"^(hire|hold|reject)$")
+    designation: str = Field(default="AI & Data Engineer", min_length=2, max_length=150)
+    annual_ctc_inr: float = Field(default=600000.0, gt=0.0, le=50000000.0)
+    joining_date: str = Field(default="2027-02-01", min_length=4, max_length=32)
+    employment_terms: str = Field(
+        default="Standard RKS Global AI full-time probation, NDA & IP terms.",
+        max_length=4000,
+    )
+
+
+class OnboardOfferRequest(BaseModel):
+    username: str | None = Field(default=None, min_length=3, max_length=64)
+    temporary_password: str = Field(min_length=10, max_length=128)
+    org_role: str = Field(default="specialist", max_length=32)
+    department_code: str = Field(default="DEV", max_length=16)
+    experience_band: str = Field(default="2 yr", max_length=32)
+    seat_codes: list[str] = Field(default_factory=list)
 
 
 class AdmTaskTemplateCreate(BaseModel):
@@ -485,9 +522,19 @@ async def execute_approved_whatsapp_send(
         raise HTTPException(status_code=403, detail="Approval record does not authorize this WhatsApp message")
     tpl.status = "approved"
     app.status = "executed"
-    db.add(AuditLog(tenant_id=principal.tenant_id, actor_type="user", actor_id=principal.user_id, action="adm_whatsapp_approved_ready", resource_type="adm_whatsapp_template", resource_id=tpl.id))
+    wa_ready = get_integration_configured_map().get("whatsapp_business", False)
+    db.add(AuditLog(tenant_id=principal.tenant_id, actor_type="user", actor_id=principal.user_id, action="adm_whatsapp_approved_ready", resource_type="adm_whatsapp_template", resource_id=tpl.id, metadata_json={"whatsapp_ready": wa_ready}))
     await db.commit()
-    return {"id": tpl.id, "status": "approved_ready_to_send", "delivery_note": "WhatsApp Business Cloud API credentials unconfigured; approved draft ready."}
+    return {
+        "id": tpl.id,
+        "status": "approved_ready_to_send" if wa_ready else "approved_blocked_unconfigured",
+        "external_send_blocked": not wa_ready,
+        "delivery_note": (
+            "WhatsApp Business Cloud API ready for dispatch."
+            if wa_ready
+            else "WhatsApp Business Cloud API credentials unconfigured; outbound send blocked (never simulated)."
+        ),
+    }
 
 
 # --- D. Sales Intern / Hiring Job Description (Reuses JobOpening) ---
@@ -730,6 +777,87 @@ async def issue_offer_letter(
     db.add(AuditLog(tenant_id=principal.tenant_id, actor_type="user", actor_id=principal.user_id, action="adm_offer_letter_issued", resource_type="adm_offer_letter", resource_id=offer.id, metadata_json={"version": offer.version}))
     await db.commit()
     return {"id": offer.id, "status": offer.status, "issued_at": offer.issued_at.isoformat()}
+
+
+@router.post("/hiring/{candidate_id}/scorecard", status_code=status.HTTP_201_CREATED)
+async def record_candidate_scorecard(
+    candidate_id: str,
+    body: InterviewScorecardCreate,
+    principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        return await submit_interview_scorecard(
+            db,
+            tenant_id=principal.tenant_id,
+            candidate_id=candidate_id,
+            submitted_by_user_id=principal.user_id,
+            submitted_by_name=principal.full_name,
+            technical_score=body.technical_score,
+            communication_score=body.communication_score,
+            ai_leverage_score=body.ai_leverage_score,
+            recommended_role=body.recommended_role,
+            recommended_department=body.recommended_department,
+            recommended_ctc_inr=body.recommended_ctc_inr,
+            interviewer_notes=body.interviewer_notes,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/hiring/{candidate_id}/panel-decision")
+async def execute_candidate_panel_decision(
+    candidate_id: str,
+    body: HumanPanelDecisionRequest,
+    principal: AuthenticatedPrincipal = Depends(require_seats(["H01", "H10"])),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        return await finalize_human_panel_decision(
+            db,
+            tenant_id=principal.tenant_id,
+            candidate_id=candidate_id,
+            approval_id=body.approval_id,
+            decision=body.decision,
+            decided_by_user_id=principal.user_id,
+            designation=body.designation,
+            annual_ctc_inr=body.annual_ctc_inr,
+            joining_date=body.joining_date,
+            employment_terms=body.employment_terms,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/offer-letters/{offer_id}/onboard", status_code=status.HTTP_201_CREATED)
+async def onboard_issued_offer_endpoint(
+    offer_id: str,
+    body: OnboardOfferRequest,
+    principal: AuthenticatedPrincipal = Depends(require_seats(["H01", "H10"])),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        return await onboard_issued_offer_to_user(
+            db,
+            tenant_id=principal.tenant_id,
+            offer_id=offer_id,
+            actor_user_id=principal.user_id,
+            actor_is_founder=principal.is_founder,
+            actor_org_role=principal.org_role,
+            actor_seats=principal.seats,
+            username=body.username,
+            temporary_password=body.temporary_password,
+            org_role=body.org_role,
+            department_code=body.department_code,
+            experience_band=body.experience_band,
+            seat_codes=body.seat_codes,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 # --- F. Extensible Task Registry ("Show More") ---

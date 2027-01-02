@@ -1,7 +1,7 @@
 # Database Design Specification (PostgreSQL + pgvector)
 
 **Engine:** PostgreSQL 16+ / 18 with `pgvector` extension (SQLite WAL supported in local dev/tests via `EmbeddingVector` TypeDecorator)  
-**ORM / Migrations:** SQLAlchemy 2.x + Alembic (`d23b6a6344b1` → `27f54f643f6f` → `e252293d7d8a` → `d7c7365693f3` → `52c7c5743e7b`)  
+**ORM / Migrations:** SQLAlchemy 2.x + Alembic (`d23b6a6344b1` → `27f54f643f6f` → `e252293d7d8a` → `d7c7365693f3` → `52c7c5743e7b` → `8f3a1c92e410`)  
 **Current Implemented Tables:** **71 tables** (`41` core + `7` Phase 2 + `6` ADM + `10` Enterprise Mission/50Cr + `7` Paperclip Capability tables). See [DATABASE_SCHEMA_INVENTORY.md](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/docs/archive/DATABASE_SCHEMA_INVENTORY.md) for the historical inventory.
 
 ---
@@ -9,7 +9,7 @@
 ## 1. Implemented Entity Groups (41 Tables)
 
 ### A. Identity, RBAC & Organization (7 tables)
-1. `users` — Actual human employee accounts (`tenant_id`, `email`, `full_name`, `password_hash`, `is_active`, `is_founder`, `mfa_enabled`, `deleted_at`)
+1. `users` — Actual human employee accounts (`tenant_id`, `username`, `email`, `full_name`, `password_hash`, `is_active`, `is_founder`, `org_role`, `job_title`, `department_code`, `experience_band`, `profile_summary`, `skills_json`, `allowed_modules_json`, `must_reset_password`, `password_changed_at`, `reporting_to_user_id`, `mfa_enabled`, `deleted_at`)
 2. `roles` — 10 configurable supervisory seats (`H01`–`H10`) + system roles
 3. `permissions` — Granular resource/action permissions
 4. `user_roles` — Multi-seat assignment + time-bounded delegation (`delegated_to_user_id`, `valid_from`, `valid_until`)

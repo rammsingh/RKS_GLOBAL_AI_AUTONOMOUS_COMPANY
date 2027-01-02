@@ -124,6 +124,9 @@ export default function CommandCenterPage() {
     company_name: "Global Fabric Corp",
     industry: "FinTech",
     country: "India",
+    region_code: "IN",
+    currency: "INR",
+    tax_id_ref: "",
     contact_name: "Priya Sharma",
     contact_email: "priya@globalfabric.in",
   });

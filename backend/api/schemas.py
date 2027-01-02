@@ -107,6 +107,9 @@ class SalesToQuotationRequest(BaseModel):
     estimated_hours: int = Field(default=160, ge=10, le=5000)
     monthly_retainer_inr: float = Field(default=150000.0, ge=0.0, le=5000000.0)
     discount_pct: float = Field(default=0.0, ge=0.0, le=50.0)
+    region_code: str | None = Field(default=None, pattern=r"^(IN|AE|US)$")
+    currency: str | None = Field(default=None, pattern=r"^(INR|USD|GBP|AED)$")
+    tax_id_ref: str = Field(default="", max_length=80)
 
 
 class ApprovalDecisionRequest(BaseModel):
@@ -118,7 +121,9 @@ class CreateQuotationRequest(BaseModel):
     lead_id: str | None = None
     customer_id: str | None = None
     title: str = Field(min_length=3, max_length=220)
-    currency: str = Field(default="INR", pattern=r"^(INR|USD|GBP)$")
+    currency: str = Field(default="INR", pattern=r"^(INR|USD|GBP|AED)$")
+    region_code: str | None = Field(default=None, pattern=r"^(IN|AE|US)$")
+    tax_id_ref: str = Field(default="", max_length=80)
     estimated_hours: int = Field(default=80, ge=1, le=10000)
     hourly_rate_inr: float = Field(default=3000.0, ge=10.0)
     monthly_recurring_inr: float = Field(default=0.0, ge=0.0)

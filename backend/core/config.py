@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import List
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,8 +28,8 @@ class Settings(BaseSettings):
     # Security
     jwt_secret_key: str = Field(default="dev-only-jwt-secret-change-in-production-32bytes")
     jwt_algorithm: str = "HS256"
-    access_token_expire_minutes: int = 480
-    refresh_token_expire_days: int = 7
+    access_token_expire_minutes: int = Field(default=480, ge=5, le=1440)
+    refresh_token_expire_days: int = Field(default=7, ge=1, le=90)
     csrf_secret_key: str = Field(default="dev-only-csrf-secret-change-in-production")
 
     # Database
@@ -38,15 +38,15 @@ class Settings(BaseSettings):
 
     # Queue & Workers
     redis_url: str = ""
-    worker_concurrency: int = 5
+    worker_concurrency: int = Field(default=5, ge=1, le=25)
 
     # Hard Budget Governance (INR)
-    monthly_budget_target_inr: float = 40000.0
-    monthly_budget_hard_limit_inr: float = 50000.0
-    budget_warning_inr: float = 25000.0
-    budget_review_inr: float = 35000.0
-    budget_founder_approval_inr: float = 42500.0
-    daily_budget_limit_inr: float = 2500.0
+    monthly_budget_target_inr: float = Field(default=40000.0, ge=1000.0, le=50000.0)
+    monthly_budget_hard_limit_inr: float = Field(default=50000.0, ge=25000.0, le=50000.0)
+    budget_warning_inr: float = Field(default=25000.0, ge=1000.0, le=50000.0)
+    budget_review_inr: float = Field(default=35000.0, ge=1000.0, le=50000.0)
+    budget_founder_approval_inr: float = Field(default=42500.0, ge=1000.0, le=50000.0)
+    daily_budget_limit_inr: float = Field(default=2500.0, ge=100.0, le=50000.0)
 
     # AI Model Providers
     gemini_api_key: str = ""
@@ -97,6 +97,29 @@ class Settings(BaseSettings):
     @property
     def is_postgres(self) -> bool:
         return self.database_url.startswith("postgresql")
+
+    @model_validator(mode="after")
+    def _enforce_fail_closed_invariants(self) -> "Settings":
+        if not (
+            self.budget_warning_inr
+            <= self.budget_review_inr
+            <= self.budget_founder_approval_inr
+            <= self.monthly_budget_hard_limit_inr
+            <= 50000.0
+        ):
+            raise ValueError(
+                "Invalid INR budget hierarchy: require warning <= review <= founder_approval <= hard_limit <= 50000."
+            )
+        if self.daily_budget_limit_inr > self.monthly_budget_hard_limit_inr:
+            raise ValueError("daily_budget_limit_inr cannot exceed monthly_budget_hard_limit_inr.")
+        if self.app_env == "production":
+            if "change-in-production" in self.jwt_secret_key or len(self.jwt_secret_key) < 32:
+                raise ValueError("Production requires explicit JWT_SECRET_KEY (>=32 chars).")
+            if "change-in-production" in self.csrf_secret_key or len(self.csrf_secret_key) < 24:
+                raise ValueError("Production requires explicit CSRF_SECRET_KEY (>=24 chars).")
+            if "*" in self.cors_origin_list:
+                raise ValueError("Wildcard CORS origin is prohibited in production.")
+        return self
 
 
 @lru_cache

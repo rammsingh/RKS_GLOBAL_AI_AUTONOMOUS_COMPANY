@@ -19,15 +19,21 @@ def render_quotation_pdf(quote_data: dict[str, Any]) -> bytes:
         f"One-Time Implementation Fee : {quote_data.get('one_time_fee_inr', 0):,.2f} INR",
         f"Monthly Recurring Retainer  : {quote_data.get('monthly_recurring_inr', 0):,.2f} INR",
         f"Discount Applied            : {quote_data.get('discount_pct', 0):.2f}%",
-        f"Tax / GST ({quote_data.get('tax_rate_pct', 18):.1f}%)            : {quote_data.get('tax_amount_inr', 0):,.2f} INR",
-        f"TOTAL PAYABLE (INR)         : {quote_data.get('total_inr', 0):,.2f} INR",
+        f"Tax / GST / VAT ({quote_data.get('tax_rate_pct', 18):.1f}%)     : {quote_data.get('tax_amount_inr', 0):,.2f} INR",
+        f"TOTAL PAYABLE (INR BASE)    : {quote_data.get('total_inr', 0):,.2f} INR",
         "----------------------------------------------------------------------",
         "Line Items:",
     ]
     for item in quote_data.get("line_items", [])[:12]:
-        lines.append(
-            f" - {item.get('item', 'Service')[:52]} | hrs={item.get('hours', 0)} | amt={item.get('amount_inr', 0):,.2f} INR"
-        )
+        if item.get("region_profile"):
+            rp = item["region_profile"]
+            lines.append(
+                f" [Region {rp.get('region_code')}: {rp.get('tax_name')} | Contract: {rp.get('contract_framework', '')[:34]}]"
+            )
+        else:
+            lines.append(
+                f" - {item.get('item', 'Service')[:52]} | hrs={item.get('hours', 0)} | amt={item.get('amount_inr', 0):,.2f} INR"
+            )
     lines.append("----------------------------------------------------------------------")
     lines.append("Notice: Final pricing & commitments require authorized human approval.")
 

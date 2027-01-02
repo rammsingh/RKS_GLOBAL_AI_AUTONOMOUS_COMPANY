@@ -4,6 +4,7 @@ from httpx import ASGITransport, AsyncClient
 import pytest
 
 from backend.approvals.service import assert_approved_at_execution, create_approval_request
+from backend.budgeting.service import current_billing_month
 from backend.core.database import get_session_factory
 from backend.main import create_app
 from backend.models.business import Campaign
@@ -176,7 +177,7 @@ async def test_all_seven_business_scenarios_a_to_g(isolated_db):
                 db.add(
                     Expense(
                         tenant_id="rks-global-internal",
-                        billing_month="2026-12",
+                        billing_month=current_billing_month(),
                         category="aws_compute",
                         vendor_name="AWS",
                         description="EC2 compute",

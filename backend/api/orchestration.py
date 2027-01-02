@@ -150,6 +150,9 @@ async def trigger_sales_to_quotation(
         monthly_retainer_inr=body.monthly_retainer_inr,
         discount_pct=body.discount_pct,
         requested_by_user_id=principal.user_id,
+        region_code=body.region_code,
+        currency=body.currency,
+        tax_id_ref=body.tax_id_ref,
     )
 
 

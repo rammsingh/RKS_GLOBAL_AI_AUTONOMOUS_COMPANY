@@ -1,7 +1,7 @@
 # 100-Agent Registry — RKS AI Automation OS
 
 **Source of Truth:** [seed_data.py](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/backend/agents/seed_data.py) • [agents_100.json](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/agent_definitions/agents_100.json)  
-**Total Agents:** **100** (`10` `always_on`, `25` `scheduled`, `15` `event_triggered`, `50` `on_demand`) • **Total Monthly AI Cap:** **₹20,000.00** (strictly within INR `50,000` global ceiling) • **QA Status:** `100 / 100 PASSED` in [test_closure_qa_complete.py](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/tests/test_closure_qa_complete.py)
+**Total Agents:** **100** (`10` `always_on`, `25` `scheduled`, `15` `event_triggered`, `50` `on_demand`) • **Total Monthly AI Cap:** **₹20,000.00** (strictly within INR `50,000` atomic hard ceiling) • **QA Status:** `100 / 100 PASSED` in [test_closure_qa_complete.py](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/tests/test_closure_qa_complete.py) & [test_100_agents_and_10_humans.py](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/tests/test_100_agents_and_10_humans.py)
 
 ---
 
@@ -122,7 +122,7 @@
 | `HR-006` | Recruitment Analytics Agent | `scheduled` | `HR-001` | `L1_READ_ONLY` | `deterministic` | 50 |
 | `HR-007` | Employee Onboarding Agent | `on_demand` | `HR-001` | `L2_INTERNAL_WRITE` | `gemini_flash` | 100 |
 
-### 9. Research & Innovation (`RND`, 8 Agents | Cap: ₹1,400 | Supervisor: `H05`)
+### 9. Research & Innovation (`RND`, 8 Agents | Cap: ₹1,400 | Supervisor: `H05`, except `RND-008 -> H01`)
 | Code | Name | Exec Mode | Manager | Perm | Model Pref | Cap (₹/mo) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | `RND-001` | Research Director | `on_demand` | `MGT-001` | `L2_INTERNAL_WRITE` | `reasoning_pro` | 250 |
@@ -132,7 +132,7 @@
 | `RND-005` | Technology Research Agent | `on_demand` | `RND-001` | `L2_INTERNAL_WRITE` | `reasoning_pro` | 200 |
 | `RND-006` | Product Innovation Agent | `on_demand` | `RND-001` | `L2_INTERNAL_WRITE` | `reasoning_pro` | 200 |
 | `RND-007` | Pricing Research Agent | `on_demand` | `RND-001` | `L2_INTERNAL_WRITE` | `reasoning_pro` | 150 |
-| `RND-008` | Business Opportunity Agent | `scheduled` | `RND-001` | `L2_INTERNAL_WRITE` | `reasoning_pro` | 150 |
+| `RND-008` | Global Market & Product Research Agent *(Supervisor: `H01`)* | `scheduled` | `MGT-001` | `L2_INTERNAL_WRITE` | `reasoning_pro` | 150 |
 
 ### 10. Operations & Administration (`OPS`, 7 Agents | Cap: ₹650 | Supervisor: `H02`)
 | Code | Name | Exec Mode | Manager | Perm | Model Pref | Cap (₹/mo) |

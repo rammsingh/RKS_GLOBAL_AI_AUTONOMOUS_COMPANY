@@ -4,10 +4,11 @@ from datetime import datetime, timezone
 from typing import Any
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.approvals.service import assert_approved_at_execution, create_approval_request
+from backend.integrations.adapters import get_integration_configured_map
 from backend.models.business import BusinessLead, Proposal
 from backend.models.commercial import Quotation, QuotationVersion, RateCard, ServiceCatalogItem
 from backend.models.governance import AuditLog
@@ -21,6 +22,84 @@ from backend.models.orchestration import (
 from backend.models.workforce import Agent
 from backend.routing.model_router import RoutingRequest, route_and_execute
 from backend.security.prompt_defense import isolate_untrusted_content
+
+CURRENCY_TO_INR: dict[str, float] = {"INR": 1.0, "USD": 85.0, "GBP": 108.0, "AED": 23.15}
+
+REGION_COMMERCIAL_PROFILES: dict[str, dict[str, Any]] = {
+    "IN": {
+        "region_code": "IN",
+        "country_name": "India",
+        "default_currency": "INR",
+        "supported_currencies": ["INR"],
+        "tax_name": "GST (18% IGST / CGST+SGST)",
+        "default_tax_rate_pct": 18.0,
+        "contract_framework": "Indian Services Agreement + GST Tax Invoice (SAC 998314)",
+        "tax_id_label": "GSTIN",
+        "daily_hitl_outreach_cap": 25,
+        "lead_routing_seat": "H03",
+        "marketing_seat": "H04",
+    },
+    "AE": {
+        "region_code": "AE",
+        "country_name": "United Arab Emirates",
+        "default_currency": "AED",
+        "supported_currencies": ["AED", "USD"],
+        "tax_name": "UAE VAT (5% Standard Rate)",
+        "default_tax_rate_pct": 5.0,
+        "contract_framework": "UAE Master Services Agreement + VAT Tax Invoice (TRN)",
+        "tax_id_label": "UAE TRN",
+        "daily_hitl_outreach_cap": 15,
+        "lead_routing_seat": "H03",
+        "marketing_seat": "H04",
+    },
+    "US": {
+        "region_code": "US",
+        "country_name": "United States",
+        "default_currency": "USD",
+        "supported_currencies": ["USD"],
+        "tax_name": "US B2B Cross-Border (0% Export / W-8BEN-E)",
+        "default_tax_rate_pct": 0.0,
+        "contract_framework": "US MSA + Statement of Work (SOW) + Form W-8BEN-E / EIN",
+        "tax_id_label": "EIN / W-8BEN-E Ref",
+        "daily_hitl_outreach_cap": 20,
+        "lead_routing_seat": "H03",
+        "marketing_seat": "H04",
+    },
+}
+
+
+def resolve_region_commercial_profile(
+    country: str = "India",
+    region_code: str | None = None,
+    currency: str | None = None,
+    tax_id_ref: str = "",
+) -> dict[str, Any]:
+    c_low = (country or "").strip().lower()
+    if region_code and region_code.upper() in REGION_COMMERCIAL_PROFILES:
+        r_code = region_code.upper()
+    elif any(k in c_low for k in ("uae", "emirates", "dubai", "abu dhabi")):
+        r_code = "AE"
+    elif any(k in c_low for k in ("usa", "united states", "us")):
+        r_code = "US"
+    else:
+        r_code = "IN"
+
+    base = dict(REGION_COMMERCIAL_PROFILES[r_code])
+    chosen_currency = (currency or base["default_currency"]).upper()
+    if chosen_currency not in CURRENCY_TO_INR:
+        chosen_currency = base["default_currency"]
+    # Preserve India default 18% GST vs UAE 5% VAT vs US 0% export unless explicitly international
+    tax_rate = base["default_tax_rate_pct"]
+    if not region_code and r_code == "IN" and c_low not in {"india", ""}:
+        tax_rate = 0.0
+
+    return {
+        **base,
+        "currency": chosen_currency,
+        "fx_to_inr": CURRENCY_TO_INR[chosen_currency],
+        "tax_rate_pct": tax_rate,
+        "tax_id_ref": tax_id_ref.strip() or f"PENDING_{r_code}_TAX_REF",
+    }
 
 
 async def run_sales_to_quotation_pipeline(
@@ -36,6 +115,9 @@ async def run_sales_to_quotation_pipeline(
     monthly_retainer_inr: float = 150000.0,
     discount_pct: float = 0.0,
     requested_by_user_id: str | None = None,
+    region_code: str | None = None,
+    currency: str | None = None,
+    tax_id_ref: str = "",
 ) -> dict[str, Any]:
     """Execute Lead Discovery -> Research -> Qualification -> CRM -> Proposal -> Quotation -> HITL Gate."""
     agents = {
@@ -157,12 +239,18 @@ async def run_sales_to_quotation_pipeline(
     rate_card = await db.scalar(
         select(RateCard).where(RateCard.tenant_id == tenant_id, RateCard.code == "RC-DATA-ENG")
     )
+    region_profile = resolve_region_commercial_profile(
+        country=country,
+        region_code=region_code,
+        currency=currency,
+        tax_id_ref=tax_id_ref,
+    )
     hourly_rate = rate_card.hourly_rate_inr if rate_card else 3000.0
     one_time_fee = round(estimated_hours * hourly_rate, 2)
     if svc and svc.base_price_inr > one_time_fee:
         one_time_fee = svc.base_price_inr
     subtotal = (one_time_fee + monthly_retainer_inr) * (1.0 - max(0.0, min(discount_pct, 50.0)) / 100.0)
-    tax_rate = 18.0 if country.lower() == "india" else 0.0
+    tax_rate = float(region_profile["tax_rate_pct"])
     tax_amount = round(subtotal * (tax_rate / 100.0), 2)
     total_inr = round(subtotal + tax_amount, 2)
     lead.estimated_value_inr = total_inr
@@ -170,13 +258,14 @@ async def run_sales_to_quotation_pipeline(
     proposal = Proposal(
         tenant_id=tenant_id,
         lead_id=lead.id,
-        title=f"{svc.name if svc else service_code} Proposal for {company_name}",
+        title=f"{svc.name if svc else service_code} Proposal for {company_name} ({region_profile['region_code']})",
         summary=(
-            f"Prepared by SAL-011. Scope: {estimated_hours} hrs implementation + "
+            f"Prepared by SAL-011 for {region_profile['country_name']} ({region_profile['currency']} • "
+            f"{region_profile['contract_framework']}). Scope: {estimated_hours} hrs implementation + "
             f"₹{monthly_retainer_inr:,.2f}/mo support retainer."
         ),
         amount_inr=total_inr,
-        currency="INR",
+        currency=region_profile["currency"],
         status="pending_approval",
     )
     db.add(proposal)
@@ -189,7 +278,7 @@ async def run_sales_to_quotation_pipeline(
         lead_id=lead.id,
         proposal_id=proposal.id,
         title=f"Quotation {quote_number} — {company_name}",
-        currency="INR",
+        currency=region_profile["currency"],
         estimated_hours=estimated_hours,
         one_time_fee_inr=one_time_fee,
         monthly_recurring_inr=monthly_retainer_inr,
@@ -202,6 +291,7 @@ async def run_sales_to_quotation_pipeline(
         line_items_json=[
             {"item": svc.name if svc else service_code, "hours": estimated_hours, "hourly_rate_inr": hourly_rate, "amount_inr": one_time_fee},
             {"item": "Monthly Managed Support & AI Retainer", "hours": 0, "amount_inr": monthly_retainer_inr},
+            {"region_profile": region_profile},
         ],
     )
     db.add(quotation)
@@ -216,6 +306,7 @@ async def run_sales_to_quotation_pipeline(
                 "total_inr": total_inr,
                 "tax_amount_inr": tax_amount,
                 "discount_pct": discount_pct,
+                "region_profile": region_profile,
                 "line_items": quotation.line_items_json,
             },
             created_by="SAL-011",
@@ -279,6 +370,7 @@ async def run_sales_to_quotation_pipeline(
         "quotation_id": quotation.id,
         "quote_number": quote_number,
         "total_inr": total_inr,
+        "region_profile": region_profile,
         "approval_id": approval.id,
         "workflow_execution_id": wf_exec.id if wf_exec else None,
         "message": "Quotation and outreach are blocked pending human approval.",
@@ -312,6 +404,28 @@ async def resume_sales_outreach_after_approval(
     )
     lead = await db.get(BusinessLead, quotation.lead_id) if quotation.lead_id else None
     proposal = await db.get(Proposal, quotation.proposal_id) if quotation.proposal_id else None
+    region_profile = resolve_region_commercial_profile(
+        country=lead.country if lead else "India",
+        currency=quotation.currency,
+    )
+    day_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    today_outreach = int(
+        await db.scalar(
+            select(func.count(AuditLog.id)).where(
+                AuditLog.tenant_id == tenant_id,
+                AuditLog.action == "approved_quotation_outreach_executed",
+                AuditLog.created_at >= day_start,
+            )
+        )
+        or 0
+    )
+    cap = int(region_profile["daily_hitl_outreach_cap"])
+    if today_outreach >= cap:
+        raise PermissionError(
+            f"Daily HITL outreach cap ({cap}/day) reached for region {region_profile['region_code']}."
+        )
+
+    smtp_ready = get_integration_configured_map().get("email_smtp", False)
 
     quotation.status = "approved"
     if proposal:
@@ -322,7 +436,8 @@ async def resume_sales_outreach_after_approval(
     outreach_draft = (
         f"Dear {lead.contact_name if lead else 'Client'},\n"
         f"Please find attached Quotation {quotation.quote_number} "
-        f"(Total: ₹{quotation.total_inr:,.2f}) from RKS Global AI Consulting Pvt. Ltd."
+        f"(Total: ₹{quotation.total_inr:,.2f} INR base / Currency: {quotation.currency} | "
+        f"{region_profile['contract_framework']}) from RKS Global AI Consulting Pvt. Ltd."
     )
     followup_task = Task(
         tenant_id=tenant_id,
@@ -338,8 +453,11 @@ async def resume_sales_outreach_after_approval(
     approval.status = "executed"
     approval.execution_result_json = {
         "quotation_id": quotation.id,
+        "region_code": region_profile["region_code"],
         "outreach_draft_prepared_by": sal009.agent_code if sal009 else "SAL-009",
         "followup_task_created": True,
+        "email_smtp_ready": smtp_ready,
+        "external_send_blocked": not smtp_ready,
         "executed_at": datetime.now(timezone.utc).isoformat(),
     }
     if approval.task_id:
@@ -356,7 +474,13 @@ async def resume_sales_outreach_after_approval(
             action="approved_quotation_outreach_executed",
             resource_type="quotation",
             resource_id=quotation.id,
-            metadata_json={"approval_id": approval.id, "quote_number": quotation.quote_number},
+            metadata_json={
+                "approval_id": approval.id,
+                "quote_number": quotation.quote_number,
+                "region_code": region_profile["region_code"],
+                "daily_outreach_used": today_outreach + 1,
+                "daily_outreach_cap": cap,
+            },
         )
     )
     await db.commit()
@@ -364,6 +488,10 @@ async def resume_sales_outreach_after_approval(
         "status": "executed",
         "quotation_id": quotation.id,
         "quote_number": quotation.quote_number,
+        "region_code": region_profile["region_code"],
+        "daily_outreach_used": today_outreach + 1,
+        "daily_outreach_cap": cap,
+        "external_send_blocked": not smtp_ready,
         "outreach_draft": outreach_draft,
         "followup_task_id": followup_task.id,
     }

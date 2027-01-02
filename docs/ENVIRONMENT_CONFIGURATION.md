@@ -16,12 +16,12 @@ Never commit `.env`, `.pem`, `.key`, credentials, or SQLite files to Git.
 | `FRONTEND_URL` / `CORS_ORIGINS` | `http://127.0.0.1:3000,http://localhost:3000` | Set to exact production HTTPS origin (`https://command.rksglobalai.com`) |
 | `JWT_SECRET_KEY` | dev placeholder *(rejected in prod)* | Random `>= 32` chars from AWS Secrets Manager |
 | `CSRF_SECRET_KEY` | dev placeholder *(rejected in prod)* | Random `>= 24` chars from AWS Secrets Manager |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` / `REFRESH_TOKEN_EXPIRE_DAYS` | `60` / `7` | Session TTL policy |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` / `REFRESH_TOKEN_EXPIRE_DAYS` | `480` / `7` | Session TTL policy (`5..1440` min enforced) |
 | `DATABASE_URL` | `sqlite+aiosqlite:///./rks_autonomous_dev.db` | Production: `postgresql+asyncpg://<user>:<pass>@postgres:5432/rks_autonomous` |
 | `SYNC_DATABASE_URL` | `sqlite:///./rks_autonomous_dev.db` | Production: `postgresql+psycopg://<user>:<pass>@postgres:5432/rks_autonomous` |
 | `REDIS_URL` | `""` *(DB queue fallback active)* | Staging/Prod: `redis://redis:6379/0` |
-| `WORKER_CONCURRENCY` | `5` | Clamped safely between `1` and `25` |
-| `MONTHLY_BUDGET_HARD_LIMIT_INR` | `50000` | Absolute ceiling INR `50,000` (`25000`/`35000`/`42500` thresholds + `2500` daily limit) |
+| `WORKER_CONCURRENCY` | `5` | Strictly bounded `1..25` in Pydantic `Settings` |
+| `MONTHLY_BUDGET_HARD_LIMIT_INR` | `50000` | Fail-closed invariants: `warning <= review <= founder_approval <= hard_limit <= 50000` & `daily <= hard_limit` |
 | `GEMINI_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY` | `""` *(unconfigured = deterministic fallback)* | Required only when activating live paid LLM calls |
 | `OLLAMA_BASE_URL` | `""` *(disabled on 7.68 GB dev host)* | Optional self-hosted Ollama URL on `>= 8 GB` host |
 | `N8N_BASE_URL`, `N8N_API_KEY`, `N8N_WEBHOOK_SECRET` | `""` | Existing self-hosted n8n webhook authentication |

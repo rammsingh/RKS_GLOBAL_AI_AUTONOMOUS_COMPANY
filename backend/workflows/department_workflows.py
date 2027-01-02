@@ -296,11 +296,30 @@ async def run_marketing_content_workflow(
     channel: str,
     topic: str,
     skill_code: str = "SKL-MARKETING",
+    region_code: str = "IN",
 ) -> dict[str, Any]:
-    """Workflow #7: MKT-005/006/008 draft content using selected Skill playbook & Campaign, gated by social_publish HITL."""
+    """Workflow #7: MKT-005/006/008 draft content using selected Skill playbook & Campaign, gated by social_publish HITL + regional outreach cap."""
+    from backend.workflows.sales_to_quotation import REGION_COMMERCIAL_PROFILES
+
     mkt006 = await db.scalar(select(Agent).where(Agent.tenant_id == tenant_id, Agent.agent_code == "MKT-006"))
     if not mkt006:
         raise RuntimeError("Marketing agents not seeded.")
+
+    r_prof = REGION_COMMERCIAL_PROFILES.get((region_code or "IN").upper(), REGION_COMMERCIAL_PROFILES["IN"])
+    day_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    today_campaigns = int(
+        await db.scalar(
+            select(func.count(Campaign.id)).where(
+                Campaign.tenant_id == tenant_id,
+                Campaign.created_at >= day_start,
+                Campaign.deleted_at.is_(None),
+            )
+        )
+        or 0
+    )
+    cap = int(r_prof["daily_hitl_outreach_cap"])
+    if today_campaigns >= cap:
+        raise PermissionError(f"Daily marketing HITL outreach cap ({cap}/day) reached for region {r_prof['region_code']}.")
 
     resolved_code = (skill_code or "SKL-MARKETING").upper()
     skill = await db.scalar(
@@ -379,6 +398,14 @@ async def run_marketing_content_workflow(
         "approval_id": approval.id,
         "skill_code": resolved_code,
         "claim_verification": claim_receipt,
+        "region_routing": {
+            "region_code": r_prof["region_code"],
+            "currency": r_prof["default_currency"],
+            "daily_hitl_outreach_cap": cap,
+            "daily_campaigns_used": today_campaigns + 1,
+            "lead_routing_agent": "SAL-002",
+            "marketing_seat": r_prof["marketing_seat"],
+        },
     }
 
 

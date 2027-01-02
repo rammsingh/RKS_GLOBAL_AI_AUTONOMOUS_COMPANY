@@ -384,11 +384,48 @@ export function ModuleContent(p: ModuleProps) {
     return (
       <div className="space-y-6">
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-          <h3 className="text-sm font-semibold text-white">Execute Sales-to-Quotation Pipeline (WF01–WF08 + HITL Gate)</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-white">Execute Sales-to-Quotation Pipeline (WF01–WF08 + HITL Gate)</h3>
+            <span className="text-[11px] text-emerald-300">Region-Aware Profiles: India (INR/GST) • UAE (AED/USD/VAT) • US (USD/MSA-SOW)</span>
+          </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <input value={p.s2qForm.company_name} onChange={(e) => p.setS2qForm({ ...p.s2qForm, company_name: e.target.value })} placeholder="Company Name" className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
             <input value={p.s2qForm.contact_name} onChange={(e) => p.setS2qForm({ ...p.s2qForm, contact_name: e.target.value })} placeholder="Decision Maker" className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
             <input value={p.s2qForm.contact_email} onChange={(e) => p.setS2qForm({ ...p.s2qForm, contact_email: e.target.value })} placeholder="Corporate Email" className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
+            <select
+              value={p.s2qForm.region_code || "IN"}
+              onChange={(e) => {
+                const rc = e.target.value;
+                const map: Record<string, { country: string; currency: string }> = {
+                  IN: { country: "India", currency: "INR" },
+                  AE: { country: "UAE", currency: "AED" },
+                  US: { country: "USA", currency: "USD" },
+                };
+                const cfg = map[rc] || map.IN;
+                p.setS2qForm({ ...p.s2qForm, region_code: rc, country: cfg.country, currency: cfg.currency });
+              }}
+              className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
+            >
+              <option value="IN">India (INR • 18% GST • 25/day HITL cap)</option>
+              <option value="AE">UAE (AED/USD • 5% VAT / TRN • 15/day cap)</option>
+              <option value="US">US (USD • MSA/SOW/W-8BEN-E • 20/day cap)</option>
+            </select>
+            <select
+              value={p.s2qForm.currency || "INR"}
+              onChange={(e) => p.setS2qForm({ ...p.s2qForm, currency: e.target.value })}
+              className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
+            >
+              <option value="INR">Currency: INR</option>
+              <option value="AED">Currency: AED</option>
+              <option value="USD">Currency: USD</option>
+              <option value="GBP">Currency: GBP</option>
+            </select>
+            <input
+              value={p.s2qForm.tax_id_ref || ""}
+              onChange={(e) => p.setS2qForm({ ...p.s2qForm, tax_id_ref: e.target.value })}
+              placeholder="GSTIN / UAE TRN / US MSA-SOW Ref"
+              className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
+            />
           </div>
           <button onClick={() => p.onAction("run_sales_to_quotation")} className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500">
             Run Sales-to-Quotation Pipeline
