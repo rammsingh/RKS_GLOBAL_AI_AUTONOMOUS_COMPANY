@@ -506,9 +506,12 @@ async def create_support_ticket(
     principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
     db: AsyncSession = Depends(get_db),
 ):
-    return await run_support_ticket_workflow(
-        db, principal.tenant_id, requester_name, requester_contact, channel, subject, description
-    )
+    try:
+        return await run_support_ticket_workflow(
+            db, principal.tenant_id, requester_name, requester_contact, channel, subject, description
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
 @router.get("/finance/invoices")
@@ -544,10 +547,16 @@ async def list_invoices(
 async def create_gst_invoice(
     subtotal_inr: float,
     gst_rate_pct: float = 18.0,
+    quotation_id: str | None = None,
     principal: AuthenticatedPrincipal = Depends(require_permission("tasks:create")),
     db: AsyncSession = Depends(get_db),
 ):
-    return await run_invoice_gst_workflow(db, principal.tenant_id, subtotal_inr, gst_rate_pct)
+    try:
+        return await run_invoice_gst_workflow(
+            db, principal.tenant_id, subtotal_inr, gst_rate_pct, quotation_id=quotation_id
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
 @router.post("/finance/invoices/{invoice_id}/verify-and-issue")

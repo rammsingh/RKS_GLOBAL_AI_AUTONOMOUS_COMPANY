@@ -122,7 +122,8 @@ export default function CommandCenterPage() {
   const [ceoObjective, setCeoObjective] = useState("");
   const [s2qForm, setS2qForm] = useState({
     company_name: "Global Fabric Corp",
-    industry: "FinTech",
+    industry: "Enterprise IT & FinTech",
+    service_code: "SVC-MS-FABRIC",
     country: "India",
     region_code: "IN",
     currency: "INR",
@@ -446,7 +447,7 @@ export default function CommandCenterPage() {
             <RksBrandLogo />
             <p className="text-xs font-mono uppercase text-indigo-400">RKS Global AI Consulting Pvt. Ltd.</p>
             <h1 className="text-xl font-bold text-white">RKS AI Automation OS</h1>
-            <p className="text-xs text-slate-400">100 AI Agents • 10 Human Supervisory Seats • INR 50K Hard Cap</p>
+            <p className="text-xs text-slate-400">Enterprise Data, BI, Agentic AI, SaaS &amp; Training • 100 AI Agents • 10 Seats</p>
           </div>
           {errorMsg && <div className="rounded bg-rose-950/70 p-2 text-xs text-rose-300">{errorMsg}</div>}
           {bootstrapMode && (

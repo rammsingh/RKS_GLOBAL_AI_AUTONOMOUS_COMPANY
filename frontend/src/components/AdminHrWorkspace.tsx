@@ -516,7 +516,7 @@ export function AdminHrWorkspace(p: AdmProps) {
                 className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5"
               >
                 <option value="en">English</option>
-                <option value="hi">Hindi (हिन्दी)</option>
+                <option value="hi">Hindi (English Script)</option>
               </select>
               <select
                 value={waForm.tone}

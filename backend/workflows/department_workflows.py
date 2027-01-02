@@ -110,16 +110,33 @@ async def run_support_ticket_workflow(
     subject: str,
     description: str,
 ) -> dict[str, Any]:
-    """WF13: Classify ticket (SUP-005), draft resolution (SUP-006), gate outbound reply via HITL."""
+    """WF13: Classify ticket and draft resolution (SUP-005/SUP-003/SUP-004, or SUP-002 in POC mode), gate outbound reply via HITL."""
     sup005 = await db.scalar(select(Agent).where(Agent.tenant_id == tenant_id, Agent.agent_code == "SUP-005"))
     sup003 = await db.scalar(select(Agent).where(Agent.tenant_id == tenant_id, Agent.agent_code == "SUP-003"))
     sup004 = await db.scalar(select(Agent).where(Agent.tenant_id == tenant_id, Agent.agent_code == "SUP-004"))
-    if not sup005:
+    sup002 = await db.scalar(select(Agent).where(Agent.tenant_id == tenant_id, Agent.agent_code == "SUP-002"))
+    if not sup005 and not sup002:
         raise RuntimeError("Support agents not seeded.")
+
+    routing_agent = (
+        sup005
+        if (sup005 and not sup005.is_paused and sup005.is_active)
+        else (sup002 if (sup002 and not sup002.is_paused and sup002.is_active) else None)
+    )
+    if not routing_agent:
+        raise PermissionError(
+            "Support-ticket routing is paused under POC allowlist (enable POC_ENABLE_SUPPORT_ROUTING=true to activate SUP-002)."
+        )
 
     lower = f"{subject} {description}".lower()
     priority = "high" if any(k in lower for k in ["down", "urgent", "outage", "payment", "error"]) else "medium"
     category = "technical" if any(k in lower for k in ["api", "fabric", "bug", "error", "sql"]) else "general"
+
+    preferred_assignee = (
+        sup003
+        if (channel == "whatsapp" and sup003 and not sup003.is_paused)
+        else (sup004 if (sup004 and not sup004.is_paused) else routing_agent)
+    )
 
     ticket = SupportTicket(
         tenant_id=tenant_id,
@@ -131,7 +148,7 @@ async def run_support_ticket_workflow(
         category=category,
         priority=priority,
         status="pending_approval",
-        assigned_agent_code="SUP-003" if channel == "whatsapp" else "SUP-004",
+        assigned_agent_code=preferred_assignee.agent_code,
     )
     db.add(ticket)
     await db.flush()
@@ -145,28 +162,33 @@ async def run_support_ticket_workflow(
             user_payload=isolate_untrusted_content(f"{subject}\n{description}", source="support_ticket"),
             intelligence_level="standard",
             complexity="low",
-            agent_id=sup005.id,
-            department_id=sup005.department_id,
+            agent_id=routing_agent.id,
+            department_id=routing_agent.department_id,
         ),
     )
     ticket.draft_resolution = res.output_text
 
-    req_agent = sup003 if (channel == "whatsapp" and sup003) else (sup004 or sup005)
     action_cat = "whatsapp_outbound" if channel == "whatsapp" else "external_email"
     approval = await create_approval_request(
         db=db,
         tenant_id=tenant_id,
-        requesting_agent=req_agent,
+        requesting_agent=preferred_assignee,
         requested_action=f"Send {channel} support reply to {requester_name}",
         action_category=action_cat,
         business_reason=f"Support ticket classified ({category}/{priority}); outbound reply requires HITL approval.",
-        supporting_data={"ticket_id": ticket.id, "subject": subject, "draft_reply": ticket.draft_resolution},
+        supporting_data={
+            "ticket_id": ticket.id,
+            "subject": subject,
+            "assigned_agent_code": preferred_assignee.agent_code,
+            "draft_reply": ticket.draft_resolution,
+        },
     )
     await db.commit()
     return {
         "ticket_id": ticket.id,
         "category": category,
         "priority": priority,
+        "assigned_agent_code": preferred_assignee.agent_code,
         "status": ticket.status,
         "approval_id": approval.id,
     }
@@ -177,16 +199,23 @@ async def run_invoice_gst_workflow(
     tenant_id: str,
     subtotal_inr: float,
     gst_rate_pct: float = 18.0,
+    quotation_id: str | None = None,
 ) -> dict[str, Any]:
-    """WF11: FIN-002 / FIN-006 prepare GST invoice draft gated by H08/H01 statutory verification."""
+    """WF11: FIN-002 prepare GST invoice draft gated by H08/H01 statutory verification."""
     fin002 = await db.scalar(select(Agent).where(Agent.tenant_id == tenant_id, Agent.agent_code == "FIN-002"))
-    if not fin002:
-        raise RuntimeError("Finance agents not seeded.")
+    if not fin002 or fin002.is_paused:
+        raise PermissionError("FIN-002 invoice preparation agent is paused or unavailable.")
+    linked_customer_id: str | None = None
+    if quotation_id:
+        quote = await db.get(Quotation, quotation_id)
+        if quote and quote.tenant_id == tenant_id:
+            linked_customer_id = quote.customer_id
     gst_amt = round(subtotal_inr * (gst_rate_pct / 100.0), 2)
     total = round(subtotal_inr + gst_amt, 2)
     inv_no = f"RKS-INV-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
     invoice = Invoice(
         tenant_id=tenant_id,
+        customer_id=linked_customer_id,
         invoice_number=inv_no,
         subtotal_inr=subtotal_inr,
         gst_amount_inr=gst_amt,
@@ -202,13 +231,32 @@ async def run_invoice_gst_workflow(
         requested_action=f"Verify GST & Issue Invoice {inv_no} (₹{total:,.2f})",
         action_category="statutory_filing",
         business_reason="All tax/GST calculations and invoice issuances require authorized human verification.",
-        supporting_data={"invoice_id": invoice.id, "invoice_number": inv_no, "subtotal_inr": subtotal_inr, "gst_amount_inr": gst_amt, "total_inr": total},
+        supporting_data={
+            "invoice_id": invoice.id,
+            "invoice_number": inv_no,
+            "quotation_id": quotation_id,
+            "subtotal_inr": subtotal_inr,
+            "gst_amount_inr": gst_amt,
+            "total_inr": total,
+        },
     )
     invoice.approval_id = approval.id
+    db.add(
+        AuditLog(
+            tenant_id=tenant_id,
+            actor_type="agent",
+            actor_id=fin002.agent_code,
+            action="invoice_draft_prepared",
+            resource_type="invoice",
+            resource_id=invoice.id,
+            metadata_json={"invoice_number": inv_no, "quotation_id": quotation_id, "total_inr": total},
+        )
+    )
     await db.commit()
     return {
         "invoice_id": invoice.id,
         "invoice_number": inv_no,
+        "quotation_id": quotation_id,
         "total_inr": total,
         "status": invoice.status,
         "approval_id": approval.id,

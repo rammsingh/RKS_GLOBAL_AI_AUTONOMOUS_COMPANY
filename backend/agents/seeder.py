@@ -73,6 +73,9 @@ SERVICE_CATALOG_SEED: list[dict[str, Any]] = [
     {"code": "SVC-AI-AUTO", "vertical": "AI Automation", "name": "Multi-Agent & Self-Hosted n8n Business Workflow Automation", "delivery_model": "retainer", "base_price_inr": 150000.0},
     {"code": "SVC-SW-DEV", "vertical": "Software Development", "name": "Full-Stack Enterprise Web Application (Next.js + FastAPI)", "delivery_model": "fixed_price", "base_price_inr": 350000.0},
     {"code": "SVC-AI-CONSULT", "vertical": "AI Consulting", "name": "Enterprise AI Architecture & Strategy Advisory", "delivery_model": "retainer", "base_price_inr": 120000.0},
+    {"code": "SVC-DATA-MIGRATION", "vertical": "Data Engineering", "name": "Azure Data Factory, Databricks/PySpark & ERP/CRM/HRMS Migration", "delivery_model": "fixed_price", "base_price_inr": 320000.0},
+    {"code": "SVC-SAAS-PLATFORM", "vertical": "Software Development", "name": "Multi-Tenant Enterprise SaaS & AI Management Portals", "delivery_model": "fixed_price", "base_price_inr": 500000.0},
+    {"code": "SVC-AI-TRAINING", "vertical": "AI Training & Consulting", "name": "Generative AI & Agentic AI Hands-On Training + Implementation Sprint", "delivery_model": "fixed_price", "base_price_inr": 180000.0},
 ]
 
 RATE_CARDS_SEED: list[dict[str, Any]] = [
@@ -80,6 +83,8 @@ RATE_CARDS_SEED: list[dict[str, Any]] = [
     {"code": "RC-DATA-ENG", "role_title": "Senior Data & Fabric Engineer", "vertical": "Data Engineering", "hourly_rate_inr": 3000.0, "hourly_rate_usd": 42.0, "monthly_retainer_inr": 190000.0},
     {"code": "RC-AI-DEV", "role_title": "AI & Full-Stack Engineer", "vertical": "Enterprise AI", "hourly_rate_inr": 3200.0, "hourly_rate_usd": 45.0, "monthly_retainer_inr": 210000.0},
     {"code": "RC-BI-DEV", "role_title": "Power BI / SSRS Specialist", "vertical": "Business Intelligence", "hourly_rate_inr": 2400.0, "hourly_rate_usd": 34.0, "monthly_retainer_inr": 150000.0},
+    {"code": "RC-SAAS-LEAD", "role_title": "Principal SaaS & Enterprise Portal Architect", "vertical": "Software & SaaS", "hourly_rate_inr": 3800.0, "hourly_rate_usd": 52.0, "monthly_retainer_inr": 240000.0},
+    {"code": "RC-AI-TRAINER", "role_title": "GenAI & Agentic AI Corporate Trainer / Implementation Lead", "vertical": "AI Training & Enablement", "hourly_rate_inr": 4000.0, "hourly_rate_usd": 55.0, "monthly_retainer_inr": 250000.0},
 ]
 
 PRODUCTS_SEED: list[dict[str, Any]] = [
@@ -343,7 +348,7 @@ async def seed_core_organization(db: AsyncSession, tenant_id: str | None = None)
                 )
             )
 
-    # 7. Current Month Budget Policy (INR 50,000 hard limit)
+    # 7. Current Month Budget Policy (synchronized with ENV/Secrets configuration on startup)
     billing_month = datetime.now(timezone.utc).strftime("%Y-%m")
     policy = await db.scalar(
         select(BudgetPolicy).where(
@@ -364,6 +369,12 @@ async def seed_core_organization(db: AsyncSession, tenant_id: str | None = None)
                 emergency_stop_active=False,
             )
         )
+    else:
+        policy.hard_limit_inr = settings.monthly_budget_hard_limit_inr
+        policy.warning_inr = settings.budget_warning_inr
+        policy.review_inr = settings.budget_review_inr
+        policy.founder_approval_inr = settings.budget_founder_approval_inr
+        policy.daily_limit_inr = settings.daily_budget_limit_inr
 
     # 8. System Settings
     for key, val in [

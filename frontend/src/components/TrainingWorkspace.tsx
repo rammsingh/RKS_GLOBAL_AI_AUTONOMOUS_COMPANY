@@ -157,7 +157,7 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
               Official Training Manual — <code className="text-indigo-300">docs/TRAINING_GUIDE.md</code>
             </h3>
             <p className="text-xs text-slate-300">
-              Complete operator handbook covering all 9 Divisions, 26+ modules, workflows, HITL approvals, and the ₹50K hard cap.
+              Complete operator handbook covering all 9 Divisions, 26+ modules, workflows, the 5-agent POC closed loop, HITL approvals, and ENV-configurable budget controls.
             </p>
           </div>
           <div className="flex flex-wrap gap-2 text-xs">
@@ -190,9 +190,9 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
   const tabs: readonly [TrainingTab, string][] = [
     ["quickstart", "1. Platform Quick Start & Step-by-Step"],
     ["workflows", "2. Core Business Workflows"],
-    ["workforce", "3. 100 Agents & Role Hierarchy"],
-    ["governance", "4. Approvals & ₹50K Budget"],
-    ["operations", "5. Local Mode vs AWS"],
+    ["workforce", "3. 100 Agents, POC & Roles"],
+    ["governance", "4. Approvals & Budget Controls"],
+    ["operations", "5. Local, AWS POC & Rollback"],
     ["plan15", "6. Next 15-Day Plan (Always Ahead)"],
   ];
 
@@ -204,7 +204,7 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
             Welcome to RKS AI Automation OS — Interactive Training Guide
           </h3>
           <p className="mt-1 text-slate-300">
-            Learn each business division, run live workflows, and review human approval &amp; ₹50K budget controls.
+            Learn each business division, run the 5-agent POC closed loop, and review HITL approval &amp; ENV-configurable budget controls.
           </p>
         </div>
         <button
@@ -305,8 +305,8 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
               btn: "Open HR Workspace",
             },
             {
-              title: "Workflow D — Corporate Profiles & Bilingual WhatsApp (Corporate Admin)",
-              steps: "1. Open Corporate Admin -> Generate verified company introductions (.md export) -> Draft English/Hindi WhatsApp responses with HITL gate -> Manage extensible Admin task templates.",
+              title: "Workflow D — Corporate Profiles & Regional WhatsApp Comms (Corporate Admin)",
+              steps: "1. Open Corporate Admin -> Generate verified company introductions (.md export) -> Draft English-only or regional-tone WhatsApp templates with HITL gate -> Manage extensible Admin task templates.",
               mod: "adm" as ModuleId,
               btn: "Open Corporate Admin",
             },
@@ -327,6 +327,12 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
               steps: "1. Open Settings (or HR Tab 5) -> 2. Admin/VP/HR assigns User ID + temp password + department profile -> 3. Employee logs in, resets password & explains profile/skills -> 4. Admin/VP/HR promotes or demotes eligible roles with immutable audit logging.",
               mod: "settings" as ModuleId,
               btn: "Open Access & Role Console",
+            },
+            {
+              title: "Workflow H — Minimum Closed-Loop POC Flow (MGT-001 -> SAL-002 -> SAL-006 -> SAL-011 -> FIN-002)",
+              steps: "1. Enable POC_ALLOWLIST_ENABLED=true (.env.staging.poc.example) -> 2. Dispatch objective via MGT-001 -> 3. SAL-002 discovers & SAL-006 scores India/UAE/US lead -> 4. SAL-011 drafts proposal/quotation PDF (HITL H03/H01) -> 5. FIN-002 drafts GST invoice (HITL H08/H01) -> 6. Verify AuditLog, CostLedger & standby adapters.",
+              mod: "executive" as ModuleId,
+              btn: "Open Executive Command",
             },
           ].map((wf) => (
             <div key={wf.title} className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 flex flex-wrap items-center justify-between gap-3">
@@ -360,10 +366,16 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
               <div className="rounded border border-slate-800 bg-slate-950 p-3"><div className="text-lg font-bold text-white">15</div><div className="text-slate-400">Event-Triggered</div></div>
             </div>
           </div>
+          <div className="rounded-xl border border-cyan-800/50 bg-cyan-950/20 p-4 space-y-2">
+            <h4 className="text-sm font-semibold text-cyan-300">AWS Staging Minimum-Agent POC Mode (5 Core + Optional SUP-002)</h4>
+            <p className="text-slate-300">
+              When <code className="text-indigo-300">POC_ALLOWLIST_ENABLED=true</code>, only <strong>MGT-001</strong> (AI CEO), <strong>SAL-002</strong> (Lead Discovery), <strong>SAL-006</strong> (Qualification), <strong>SAL-011</strong> (Proposal/Quotation Draft), and <strong>FIN-002</strong> (Invoice Draft) remain active — plus optional <strong>SUP-002</strong> if <code className="text-indigo-300">POC_ENABLE_SUPPORT_ROUTING=true</code>. The remaining 94–95 agents stay safely paused to isolate logs and control spend.
+            </p>
+          </div>
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
             <h4 className="text-sm font-semibold text-white">10 Human Supervisory Seats (H01–H10)</h4>
             <p className="text-slate-300">
-              Supervisory seats (H01 Founder, H02 AI Ops, H03 Sales, H04 Marketing, H05 Architect, H06 Dev Lead, H07 Data Lead, H08 Finance/Admin, H09 Customer Success, H10 HR/Quality) can be held by 1 to 10 real employees. One person (e.g., Founder H01) can hold multiple seats while hiring gradually.
+              Supervisory seats (H01 Founder, H02 AI Ops, H03 Sales, H04 Marketing, H05 Architect, H06 Dev Lead, H07 Data Lead, H08 Finance/Admin, H09 Customer Success, H10 HR/Quality) can be held by 1 to 10 real employees. Initially, Founder (<strong>H01</strong>) can hold unassigned seats and delegate <strong>H02–H10</strong> progressively as the team scales.
             </p>
             <div className="flex gap-2 pt-1">
               <button onClick={() => onNavigate("workforce")} className="rounded bg-slate-800 px-3 py-1.5 text-white hover:bg-slate-700">Browse 100 Agents</button>
@@ -390,12 +402,11 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
             </button>
           </div>
           <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
-            <h4 className="text-sm font-semibold text-white">Monthly Budget Protection (₹50,000 Hard Cap)</h4>
+            <h4 className="text-sm font-semibold text-white">Configurable Budget Governance &amp; H01 Kill-Switch</h4>
             <ul className="list-disc pl-5 space-y-1 text-slate-300">
-              <li><strong>₹25,000:</strong> Automated Warning Alert</li>
-              <li><strong>₹35,000:</strong> Non-Essential AI Consumption Review</li>
-              <li><strong>₹42,500:</strong> Explicit Founder (H01) Override Required</li>
-              <li><strong>₹50,000:</strong> Absolute Backend Hard Stop (atomic reservation lock prevents parallel workers from overspending)</li>
+              <li><strong>ENV / Secrets Configurable:</strong> Configure <code className="text-indigo-300">MONTHLY_BUDGET_HARD_LIMIT_INR</code> and <code className="text-indigo-300">MONTHLY_AI_API_LIMIT_INR</code> directly via ENV / AWS Secrets Manager (sub-thresholds scale automatically).</li>
+              <li><strong>Spend Alerts + Kill-Switch (<code className="text-indigo-300">BUDGET_HARD_FREEZE_ENABLED=false</code>):</strong> Crossing thresholds emits persistent H01 Spend Alerts, Incidents, and AuditLogs without an unchangeable hard freeze, while H01 <code className="text-indigo-300">/api/v1/system/emergency-stop</code> halts paid AI immediately.</li>
+              <li><strong>Strict Hard-Stop Mode (<code className="text-indigo-300">true</code>):</strong> Enforces atomic <code className="text-indigo-300">SELECT FOR UPDATE</code> + asyncio reservation locks up to the configured cap.</li>
             </ul>
             <button onClick={() => onNavigate("cost")} className="mt-2 rounded bg-slate-800 px-3 py-1.5 text-white hover:bg-slate-700">
               View Budget &amp; Cost Ledger
@@ -405,15 +416,24 @@ export function TrainingWorkspace({ token, mode = "interactive", onNavigate }: T
       )}
 
       {tab === "operations" && (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
-          <h4 className="text-sm font-semibold text-white">Running Locally on Windows vs. Moving to AWS</h4>
-          <p className="text-slate-300">
-            Right now you can run the entire 27-module OS locally at <strong>₹0 cloud cost</strong> using SQLite + in-process queue + deterministic execution. External providers (Gemini, OpenAI, DeepSeek, n8n, WhatsApp, SMTP) remain safely disabled until you add keys to <code className="text-indigo-300">.env</code>.
-          </p>
-          <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] text-slate-300 space-y-1">
-            <div># Start Backend: .\.venv\Scripts\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000</div>
-            <div># Start Frontend: node frontend\.next\standalone\server.js</div>
-            <div># Full Training Reference Doc: docs/TRAINING_GUIDE.md</div>
+        <div className="space-y-4">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+            <h4 className="text-sm font-semibold text-white">Running Locally vs. AWS Staging POC (Pre-Flight &amp; 4-Day Plan)</h4>
+            <p className="text-slate-300">
+              Locally on Windows, all modules run at <strong>₹0 cloud cost</strong> using SQLite + Think–Act–Observe deterministic fallback. For AWS Staging, deploy to an isolated host using <code className="text-indigo-300">.env.staging.poc.example</code> (never touch legacy <code className="text-indigo-300">t3.micro</code> or live n8n), inject secrets from AWS Secrets Manager, and leave SMTP/WhatsApp/n8n keys empty during dry-run so adapters report <code className="text-indigo-300">standby</code>/<code className="text-indigo-300">unconfigured</code>.
+            </p>
+            <div className="grid gap-2 pt-1 md:grid-cols-4">
+              <div className="rounded border border-slate-800 bg-slate-950 p-3"><div className="font-semibold text-cyan-300">Day 1: Setup &amp; Login</div><div className="text-slate-400">Deploy staging, verify /health, /ready, /metrics &amp; onboard seats.</div></div>
+              <div className="rounded border border-slate-800 bg-slate-950 p-3"><div className="font-semibold text-indigo-300">Day 2: Lead Loop</div><div className="text-slate-400">Score 5 global dry-run leads (India/UAE/US commercial profiles).</div></div>
+              <div className="rounded border border-slate-800 bg-slate-950 p-3"><div className="font-semibold text-emerald-300">Day 3: HITL &amp; Billing</div><div className="text-slate-400">Verify 403 blocks, H01/H03/H08 approvals &amp; GST invoice drafts.</div></div>
+              <div className="rounded border border-slate-800 bg-slate-950 p-3"><div className="font-semibold text-amber-300">Day 4: Audit &amp; Sign-Off</div><div className="text-slate-400">Run H01 kill-switch drill, rollback check &amp; Go/No-Go before live keys.</div></div>
+            </div>
+            <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] text-slate-300 space-y-1">
+              <div># Dry-Run Verification: .\.venv\Scripts\python.exe -m pytest tests/test_poc_guardrails.py -v</div>
+              <div># Start Backend: .\.venv\Scripts\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000</div>
+              <div># Start Frontend: node frontend\.next\standalone\server.js</div>
+              <div># Training Manual &amp; Staging Env: docs/TRAINING_GUIDE.md • .env.staging.poc.example</div>
+            </div>
           </div>
         </div>
       )}

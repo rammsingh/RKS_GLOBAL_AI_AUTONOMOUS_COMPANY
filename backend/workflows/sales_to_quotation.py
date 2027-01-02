@@ -25,6 +25,24 @@ from backend.security.prompt_defense import isolate_untrusted_content
 
 CURRENCY_TO_INR: dict[str, float] = {"INR": 1.0, "USD": 85.0, "GBP": 108.0, "AED": 23.15}
 
+SERVICE_PRACTICE_AND_RATE_MAP: dict[str, tuple[str, str]] = {
+    "SVC-DATA-ENG": ("Data Engineering & Modernization", "RC-DATA-ENG"),
+    "SVC-MS-FABRIC": ("Data Engineering & Microsoft Fabric Migration", "RC-DATA-ENG"),
+    "SVC-DATA-MIGRATION": ("Data Migration (ADF, Databricks, PySpark, ERP/CRM/HRMS)", "RC-DATA-ENG"),
+    "SVC-POWERBI-SSRS": ("Business Intelligence & SSRS-to-Power BI Migration", "RC-BI-DEV"),
+    "SVC-ENTERPRISE-AI": ("AI Solutions (Enterprise RAG & Document Intelligence)", "RC-AI-DEV"),
+    "SVC-AI-AUTO": ("Agentic AI & n8n Workflow Automation", "RC-AI-DEV"),
+    "SVC-SW-DEV": ("Custom Software & Enterprise Portal Engineering", "RC-AI-DEV"),
+    "SVC-SAAS-PLATFORM": ("Multi-Tenant Enterprise SaaS Development", "RC-SAAS-LEAD"),
+    "SVC-AI-CONSULT": ("Enterprise AI Architecture & Advisory", "RC-ARCH"),
+    "SVC-AI-TRAINING": ("Hands-On GenAI & Agentic AI Training + Implementation", "RC-AI-TRAINER"),
+    "OFFER-01": ("Enterprise AI Transformation", "RC-ARCH"),
+    "OFFER-02": ("Data Engineering & Fabric Modernization", "RC-DATA-ENG"),
+    "OFFER-03": ("AI Agent Workforce Deployment", "RC-AI-DEV"),
+    "OFFER-04": ("AI Automation Managed Services", "RC-AI-DEV"),
+    "OFFER-05": ("AI Media & Growth Retainers", "RC-AI-DEV"),
+}
+
 REGION_COMMERCIAL_PROFILES: dict[str, dict[str, Any]] = {
     "IN": {
         "region_code": "IN",
@@ -182,7 +200,12 @@ async def run_sales_to_quotation_pipeline(
     db.add(lead)
     await db.flush()
 
-    # Step 2: SAL-003 / SAL-005 Research (sanitize external fields via prompt_defense)
+    # Step 2: Research (use SAL-003 if active, else fall back cleanly to active SAL-006 in POC mode)
+    research_agent = (
+        agents["SAL-003"]
+        if ("SAL-003" in agents and not agents["SAL-003"].is_paused)
+        else agents.get("SAL-006") or agents["SAL-002"]
+    )
     safe_company_context = isolate_untrusted_content(
         f"Company={company_name}, Industry={industry}, Country={country}, Contact={contact_name}",
         source="prospect_profile",
@@ -196,49 +219,70 @@ async def run_sales_to_quotation_pipeline(
             user_payload=safe_company_context,
             intelligence_level="standard",
             complexity="low",
-            agent_id=agents["SAL-003"].id,
-            department_id=agents["SAL-003"].department_id,
+            agent_id=research_agent.id,
+            department_id=research_agent.department_id,
         ),
     )
     lead.research_notes_json = {
         "research_summary": research_res.output_text,
+        "research_agent_code": research_agent.agent_code,
         "mx_domain": contact_email.split("@")[-1] if "@" in contact_email else "",
         "mx_syntax_valid": "@" in contact_email and "." in contact_email,
     }
     lead.qualification_status = "researched"
 
-    # Step 3: SAL-006 / SAL-007 Deterministic Qualification & ICP Scoring + SAL-008 CRM Sync
+    # Step 3: SAL-006 Deterministic Qualification & ICP Scoring + CRM handoff
     score = 65
     if country.lower() in {"india", "usa", "uk", "united states", "united kingdom", "uae"}:
         score += 15
-    if any(k in industry.lower() for k in ["tech", "fin", "health", "retail", "saas", "manufact"]):
+    ind_low = industry.lower()
+    if any(
+        k in ind_low
+        for k in [
+            "tech", "it", "software", "consult", "fin", "bank", "insur",
+            "health", "pharma", "retail", "ecom", "saas", "manufact",
+            "logis", "edtech", "fabric", "data", "ai",
+        ]
+    ):
         score += 10
     if lead.research_notes_json.get("mx_syntax_valid"):
         score += 10
     lead.icp_score = min(100, score)
     lead.qualification_status = "qualified" if lead.icp_score >= 70 else "disqualified"
 
-    # Handoff message SAL-008 -> SAL-011
+    handoff_agent = (
+        agents["SAL-008"]
+        if ("SAL-008" in agents and not agents["SAL-008"].is_paused)
+        else agents.get("SAL-006") or agents["SAL-002"]
+    )
+    # Handoff message -> SAL-011
     db.add(
         AgentMessage(
             tenant_id=tenant_id,
             task_id=parent_task.id,
-            from_agent_id=agents["SAL-008"].id,
+            from_agent_id=handoff_agent.id,
             to_agent_id=agents["SAL-011"].id,
             message_type="qualified_lead_handoff",
-            payload_json={"lead_id": lead.id, "icp_score": lead.icp_score},
+            payload_json={"lead_id": lead.id, "icp_score": lead.icp_score, "from_agent": handoff_agent.agent_code},
         )
     )
 
-    # Step 4: SAL-011 Proposal & Quotation Generation using real DB ServiceCatalog + RateCard
+    # Step 4: SAL-011 Proposal & Quotation Generation using real DB ServiceCatalog + matching RateCard
+    practice_area, target_rc_code = SERVICE_PRACTICE_AND_RATE_MAP.get(
+        service_code, ("Enterprise Data, BI & AI Solutions", "RC-DATA-ENG")
+    )
     svc = await db.scalar(
         select(ServiceCatalogItem).where(
             ServiceCatalogItem.tenant_id == tenant_id, ServiceCatalogItem.code == service_code
         )
     )
     rate_card = await db.scalar(
-        select(RateCard).where(RateCard.tenant_id == tenant_id, RateCard.code == "RC-DATA-ENG")
+        select(RateCard).where(RateCard.tenant_id == tenant_id, RateCard.code == target_rc_code)
     )
+    if not rate_card:
+        rate_card = await db.scalar(
+            select(RateCard).where(RateCard.tenant_id == tenant_id, RateCard.code == "RC-DATA-ENG")
+        )
     region_profile = resolve_region_commercial_profile(
         country=country,
         region_code=region_code,
@@ -260,7 +304,7 @@ async def run_sales_to_quotation_pipeline(
         lead_id=lead.id,
         title=f"{svc.name if svc else service_code} Proposal for {company_name} ({region_profile['region_code']})",
         summary=(
-            f"Prepared by SAL-011 for {region_profile['country_name']} ({region_profile['currency']} • "
+            f"Practice: {practice_area}. Prepared by SAL-011 for {region_profile['country_name']} ({region_profile['currency']} • "
             f"{region_profile['contract_framework']}). Scope: {estimated_hours} hrs implementation + "
             f"₹{monthly_retainer_inr:,.2f}/mo support retainer."
         ),
@@ -369,6 +413,9 @@ async def run_sales_to_quotation_pipeline(
         "proposal_id": proposal.id,
         "quotation_id": quotation.id,
         "quote_number": quote_number,
+        "service_code": service_code,
+        "practice_area": practice_area,
+        "rate_card_code": rate_card.code if rate_card else "RC-DATA-ENG",
         "total_inr": total_inr,
         "region_profile": region_profile,
         "approval_id": approval.id,
@@ -402,6 +449,11 @@ async def resume_sales_outreach_after_approval(
     sal010 = await db.scalar(
         select(Agent).where(Agent.tenant_id == tenant_id, Agent.agent_code == "SAL-010")
     )
+    sal011 = await db.scalar(
+        select(Agent).where(Agent.tenant_id == tenant_id, Agent.agent_code == "SAL-011")
+    )
+    outreach_agent = sal009 if (sal009 and not sal009.is_paused) else (sal011 or sal009)
+    followup_agent = sal010 if (sal010 and not sal010.is_paused) else (sal011 or sal010)
     lead = await db.get(BusinessLead, quotation.lead_id) if quotation.lead_id else None
     proposal = await db.get(Proposal, quotation.proposal_id) if quotation.proposal_id else None
     region_profile = resolve_region_commercial_profile(
@@ -442,7 +494,7 @@ async def resume_sales_outreach_after_approval(
     followup_task = Task(
         tenant_id=tenant_id,
         idempotency_key=f"followup-{quotation.id}",
-        department_id=sal010.department_id if sal010 else None,
+        department_id=followup_agent.department_id if followup_agent else None,
         title=f"Follow-up on Quotation {quotation.quote_number}",
         objective=f"Schedule T+3 business day follow-up for {lead.company_name if lead else quotation.title}",
         category="sales_followup",
@@ -450,11 +502,12 @@ async def resume_sales_outreach_after_approval(
     )
     db.add(followup_task)
 
+    outreach_actor_code = outreach_agent.agent_code if outreach_agent else "SAL-011"
     approval.status = "executed"
     approval.execution_result_json = {
         "quotation_id": quotation.id,
         "region_code": region_profile["region_code"],
-        "outreach_draft_prepared_by": sal009.agent_code if sal009 else "SAL-009",
+        "outreach_draft_prepared_by": outreach_actor_code,
         "followup_task_created": True,
         "email_smtp_ready": smtp_ready,
         "external_send_blocked": not smtp_ready,
@@ -470,7 +523,7 @@ async def resume_sales_outreach_after_approval(
         AuditLog(
             tenant_id=tenant_id,
             actor_type="agent",
-            actor_id="SAL-009",
+            actor_id=outreach_actor_code,
             action="approved_quotation_outreach_executed",
             resource_type="quotation",
             resource_id=quotation.id,

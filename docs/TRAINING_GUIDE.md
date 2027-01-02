@@ -1,8 +1,14 @@
 # User & Operator Training Guide — RKS AI Automation OS
 
 **Audience:** Founder / Admin (`H01`), Vice Presidents (`VP`), HR Managers (`H10`), Department Leads (`H02`–`H09`), Delivery Specialists, and Onboarding Freshers  
-**Company:** RKS Global AI Consulting Pvt. Ltd.  
-**Platform:** RKS AI Automation OS (`100` Specialized AI Agents • `10` Supervisory Seats • `INR 50,000` Monthly Safety Ceiling)
+**Company:** RKS Global AI Consulting Pvt. Ltd. *(MNC Enterprise IT Services + GenAI/Agentic AI Training & Implementation)*  
+**Core Business Niches:**
+1. **Data Engineering & Modernization** *(Microsoft Fabric, Azure Data Factory, Databricks & PySpark, SQL Server, ETL/ELT, ERP/CRM/HRMS integration)*
+2. **Business Intelligence & Analytics** *(Power BI dashboards, SSRS-to-Power BI migration, enterprise KPI reporting)*
+3. **AI Solutions & Automation** *(Enterprise chatbots & private RAG, document intelligence, n8n workflows & AI agents)*
+4. **Custom Software & SaaS Development** *(Enterprise portals, multi-tenant SaaS platforms, AI business systems)*
+5. **Hands-On GenAI & Agentic AI Training + Implementation** *(For business owners, startup founders, IT professionals & corporate teams)*  
+**Platform:** RKS AI Automation OS (`100` Specialized AI Agents • `10` Supervisory Seats • ENV/Secrets Configurable Budget Governance + `H01` Kill-Switch)
 
 ---
 
@@ -78,21 +84,44 @@ Every employee receives their own login credential and workspace profile aligned
 
 ---
 
-## 5. Core End-to-End Business Workflows (Step-by-Step)
+## 5. Core End-to-End Business Workflows & AWS Staging POC Closed Loop (Step-by-Step)
+
+### 4-Layer Operating Stack & Closed-Loop Architecture
+1. **Layer 1 — Command Center UI (`Next.js :3000`):** Dashboard, CRM, Proposals, Quotations (`%PDF-1.4`), Approval Inbox, Finance & GST, HR Workspace, and Training.
+2. **Layer 2 — FastAPI Control Plane (`:8000`):** JWT authentication, `Admin → VP → HR` RBAC hierarchy, tenant isolation, and `403` backend HITL enforcement.
+3. **Layer 3 — Orchestration & AI Agents (`LangGraph`):** Bounded **Think–Act–Observe** loops with deterministic fallback routing (`₹0.00` offline safe).
+4. **Layer 4 — Database, Audit & Cost Ledger:** PostgreSQL `pgvector` (or SQLite in local dev), Redis queue (with DB fallback), immutable `AuditLog`, and atomic `CostLedger`.
+
+### Minimum Closed-Loop POC Agents (`POC_ALLOWLIST_ENABLED=true`)
+Instead of running all `100` agents continuously (no fixed 50-agent requirement), AWS Staging starts cleanly with the **5 core closed-loop agents** while all other agents stay paused:
+- **`MGT-001` (AI CEO):** Decomposes missions and orchestrates active POC agents.
+- **`SAL-002` (Lead Discovery):** Discovers and registers global ICP prospects (India `INR`, UAE `AED/USD`, US `USD`).
+- **`SAL-006` (Qualification):** Evaluates prospect fit and computes ICP score (`>= 70` qualified).
+- **`SAL-011` (Proposal & Quotation Draft):** Drafts proposals and commercial quotations (`%PDF-1.4`), gated by **HITL Approval (`H03` Sales / `H01` Founder)** before external dispatch.
+- **`FIN-002` (Invoice Preparation):** Generates draft GST/tax invoices linked to quotations, gated by **HITL Verification (`H08` Finance / `H01` Founder)** before issuance.
+- **Optional 6th Agent — `SUP-002` (Customer Query Agent):** Activate ONLY if support-ticket routing is enabled (`POC_ENABLE_SUPPORT_ROUTING=true`). Remaining **`94–95` agents stay paused** to isolate logs and control spend.
 
 ### Workflow A — Marketing First → Lead CRM → Proposal → Quotation PDF → Client Onboarding
 1. **Division 2 → `1. Marketing & Demand Gen`:** Run the **₹0 Deterministic SEO/AEO Site Audit** (`rksglobal.co.in`), select a marketing skill framework, generate a multi-shot **RKS AI Media Studio 2.0** storyboard, or submit a campaign draft (held in Approval Inbox until approved).
-2. **Division 2 → `2. Sales & Lead CRM`:** Enter Prospect Company, Contact Name & Corporate Email and click **Run Sales-to-Quotation Pipeline (`WF01`–`WF08`)**.
-3. **Division 2 → `4. Quotations & Commercials`:** Review `INR / USD / GBP` breakdown, download branded **Quotation PDF**, approve the commercial quote in **Division 1 → `2. Approval Inbox`**, and then click **Execute Approved Outreach**.
+2. **Division 2 → `2. Sales & Lead CRM`:** Enter Prospect Company, Contact Name & Corporate Email and click **Run Sales-to-Quotation Pipeline (`WF01`–`WF08`)** using region-aware commercial profiles (India GST `18%`, UAE VAT `5%` / TRN, US `USD` / W-8BEN-E).
+3. **Division 2 → `4. Quotations & Commercials`:** Review commercial breakdown, download branded **Quotation PDF**, approve the commercial quote in **Division 1 → `2. Approval Inbox` (`H03`/`H01`)**, and then click **Execute Approved Outreach** *(note: unconfigured SMTP/WhatsApp stays in `standby`/`unconfigured` mode and never simulates external sends)*.
 4. Once won, click **Onboard Client (`WF09`)** on the lead card to create Customer, Delivery Project (`DEV`/`DAT`), and Welcome Ticket automatically.
 
-### Workflow B — Delivery, Peer Training (`1:10 → 1:100`) & FinOps Governance
+### Workflow B — Delivery, Peer Training, FinOps Governance & Hiring-to-Onboarding
 1. **Division 1 → `1. Executive Dashboard`:**
    - Dispatch natural-language business goals to **AI CEO (`MGT-001`)**.
    - Use **Dynamic Startup Scaling Model** & **Autonomous Agent-to-Agent Peer Training Engine** (`Run Peer-Training Cycle`) so Director agents upgrade trainee cohorts safely at `₹0.00` deterministic cost while preserving tool allowlists and HITL gates.
 2. **Division 3 (`Delivery & Engineering`):** Track Software (`DEV`) and Data/Fabric/BI (`DAT`) delivery milestones (`WF10`) and run `WF01`–`WF15` workflows.
-3. **Division 4 (`Client Support & Service`):** Upload `.pdf / .docx / .txt / .md` files safely into **Enterprise Knowledge Base** (secret-redacted + prompt-injection isolated) and triage support tickets (`WF13`).
-4. **Division 5 (`Finance, Billing & GST`):** Prepare GST invoice drafts (`FIN-002`), trigger AR Payment Follow-ups (`WF12`), track `GSTR-1 / 3B / 9` deadlines with human ARN confirmation *(never auto-submits GST returns)*, and monitor the **`₹50,000` atomic monthly ceiling**.
+3. **Division 4 (`Client Support & Service`):** Upload `.pdf / .docx / .txt / .md` files safely into **Enterprise Knowledge Base** (secret-redacted + prompt-injection isolated) and triage support tickets (`WF13`, via `SUP-002` when enabled in POC).
+4. **Division 5 (`Finance, Billing & GST`):** Prepare GST invoice drafts (`FIN-002`), trigger AR Payment Follow-ups (`WF12`), verify `GSTR-1 / 3B / 9` deadlines with human ARN confirmation *(never auto-submits GST returns)*, and review immutable `AuditLog` + `CostLedger` entries.
+5. **Division 6 (`Hiring → Scorecard → Panel Decision → Offer → Onboarding`):** Capture structured Interview Scorecards, require **HITL Human Panel Approval (`403` blocked until approved)**, issue Versioned Offer Letters (`H10`/`H01`), and onboard directly into employee login accounts.
+
+### AWS Staging Pre-Flight Checklist & 4-Day POC Execution Plan
+- **Pre-Flight Checklist:** Keep existing `t3.micro` and live n8n untouched; use an isolated staging host with `.env.staging.poc.example`; inject `JWT_SECRET_KEY`, `CSRF_SECRET_KEY`, PostgreSQL, Redis, and budget limits via ENV / AWS Secrets Manager; set `POC_ALLOWLIST_ENABLED=true`; leave SMTP/WhatsApp/`n8n`/Media Studio keys empty during dry-run (`standby` / `unconfigured`); verify `/health`, `/ready`, `/metrics`, and `H01` emergency stop return `200 OK`.
+- **Day 1 — Setup & Login:** Deploy isolated staging stack and onboard team seats (`H01` holds unassigned seats initially and delegates `H02–H10` progressively).
+- **Day 2 — Dry-Run Lead Loop:** Run 5 global test leads across India, UAE, and US commercial profiles using deterministic fallback first.
+- **Day 3 — HITL & Draft Billing:** Verify `403` blocks before approval on quotations/outreach, `FIN-002` GST invoice drafts, and `CostLedger` / `AuditLog` entries.
+- **Day 4 — Audit, Kill-Switch & Sign-Off:** Run the `H01` emergency-stop drill, verify 2-minute rollback readiness (Git tag + PostgreSQL backup), and unlock live LLM API keys only after Day 4 Founder sign-off.
 
 ---
 
@@ -113,5 +142,5 @@ Always maintain this **rolling 15-day operating cadence** anchored from **Tomorr
 ## 7. Non-Negotiable Security & Operating Guardrails
 
 1. **Zero Bypass on Human Approvals:** External emails, WhatsApp outbound messages, social publishing, proposals, quotations, discounts, contracts, GST filings, JD publishing, offer letters, product MVP launch spend, and production deployments require explicit human sign-off (`403` enforced in backend).
-2. **Atomic Monthly Budget Ceiling (`₹50,000`):** `₹25K` Warning → `₹35K` Non-essential restriction → `₹42.5K` Founder override required → `₹50K` Absolute hard stop (`SELECT FOR UPDATE` + asyncio lock).
+2. **ENV/Secrets Configurable Monthly Budget Controls + Kill-Switch:** Monthly limits (`MONTHLY_BUDGET_HARD_LIMIT_INR`, `MONTHLY_AI_API_LIMIT_INR`, warning/review/approval tiers, and daily caps) are configurable via ENV / AWS Secrets Manager rather than an unchangeable hard freeze (`BUDGET_HARD_FREEZE_ENABLED=false` emits `H01` Spend Alerts, `Incident`, and `AuditLog` events while `POST /api/v1/system/emergency-stop` halts paid AI execution immediately; setting `true` enforces strict atomic hard blocking).
 3. **Excluded Separate Projects:** `Real Estate AI Agent-2`, `TelegramView`, and `Telegram` remain strictly excluded and unmodified. **RKS AI Media Studio 2.0** remains independent and is called only via REST API adapter.

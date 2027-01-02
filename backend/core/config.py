@@ -41,14 +41,18 @@ class Settings(BaseSettings):
     worker_concurrency: int = Field(default=5, ge=1, le=25)
     poc_allowlist_enabled: bool = False
     poc_allowed_agents: str = "MGT-001,SAL-002,SAL-006,SAL-011,FIN-002"
+    poc_enable_support_routing: bool = False
 
-    # Hard Budget Governance (INR)
-    monthly_budget_target_inr: float = Field(default=40000.0, ge=1000.0, le=50000.0)
-    monthly_budget_hard_limit_inr: float = Field(default=50000.0, ge=25000.0, le=50000.0)
-    budget_warning_inr: float = Field(default=25000.0, ge=1000.0, le=50000.0)
-    budget_review_inr: float = Field(default=35000.0, ge=1000.0, le=50000.0)
-    budget_founder_approval_inr: float = Field(default=42500.0, ge=1000.0, le=50000.0)
-    daily_budget_limit_inr: float = Field(default=2500.0, ge=100.0, le=50000.0)
+    # Configurable Budget Governance (INR — ENV / AWS Secrets Manager overridable)
+    monthly_budget_target_inr: float = Field(default=40000.0, ge=500.0, le=10000000.0)
+    monthly_budget_hard_limit_inr: float = Field(default=50000.0, ge=500.0, le=10000000.0)
+    monthly_ai_api_limit_inr: float = Field(default=20000.0, ge=100.0, le=10000000.0)
+    budget_warning_inr: float = Field(default=25000.0, ge=100.0, le=10000000.0)
+    budget_review_inr: float = Field(default=35000.0, ge=100.0, le=10000000.0)
+    budget_founder_approval_inr: float = Field(default=42500.0, ge=100.0, le=10000000.0)
+    daily_budget_limit_inr: float = Field(default=2500.0, ge=50.0, le=10000000.0)
+    budget_allow_limit_override: bool = False
+    budget_hard_freeze_enabled: bool = True
 
     # AI Model Providers
     gemini_api_key: str = ""
@@ -98,7 +102,10 @@ class Settings(BaseSettings):
 
     @property
     def poc_allowed_agent_set(self) -> set[str]:
-        return {code.strip().upper() for code in self.poc_allowed_agents.split(",") if code.strip()}
+        allowed = {code.strip().upper() for code in self.poc_allowed_agents.split(",") if code.strip()}
+        if self.poc_enable_support_routing:
+            allowed.add("SUP-002")
+        return allowed
 
     @property
     def is_postgres(self) -> bool:
@@ -106,15 +113,29 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _enforce_fail_closed_invariants(self) -> "Settings":
+        if not self.budget_allow_limit_override and self.monthly_budget_hard_limit_inr > 50000.0:
+            raise ValueError(
+                "monthly_budget_hard_limit_inr > 50000 requires BUDGET_ALLOW_LIMIT_OVERRIDE=true via ENV/Secrets."
+            )
+        # Auto-scale unset sub-thresholds proportionally when only hard limit is customized via ENV
+        if "monthly_budget_hard_limit_inr" in self.model_fields_set:
+            if "budget_warning_inr" not in self.model_fields_set and self.budget_warning_inr > self.monthly_budget_hard_limit_inr * 0.5:
+                self.budget_warning_inr = round(self.monthly_budget_hard_limit_inr * 0.50, 2)
+            if "budget_review_inr" not in self.model_fields_set and self.budget_review_inr > self.monthly_budget_hard_limit_inr * 0.7:
+                self.budget_review_inr = round(self.monthly_budget_hard_limit_inr * 0.70, 2)
+            if "budget_founder_approval_inr" not in self.model_fields_set and self.budget_founder_approval_inr > self.monthly_budget_hard_limit_inr * 0.85:
+                self.budget_founder_approval_inr = round(self.monthly_budget_hard_limit_inr * 0.85, 2)
+            if "daily_budget_limit_inr" not in self.model_fields_set and self.daily_budget_limit_inr > self.monthly_budget_hard_limit_inr:
+                self.daily_budget_limit_inr = round(self.monthly_budget_hard_limit_inr * 0.20, 2)
+
         if not (
             self.budget_warning_inr
             <= self.budget_review_inr
             <= self.budget_founder_approval_inr
             <= self.monthly_budget_hard_limit_inr
-            <= 50000.0
         ):
             raise ValueError(
-                "Invalid INR budget hierarchy: require warning <= review <= founder_approval <= hard_limit <= 50000."
+                "Invalid INR budget hierarchy: require warning <= review <= founder_approval <= hard_limit."
             )
         if self.daily_budget_limit_inr > self.monthly_budget_hard_limit_inr:
             raise ValueError("daily_budget_limit_inr cannot exceed monthly_budget_hard_limit_inr.")

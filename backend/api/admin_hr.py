@@ -38,14 +38,20 @@ router = APIRouter(prefix="/api/v1/adm", tags=["Admin, HR & Corporate Affairs (A
 _VERIFIED_COMPANY_FACTS = {
     "legal_name": "RKS Global AI Consulting Pvt. Ltd.",
     "founder_ceo": "Ramakant Singh",
+    "headline": "Enterprise Data Engineering, Business Intelligence, AI Automation & Hands-On GenAI/Agentic Training",
+    "founder_positioning": (
+        "Helping business owners, startup founders, IT professionals, and corporate teams learn and implement "
+        "Generative AI and Agentic AI to automate business processes, build intelligent AI agents, improve "
+        "productivity, and create new business opportunities through practical, hands-on training and implementation."
+    ),
     "core_services": [
-        "AI Automation & Multi-Agent Systems",
-        "Enterprise AI & Private RAG",
-        "Data Engineering (SQL, SSIS, ETL/ELT)",
-        "Microsoft Fabric & Power BI / SSRS Migration",
-        "Full-Stack Software Development & AI Consulting",
+        "Data Engineering & Modernization (Microsoft Fabric, Azure Data Factory, Databricks & PySpark, SQL Server, ETL/ELT & Data Warehouses, ERP/CRM/HRMS Integration)",
+        "Business Intelligence & Analytics (Power BI Dashboards, SSRS-to-Power BI Migration, Enterprise Reporting Automation & KPI Analytics)",
+        "AI Solutions & Automation (Enterprise AI Chatbots & RAG, Document Intelligence, n8n Workflow Automation & Intelligent AI Agents)",
+        "Custom Software & SaaS Development (Business Applications, Enterprise Portals, Multi-Tenant SaaS & AI-Powered Management Solutions)",
+        "Practical Generative & Agentic AI Training & Implementation (For Business Owners, Startup Founders, IT Professionals & Corporate Teams)",
     ],
-    "target_market": "Global (India, USA, UK & International Enterprise Services)",
+    "target_market": "Global (India, UAE, USA, UK & International Enterprise Services)",
 }
 
 
@@ -468,8 +474,8 @@ async def generate_whatsapp_response(
     )
     if body.language == "hi":
         msg_text = (
-            f"नमस्ते, RKS Global AI Consulting Pvt. Ltd. की ओर से ({body.tone} संवाद): "
-            f"{body.context.strip()} — कृपया अपनी सुविधा के अनुसार उत्तर दें।"
+            f"Namaste from RKS Global AI Consulting Pvt. Ltd. ({body.tone} | {body.audience}): "
+            f"{body.context.strip()} Please share a convenient time to respond."
         )
     else:
         msg_text = (

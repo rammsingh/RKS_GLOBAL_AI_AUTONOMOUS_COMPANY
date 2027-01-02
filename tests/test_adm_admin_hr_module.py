@@ -96,22 +96,22 @@ async def test_adm_admin_hr_module_end_to_end(isolated_db):
             assert ver.status_code == 200
             assert ver.json()["status"] == "verified_filed"
 
-            # C. WhatsApp Response Writer (Hindi + English + HITL Gate)
+            # C. WhatsApp Response Writer (English-only & Regional Tone + HITL Gate)
             wa = await client.post(
                 "/api/v1/adm/whatsapp",
                 headers=h01,
                 json={
-                    "name": "Hindi Partner Greeting",
+                    "name": "Partner Greeting",
                     "audience": "partner",
                     "language": "hi",
                     "tone": "polite",
-                    "context": "कल की मीटिंग के लिए धन्यवाद",
+                    "context": "Thank you for yesterday's strategy meeting",
                 },
             )
             assert wa.status_code == 201
             wid = wa.json()["id"]
             w_app_id = wa.json()["approval_id"]
-            assert "नमस्ते" in wa.json()["template_body"]
+            assert "Namaste from RKS Global AI Consulting Pvt. Ltd." in wa.json()["template_body"]
 
             assert (
                 await client.post(f"/api/v1/adm/whatsapp/{wid}/execute-send", params={"approval_id": w_app_id}, headers=h01)

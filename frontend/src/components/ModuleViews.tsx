@@ -390,6 +390,30 @@ export function ModuleContent(p: ModuleProps) {
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <input value={p.s2qForm.company_name} onChange={(e) => p.setS2qForm({ ...p.s2qForm, company_name: e.target.value })} placeholder="Company Name" className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
+            <input value={p.s2qForm.industry || ""} onChange={(e) => p.setS2qForm({ ...p.s2qForm, industry: e.target.value })} placeholder="Industry (e.g. IT, BFSI, SaaS, Retail)" className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
+            <select
+              value={p.s2qForm.service_code || "SVC-MS-FABRIC"}
+              onChange={(e) => p.setS2qForm({ ...p.s2qForm, service_code: e.target.value })}
+              className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
+            >
+              {(p.catalog.services || []).length > 0 ? (
+                p.catalog.services.map((sv) => (
+                  <option key={sv.code} value={sv.code}>
+                    {sv.code}: {sv.name}
+                  </option>
+                ))
+              ) : (
+                <>
+                  <option value="SVC-MS-FABRIC">SVC-MS-FABRIC: Microsoft Fabric Migration</option>
+                  <option value="SVC-DATA-MIGRATION">SVC-DATA-MIGRATION: ADF, Databricks &amp; ERP/CRM Migration</option>
+                  <option value="SVC-POWERBI-SSRS">SVC-POWERBI-SSRS: Power BI &amp; SSRS Migration</option>
+                  <option value="SVC-ENTERPRISE-AI">SVC-ENTERPRISE-AI: Enterprise AI Chatbots &amp; RAG</option>
+                  <option value="SVC-AI-AUTO">SVC-AI-AUTO: n8n Workflow &amp; AI Agents</option>
+                  <option value="SVC-SAAS-PLATFORM">SVC-SAAS-PLATFORM: Custom Multi-Tenant SaaS</option>
+                  <option value="SVC-AI-TRAINING">SVC-AI-TRAINING: GenAI &amp; Agentic AI Training + Sprint</option>
+                </>
+              )}
+            </select>
             <input value={p.s2qForm.contact_name} onChange={(e) => p.setS2qForm({ ...p.s2qForm, contact_name: e.target.value })} placeholder="Decision Maker" className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
             <input value={p.s2qForm.contact_email} onChange={(e) => p.setS2qForm({ ...p.s2qForm, contact_email: e.target.value })} placeholder="Corporate Email" className="rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
             <select

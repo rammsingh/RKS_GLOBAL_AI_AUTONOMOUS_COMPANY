@@ -1,6 +1,7 @@
 """Central AI CEO (MGT-001) stateful orchestrator built on LangGraph."""
 
 from datetime import datetime, timezone
+import re
 from typing import Any, TypedDict
 import uuid
 
@@ -59,7 +60,10 @@ def _classify_node(state: CeoPlanState) -> CeoPlanState:
             "intelligence_level": "standard",
             "planned_agent_codes": ["SUP-005", "SUP-002", "SUP-006"],
         }
-    if any(k in text for k in ["fabric", "power bi", "sql", "etl", "data", "ssrs"]):
+    if re.search(
+        r"\b(?:fabric|power bi|sql|etl|data|ssrs|databricks|adf|pyspark|migration|warehouse|erp|hrms)\b",
+        text,
+    ):
         return {
             **state,
             "category": "data_bi",
@@ -67,7 +71,10 @@ def _classify_node(state: CeoPlanState) -> CeoPlanState:
             "intelligence_level": "reasoning",
             "planned_agent_codes": ["DAT-001", "DAT-004", "DAT-005"],
         }
-    if any(k in text for k in ["code", "api", "app", "deploy", "software", "bug"]):
+    if re.search(
+        r"\b(?:code|api|app|application|deploy|deployment|software|bug|saas|portal|multi-tenant|chatbot|rag|n8n|agentic|genai)\b",
+        text,
+    ):
         return {
             **state,
             "category": "software_dev",

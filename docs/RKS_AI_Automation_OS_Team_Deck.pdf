@@ -1,0 +1,556 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R] /Count 12 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 1223 >>
+stream
+0.047 0.078 0.153 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 11.0 Tf 0.220 0.741 0.973 rg 1 0 0 1 64.00 411.00 Tm (TEAM TRAINING & AWS STAGING POC BRIEFING) Tj ET
+BT /F2 38.0 Tf 0.973 0.980 0.988 rg 1 0 0 1 64.00 360.00 Tm (RKS AI Automation OS) Tj ET
+BT /F2 16.5 Tf 0.176 0.831 0.749 rg 1 0 0 1 64.00 329.50 Tm (Project Architecture, Closed-Loop POC & Our Next Move) Tj ET
+0.055 0.647 0.914 rg 64.00 308.50 58.00 3.50 re f
+BT /F1 13.0 Tf 0.796 0.835 0.882 rg 1 0 0 1 64.00 275.00 Tm (End-to-end briefing for the RKS team covering our MNC IT & AI niche \(Data) Tj ET
+BT /F1 13.0 Tf 0.796 0.835 0.882 rg 1 0 0 1 64.00 255.00 Tm (Engineering/Migration, BI & Power BI, Agentic AI & RAG, Custom SaaS & Hands-On) Tj ET
+BT /F1 13.0 Tf 0.796 0.835 0.882 rg 1 0 0 1 64.00 235.00 Tm (GenAI Training\), 5-agent AWS staging closed loop, HITL governance,) Tj ET
+BT /F1 13.0 Tf 0.796 0.835 0.882 rg 1 0 0 1 64.00 215.00 Tm (configurable budgets, and next move.) Tj ET
+0.118 0.161 0.231 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.580 0.639 0.722 rg 1 0 0 1 56.00 28.50 Tm (RKS Global AI Consulting Pvt. Ltd. | Founder: Ramakant Singh | January 2027) Tj ET
+BT /F1 9.5 Tf 0.580 0.639 0.722 rg 1 0 0 1 838.00 28.50 Tm (Slide 1 of 12) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 3071 >>
+stream
+0.973 0.980 0.988 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 56.00 494.50 Tm (01 - PROJECT OVERVIEW) Tj ET
+BT /F2 24.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 56.00 464.00 Tm (The Big Picture) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 56.00 200.00 268.00 220.00 re B
+0.878 0.949 0.996 rg 74.00 382.00 118.00 20.00 re f
+BT /F2 8.5 Tf 0.012 0.412 0.631 rg 1 0 0 1 81.00 388.50 Tm (WORKFORCE) Tj ET
+BT /F2 14.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 74.00 352.00 Tm (100 Registered AI Agents) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 74.00 327.00 Tm (Specialized agents across 10) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 74.00 310.50 Tm (departments running on demand: 10) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 74.00 294.00 Tm (always-on capable, 25 scheduled, 15) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 74.00 277.50 Tm (event-triggered, and 50 on-demand.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 346.00 200.00 268.00 220.00 re B
+0.863 0.988 0.906 rg 364.00 382.00 118.00 20.00 re f
+BT /F2 8.5 Tf 0.082 0.502 0.239 rg 1 0 0 1 371.00 388.50 Tm (GOVERNANCE) Tj ET
+BT /F2 14.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 364.00 352.00 Tm (10 Supervisory Seats \(H01-H10\)) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 364.00 327.00 Tm (Backend HITL control plane with) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 364.00 310.50 Tm (Admin -> VP -> HR RBAC hierarchy.) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 364.00 294.00 Tm (Founder \(H01\) holds unassigned seats) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 364.00 277.50 Tm (initially while scaling.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 636.00 200.00 268.00 220.00 re B
+0.996 0.953 0.780 rg 654.00 382.00 118.00 20.00 re f
+BT /F2 8.5 Tf 0.706 0.325 0.035 rg 1 0 0 1 661.00 388.50 Tm (PLATFORM SCOPE) Tj ET
+BT /F2 14.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 654.00 352.00 Tm (25+ Modules & 15 Workflows) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 654.00 327.00 Tm (Unified Command Center across 9) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 654.00 310.50 Tm (business divisions covering Sales) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 654.00 294.00 Tm (CRM, PDF Quotations, GST Finance,) Tj ET
+BT /F1 11.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 654.00 277.50 Tm (HR/Admin, R&D, and Training.) Tj ET
+0.059 0.090 0.165 rg 56.00 92.00 848.00 76.00 re f
+BT /F2 12.0 Tf 0.176 0.831 0.749 rg 1 0 0 1 76.00 140.00 Tm (Golden Rule:) Tj ET
+BT /F1 11.5 Tf 0.973 0.980 0.988 rg 1 0 0 1 76.00 120.50 Tm (AI handles market research, internal synthesis, task decomposition, and draft preparation. Humans always) Tj ET
+BT /F1 11.5 Tf 0.973 0.980 0.988 rg 1 0 0 1 76.00 104.50 Tm (supervise, decide, sign commercial/statutory approvals, and hold the emergency kill-switch.) Tj ET
+0.886 0.910 0.941 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 56.00 28.50 Tm (RKS AI Automation OS - Team Briefing) Tj ET
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 838.00 28.50 Tm (Slide 2 of 12) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 2926 >>
+stream
+0.973 0.980 0.988 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 56.00 494.50 Tm (02 - SYSTEM ARCHITECTURE) Tj ET
+BT /F2 24.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 56.00 464.00 Tm (4-Layer Operating Stack) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 56.00 350.00 848.00 78.00 re B
+0.008 0.518 0.780 rg 56.00 350.00 6.00 78.00 re f
+BT /F2 13.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 78.00 389.00 Tm (Layer 1) Tj ET
+BT /F2 13.5 Tf 0.059 0.090 0.165 rg 1 0 0 1 170.00 400.50 Tm (Command Center UI \(Next.js 16 :3000\)) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 170.00 381.50 Tm (9 Business Divisions covering Executive Dashboard, Marketing, Sales CRM, Quotations \(%PDF-1.4\),) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 170.00 366.50 Tm (Finance & GST, Approval Inbox, HR Workspace, R&D, and Training.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 56.00 258.00 848.00 78.00 re B
+0.059 0.463 0.431 rg 56.00 258.00 6.00 78.00 re f
+BT /F2 13.0 Tf 0.059 0.463 0.431 rg 1 0 0 1 78.00 297.00 Tm (Layer 2) Tj ET
+BT /F2 13.5 Tf 0.059 0.090 0.165 rg 1 0 0 1 170.00 308.50 Tm (FastAPI Control Plane \(:8000 | 101 OpenAPI Paths\)) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 170.00 289.50 Tm (JWT authentication, Admin -> VP -> HR RBAC hierarchy, strict cross-tenant isolation, SSRF &) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 170.00 274.50 Tm (prompt-injection defense, and backend HTTP 403 HITL gates.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 56.00 166.00 848.00 78.00 re B
+0.012 0.412 0.631 rg 56.00 166.00 6.00 78.00 re f
+BT /F2 13.0 Tf 0.012 0.412 0.631 rg 1 0 0 1 78.00 205.00 Tm (Layer 3) Tj ET
+BT /F2 13.5 Tf 0.059 0.090 0.165 rg 1 0 0 1 170.00 216.50 Tm (Orchestration & AI Agents \(LangGraph + Model Router\)) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 170.00 197.50 Tm (Bounded Think-Act-Observe loops, 16-state Mission Lifecycle, 4-Layer Company Memory, Peer-Training) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 170.00 182.50 Tm (Engine, and Rs 0 deterministic fallback routing.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 56.00 74.00 848.00 78.00 re B
+0.200 0.255 0.333 rg 56.00 74.00 6.00 78.00 re f
+BT /F2 13.0 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 113.00 Tm (Layer 4) Tj ET
+BT /F2 13.5 Tf 0.059 0.090 0.165 rg 1 0 0 1 170.00 124.50 Tm (Database, Queue, Audit & Cost Ledger) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 170.00 105.50 Tm (PostgreSQL 16 + pgvector \(64 ORM tables; Alembic head 8f3a1c92e410\), Redis queue with DB fallback,) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 170.00 90.50 Tm (immutable AuditLog, and atomic CostLedger.) Tj ET
+0.886 0.910 0.941 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 56.00 28.50 Tm (Verified Clean Schema | Excluded Legacy Projects Untouched) Tj ET
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 838.00 28.50 Tm (Slide 3 of 12) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 4555 >>
+stream
+0.973 0.980 0.988 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 56.00 494.50 Tm (03 - COMMAND CENTER MODULES) Tj ET
+BT /F2 24.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 56.00 464.00 Tm (9 Integrated Business Divisions \(TCS/Infosys Structure\)) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 56.00 324.00 268.00 104.00 re B
+BT /F2 12.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 70.00 402.00 Tm (1. Executive Command) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 382.00 Tm (AI CEO \(MGT-001\) dispatch, Approval) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 367.50 Tm (Inbox, Dynamic Scaling &) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 353.00 Tm (Peer-Training.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 346.00 324.00 268.00 104.00 re B
+BT /F2 12.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 360.00 402.00 Tm (2. Marketing, Pre-Sales & CRM) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 360.00 382.00 Tm (Marketing first, Media Studio 2.0) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 360.00 367.50 Tm (adapter, Sales CRM, Proposals & Quotes) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 360.00 353.00 Tm (PDF.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 636.00 324.00 268.00 104.00 re B
+BT /F2 12.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 650.00 402.00 Tm (3. Delivery & Engineering) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 650.00 382.00 Tm (Software Dev \(DEV\), Data/Fabric/BI) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 650.00 367.50 Tm (\(DAT\), Task Ops & WF01-WF15 workflows.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 56.00 204.00 268.00 104.00 re B
+BT /F2 12.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 70.00 282.00 Tm (4. Client Support & Service) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 262.00 Tm (SLA Service Desk, Client Onboarding) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 247.50 Tm (\(WF09\) & sanitized Knowledge Base RAG.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 346.00 204.00 268.00 104.00 re B
+BT /F2 12.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 360.00 282.00 Tm (5. Finance, Billing & GST) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 360.00 262.00 Tm (Client Invoices \(FIN-002\), Payment) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 360.00 247.50 Tm (Reminders \(WF12\), GST Calendar & Cost) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 360.00 233.00 Tm (Ledger.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 636.00 204.00 268.00 104.00 re B
+BT /F2 12.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 650.00 282.00 Tm (6. HR & Workforce Ops) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 650.00 262.00 Tm (10-15d Hiring Alerts, Scorecards,) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 650.00 247.50 Tm (Panel Decisions, Versioned Offers &) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 650.00 233.00 Tm (100 Agents.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 56.00 84.00 268.00 104.00 re B
+BT /F2 12.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 70.00 162.00 Tm (7. Strategy, R&D & Corp Admin) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 142.00 Tm (RND-008 Global Market Research \(to) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 127.50 Tm (H01\), OPC Legal & ADM Corporate Admin) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 113.00 Tm (suite.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 346.00 84.00 268.00 104.00 re B
+BT /F2 12.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 360.00 162.00 Tm (8. Enterprise IT & Security) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 360.00 142.00 Tm (Model Router, Integrations health,) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 360.00 127.50 Tm (AuditLog viewer, System Health & User) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 360.00 113.00 Tm (RBAC.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 636.00 84.00 268.00 104.00 re B
+BT /F2 12.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 650.00 162.00 Tm (9. Training & Onboarding) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 650.00 142.00 Tm (Interactive Division Guide, Official) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 650.00 127.50 Tm (English Training Manual & Rolling) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 650.00 113.00 Tm (15-Day Plan.) Tj ET
+0.886 0.910 0.941 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 56.00 28.50 Tm (Includes 10-Step Back History Navigation & Real Database KPIs) Tj ET
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 838.00 28.50 Tm (Slide 4 of 12) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 4234 >>
+stream
+0.973 0.980 0.988 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 56.00 494.50 Tm (04 - AWS STAGING CLOSED LOOP) Tj ET
+BT /F2 24.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 56.00 464.00 Tm (5 Core Agents for POC \(Minimum Active Set\)) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 56.00 212.00 156.00 200.00 re B
+0.008 0.518 0.780 rg 56.00 407.00 156.00 5.00 re f
+BT /F2 12.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 70.00 379.50 Tm (MGT-001) Tj ET
+BT /F2 13.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 70.00 353.00 Tm (AI CEO) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 328.00 Tm (Plans objectives and) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 313.50 Tm (routes tasks strictly) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 299.00 Tm (to active POC agents.) Tj ET
+BT /F2 13.0 Tf 0.392 0.455 0.545 rg 1 0 0 1 215.00 311.00 Tm (->) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 228.00 212.00 156.00 200.00 re B
+0.059 0.463 0.431 rg 228.00 407.00 156.00 5.00 re f
+BT /F2 12.5 Tf 0.059 0.463 0.431 rg 1 0 0 1 242.00 379.50 Tm (SAL-002) Tj ET
+BT /F2 13.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 242.00 353.00 Tm (Lead Discovery) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 242.00 328.00 Tm (Discovers and) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 242.00 313.50 Tm (registers India, UAE,) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 242.00 299.00 Tm (US prospects in CRM.) Tj ET
+BT /F2 13.0 Tf 0.392 0.455 0.545 rg 1 0 0 1 387.00 311.00 Tm (->) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 400.00 212.00 156.00 200.00 re B
+0.020 0.588 0.412 rg 400.00 407.00 156.00 5.00 re f
+BT /F2 12.5 Tf 0.020 0.588 0.412 rg 1 0 0 1 414.00 379.50 Tm (SAL-006) Tj ET
+BT /F2 13.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 414.00 353.00 Tm (Qualification) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 414.00 328.00 Tm (Researches prospect) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 414.00 313.50 Tm (fit and scores ICP) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 414.00 299.00 Tm (readiness \(>= 70\).) Tj ET
+BT /F2 13.0 Tf 0.392 0.455 0.545 rg 1 0 0 1 559.00 311.00 Tm (->) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 572.00 212.00 156.00 200.00 re B
+0.851 0.467 0.024 rg 572.00 407.00 156.00 5.00 re f
+BT /F2 12.5 Tf 0.851 0.467 0.024 rg 1 0 0 1 586.00 379.50 Tm (SAL-011) Tj ET
+BT /F2 13.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 586.00 353.00 Tm (Proposal Draft) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 586.00 328.00 Tm (Generates proposal &) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 586.00 313.50 Tm (%PDF-1.4 quote. HITL) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 586.00 299.00 Tm (gated \(H03 / H01\).) Tj ET
+BT /F2 13.0 Tf 0.392 0.455 0.545 rg 1 0 0 1 731.00 311.00 Tm (->) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 744.00 212.00 156.00 200.00 re B
+0.863 0.149 0.149 rg 744.00 407.00 156.00 5.00 re f
+BT /F2 12.5 Tf 0.863 0.149 0.149 rg 1 0 0 1 758.00 379.50 Tm (FIN-002) Tj ET
+BT /F2 13.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 758.00 353.00 Tm (Invoice Draft) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 758.00 328.00 Tm (Prepares GST invoice) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 758.00 313.50 Tm (draft linked to) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 758.00 299.00 Tm (quote. HITL gated) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 758.00 284.50 Tm (\(H08 / H01\).) Tj ET
+1.000 1.000 1.000 rg 1.50 w 0.008 0.518 0.780 RG 56.00 98.00 848.00 84.00 re B
+BT /F2 12.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 76.00 153.50 Tm (Optional 6th Agent: SUP-002 \(Customer Query Agent\)) Tj ET
+BT /F1 11.0 Tf 0.200 0.255 0.333 rg 1 0 0 1 76.00 133.00 Tm (Enable SUP-002 only when POC_ENABLE_SUPPORT_ROUTING=true. The remaining 94-95 agents stay paused via) Tj ET
+BT /F1 11.0 Tf 0.200 0.255 0.333 rg 1 0 0 1 76.00 117.00 Tm (POC_ALLOWLIST_ENABLED=true to isolate staging logs and prevent unintended spend.) Tj ET
+0.886 0.910 0.941 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 56.00 28.50 Tm (Verified Closed Loop: MGT-001 -> SAL-002 -> SAL-006 -> SAL-011 -> FIN-002 -> HITL -> CostLedger) Tj ET
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 838.00 28.50 Tm (Slide 5 of 12) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 16 0 R >>
+endobj
+16 0 obj
+<< /Length 2997 >>
+stream
+0.973 0.980 0.988 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 56.00 494.50 Tm (05 - SECURITY & GOVERNANCE) Tj ET
+BT /F2 24.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 56.00 464.00 Tm (Human-in-the-Loop \(HITL\) Control Gates) Tj ET
+0.941 0.992 0.957 rg 1.00 w 0.525 0.937 0.675 RG 56.00 94.00 408.00 326.00 re B
+0.863 0.988 0.906 rg 76.00 378.00 210.00 22.00 re f
+BT /F2 9.5 Tf 0.082 0.502 0.239 rg 1 0 0 1 84.00 384.50 Tm (AI AUTONOMOUS \(INTERNAL\)) Tj ET
+BT /F1 11.0 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 345.00 Tm (- Research: Market intelligence \(RND-008\) & ICP lead) Tj ET
+BT /F1 11.0 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 329.00 Tm (scoring) Tj ET
+BT /F1 11.0 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 303.00 Tm (- CRM Notes: Internal tagging & qualification status) Tj ET
+BT /F1 11.0 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 287.00 Tm (updates) Tj ET
+BT /F1 11.0 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 261.00 Tm (- Drafts: Proposals, %PDF-1.4 quotes, company) Tj ET
+BT /F1 11.0 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 245.00 Tm (profiles, WA text) Tj ET
+BT /F1 11.0 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 219.00 Tm (- Compliance Prep: GSTR-1/3B/9 reminder schedule &) Tj ET
+BT /F1 11.0 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 203.00 Tm (budget alerts) Tj ET
+BT /F1 11.0 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 177.00 Tm (- Knowledge Base: Redacted document chunking & RAG) Tj ET
+BT /F1 11.0 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 161.00 Tm (search) Tj ET
+0.996 0.949 0.949 rg 1.00 w 0.988 0.647 0.647 RG 496.00 94.00 408.00 326.00 re B
+0.996 0.886 0.886 rg 516.00 378.00 240.00 22.00 re f
+BT /F2 9.5 Tf 0.725 0.110 0.110 rg 1 0 0 1 524.00 384.50 Tm (HUMAN REQUIRED \(403 BLOCKED\)) Tj ET
+BT /F1 11.0 Tf 0.498 0.114 0.114 rg 1 0 0 1 516.00 345.00 Tm (- External Outreach: Client emails & WhatsApp) Tj ET
+BT /F1 11.0 Tf 0.498 0.114 0.114 rg 1 0 0 1 516.00 329.00 Tm (replies \(standby if empty\)) Tj ET
+BT /F1 11.0 Tf 0.498 0.114 0.114 rg 1 0 0 1 516.00 303.00 Tm (- Commercials: Final quotation dispatch, discounts &) Tj ET
+BT /F1 11.0 Tf 0.498 0.114 0.114 rg 1 0 0 1 516.00 287.00 Tm (contracts) Tj ET
+BT /F1 11.0 Tf 0.498 0.114 0.114 rg 1 0 0 1 516.00 261.00 Tm (- Billing & Tax: GST invoice issuance, payments &) Tj ET
+BT /F1 11.0 Tf 0.498 0.114 0.114 rg 1 0 0 1 516.00 245.00 Tm (statutory ARN) Tj ET
+BT /F1 11.0 Tf 0.498 0.114 0.114 rg 1 0 0 1 516.00 219.00 Tm (- Hiring & People: Panel decisions, JD publish &) Tj ET
+BT /F1 11.0 Tf 0.498 0.114 0.114 rg 1 0 0 1 516.00 203.00 Tm (versioned Offers) Tj ET
+BT /F1 11.0 Tf 0.498 0.114 0.114 rg 1 0 0 1 516.00 177.00 Tm (- System Control: Prod deploys, exports & H01) Tj ET
+BT /F1 11.0 Tf 0.498 0.114 0.114 rg 1 0 0 1 516.00 161.00 Tm (emergency kill-switch) Tj ET
+0.886 0.910 0.941 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 56.00 28.50 Tm (Zero Frontend Bypass Possible | Backend Cross-Tenant Isolation Enforced) Tj ET
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 838.00 28.50 Tm (Slide 6 of 12) Tj ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 18 0 R >>
+endobj
+18 0 obj
+<< /Length 3344 >>
+stream
+0.973 0.980 0.988 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 56.00 494.50 Tm (06 - ACCOUNTABILITY & MULTI-USER RBAC) Tj ET
+BT /F2 24.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 56.00 464.00 Tm (Team Roles, Promotion Hierarchy & Seats \(H01-H10\)) Tj ET
+0.059 0.090 0.165 rg 56.00 392.00 848.00 34.00 re f
+BT /F2 11.0 Tf 0.973 0.980 0.988 rg 1 0 0 1 72.00 404.00 Tm (Seat / Role) Tj ET
+BT /F2 11.0 Tf 0.973 0.980 0.988 rg 1 0 0 1 260.00 404.00 Tm (Authority Tier) Tj ET
+BT /F2 11.0 Tf 0.973 0.980 0.988 rg 1 0 0 1 420.00 404.00 Tm (Core Responsibility) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 56.00 348.00 848.00 44.00 re B
+BT /F2 11.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 72.00 366.00 Tm (H01 - Founder / CEO) Tj ET
+BT /F1 11.0 Tf 0.200 0.255 0.333 rg 1 0 0 1 260.00 366.00 Tm (Admin \(Rank 100\)) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 420.00 366.50 Tm (Final authority, ENV budget spend alerts, H01 kill-switch, RND-008 decisions) Tj ET
+0.945 0.961 0.976 rg 1.00 w 0.886 0.910 0.941 RG 56.00 304.00 848.00 44.00 re B
+BT /F2 11.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 72.00 322.00 Tm (H02 - AI Operations) Tj ET
+BT /F1 11.0 Tf 0.200 0.255 0.333 rg 1 0 0 1 260.00 322.00 Tm (Tech Ops) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 420.00 322.50 Tm (System health, agent pause/resume, Redis queue monitoring & recovery) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 56.00 260.00 848.00 44.00 re B
+BT /F2 11.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 72.00 278.00 Tm (H03 - Sales Manager) Tj ET
+BT /F1 11.0 Tf 0.200 0.255 0.333 rg 1 0 0 1 260.00 278.00 Tm (Sales Lead) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 420.00 278.50 Tm (India / UAE / US lead verification, regional quotation & proposal approval) Tj ET
+0.945 0.961 0.976 rg 1.00 w 0.886 0.910 0.941 RG 56.00 216.00 848.00 44.00 re B
+BT /F2 11.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 72.00 234.00 Tm (H08 - Finance & Admin) Tj ET
+BT /F1 11.0 Tf 0.200 0.255 0.333 rg 1 0 0 1 260.00 234.00 Tm (Finance Lead) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 420.00 234.50 Tm (GST invoice verification, payment tracking, GSTR calendar & CostLedger) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 56.00 172.00 848.00 44.00 re B
+BT /F2 11.0 Tf 0.008 0.518 0.780 rg 1 0 0 1 72.00 190.00 Tm (H10 / VP / HR) Tj ET
+BT /F1 11.0 Tf 0.200 0.255 0.333 rg 1 0 0 1 260.00 190.00 Tm (HR & Compliance) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 420.00 190.50 Tm (10-15d Hiring Alerts, interview scorecards, panel hires, offers & promotions) Tj ET
+0.059 0.090 0.165 rg 56.00 88.00 848.00 66.00 re f
+BT /F2 11.5 Tf 0.176 0.831 0.749 rg 1 0 0 1 76.00 128.50 Tm (Gradual Team Scaling Rule:) Tj ET
+BT /F1 10.5 Tf 0.973 0.980 0.988 rg 1 0 0 1 76.00 109.50 Tm (Initially, Founder \(H01\) holds all unassigned seats \(H02-H10\) so 1 operator can run the platform cleanly. New) Tj ET
+BT /F1 10.5 Tf 0.973 0.980 0.988 rg 1 0 0 1 76.00 94.50 Tm (hires log in with User ID, reset temporary passwords on first login, and complete their role profiles.) Tj ET
+0.886 0.910 0.941 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 56.00 28.50 Tm (Role Promotion/Demotion Authority: Admin -> VP -> HR -> Manager -> Lead -> Specialist -> Fresher -> Intern) Tj ET
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 838.00 28.50 Tm (Slide 7 of 12) Tj ET
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 20 0 R >>
+endobj
+20 0 obj
+<< /Length 4045 >>
+stream
+0.973 0.980 0.988 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 56.00 494.50 Tm (07 - BUSINESS NICHE & GLOBAL COMMERCIALS) Tj ET
+BT /F2 24.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 56.00 464.00 Tm (5 Core Service Niches & India / UAE / US Profiles) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 56.00 298.00 268.00 128.00 re B
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 72.00 402.50 Tm (NICHE 1 & 2 - Rs 30 Cr Target) Tj ET
+BT /F2 13.5 Tf 0.059 0.090 0.165 rg 1 0 0 1 72.00 376.50 Tm (Data Migration & BI) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 72.00 355.50 Tm (Fabric, ADF, Databricks/PySpark, SQL) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 72.00 340.50 Tm (ETL/ELT, ERP/CRM/HRMS, Power BI &) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 72.00 325.50 Tm (SSRS Migration.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 346.00 298.00 268.00 128.00 re B
+BT /F2 9.5 Tf 0.082 0.502 0.239 rg 1 0 0 1 362.00 402.50 Tm (NICHE 3 & 4 - Rs 12 Cr Target) Tj ET
+BT /F2 13.5 Tf 0.059 0.090 0.165 rg 1 0 0 1 362.00 376.50 Tm (AI Agents, SaaS & Portals) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 362.00 355.50 Tm (Enterprise Chatbots & RAG, Document) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 362.00 340.50 Tm (AI, n8n Agents, Multi-Tenant SaaS &) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 362.00 325.50 Tm (Custom Software.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 636.00 298.00 268.00 128.00 re B
+BT /F2 9.5 Tf 0.706 0.325 0.035 rg 1 0 0 1 652.00 402.50 Tm (NICHE 5 & MEDIA - Rs 8 Cr Target) Tj ET
+BT /F2 13.5 Tf 0.059 0.090 0.165 rg 1 0 0 1 652.00 376.50 Tm (GenAI Training & Growth) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 652.00 355.50 Tm (Hands-on GenAI & Agentic AI Corporate) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 652.00 340.50 Tm (Training + Implementation & RKS Media) Tj ET
+BT /F1 10.5 Tf 0.278 0.333 0.412 rg 1 0 0 1 652.00 325.50 Tm (Studio 2.0.) Tj ET
+0.059 0.090 0.165 rg 56.00 240.00 848.00 32.00 re f
+BT /F2 10.5 Tf 0.973 0.980 0.988 rg 1 0 0 1 72.00 251.50 Tm (Region Profile) Tj ET
+BT /F2 10.5 Tf 0.973 0.980 0.988 rg 1 0 0 1 220.00 251.50 Tm (Currency) Tj ET
+BT /F2 10.5 Tf 0.973 0.980 0.988 rg 1 0 0 1 320.00 251.50 Tm (Tax & Statutory Rule) Tj ET
+BT /F2 10.5 Tf 0.973 0.980 0.988 rg 1 0 0 1 590.00 251.50 Tm (Contract Framework & Daily Cap) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 56.00 196.00 848.00 44.00 re B
+BT /F2 10.5 Tf 0.059 0.090 0.165 rg 1 0 0 1 72.00 214.50 Tm (India \(IN\)) Tj ET
+BT /F1 10.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 220.00 214.50 Tm (INR) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 320.00 214.50 Tm (18% GST \(IGST / CGST+SGST\) | GSTIN) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 590.00 214.50 Tm (Indian Services Agreement | 25/day HITL cap) Tj ET
+0.945 0.961 0.976 rg 1.00 w 0.886 0.910 0.941 RG 56.00 152.00 848.00 44.00 re B
+BT /F2 10.5 Tf 0.059 0.090 0.165 rg 1 0 0 1 72.00 170.50 Tm (UAE \(AE\)) Tj ET
+BT /F1 10.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 220.00 170.50 Tm (AED / USD) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 320.00 170.50 Tm (5% UAE VAT Standard Rate | UAE TRN) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 590.00 170.50 Tm (UAE MSA + VAT Tax Invoice | 15/day HITL cap) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.886 0.910 0.941 RG 56.00 108.00 848.00 44.00 re B
+BT /F2 10.5 Tf 0.059 0.090 0.165 rg 1 0 0 1 72.00 126.50 Tm (United States \(US\)) Tj ET
+BT /F1 10.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 220.00 126.50 Tm (USD) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 320.00 126.50 Tm (0% Cross-Border Export | EIN / W-8BEN-E) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 590.00 126.50 Tm (US MSA + SOW + Form W-8BEN-E | 20/day HITL cap) Tj ET
+0.886 0.910 0.941 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 56.00 28.50 Tm (Strategic planning ambition separated strictly from Booked, Recognized Revenue & Cash Collected) Tj ET
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 838.00 28.50 Tm (Slide 8 of 12) Tj ET
+endstream
+endobj
+21 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 22 0 R >>
+endobj
+22 0 obj
+<< /Length 3397 >>
+stream
+0.973 0.980 0.988 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 56.00 494.50 Tm (08 - FINOPS & AWS STAGING SAFETY) Tj ET
+BT /F2 24.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 56.00 464.00 Tm (ENV-Configurable Budget Controls, Pre-Flight & Rollback) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 56.00 94.00 408.00 326.00 re B
+BT /F2 14.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 78.00 383.50 Tm (Configurable Budget & Kill-Switch) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 349.50 Tm (- ENV / Secrets Managed: Configure) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 334.00 Tm (MONTHLY_BUDGET_HARD_LIMIT_INR and) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 318.50 Tm (MONTHLY_AI_API_LIMIT_INR via AWS Secrets Manager.) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 291.00 Tm (- Non-Freeze Alert Mode: Set) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 275.50 Tm (BUDGET_HARD_FREEZE_ENABLED=false so limit breaches) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 260.00 Tm (emit H01 Spend Alerts, Incidents & AuditLogs) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 244.50 Tm (instead of an unchangeable freeze.) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 217.00 Tm (- Instant Halt: Founder \(H01\)) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 201.50 Tm (/api/v1/system/emergency-stop halts paid AI) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 186.00 Tm (reservations and restricted execution immediately.) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 158.50 Tm (- Worker Concurrency: Bounded WORKER_CONCURRENCY=5) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 78.00 143.00 Tm (\(1-25 range\).) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 496.00 94.00 408.00 326.00 re B
+BT /F2 14.5 Tf 0.863 0.149 0.149 rg 1 0 0 1 518.00 383.50 Tm (Pre-Flight & 2-Minute Recovery) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 518.00 349.50 Tm (- Isolated Host Only: Never modify legacy AWS) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 518.00 334.00 Tm (t3.micro or live n8n. Deploy with) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 518.00 318.50 Tm (.env.staging.poc.example.) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 518.00 291.00 Tm (- Outbound Standby: Keep SMTP, WhatsApp, n8n,) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 518.00 275.50 Tm (Media Studio & S3 keys empty during dry-run) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 518.00 260.00 Tm (\(external_send_blocked: true\).) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 518.00 232.50 Tm (- Health Probes: Verify /health, /ready, /metrics) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 518.00 217.00 Tm (and H01 kill-switch return 200 OK.) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 518.00 189.50 Tm (- Rollback: Run scripts/backup_postgres.sh before) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 518.00 174.00 Tm (deploy & scripts/rollback_release.sh to revert) Tj ET
+BT /F1 10.5 Tf 0.200 0.255 0.333 rg 1 0 0 1 518.00 158.50 Tm (cleanly to verified Git tag.) Tj ET
+0.886 0.910 0.941 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 56.00 28.50 Tm (Excluded Projects Protected: Real Estate AI Agent-2, TelegramView, Telegram) Tj ET
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 838.00 28.50 Tm (Slide 9 of 12) Tj ET
+endstream
+endobj
+23 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 24 0 R >>
+endobj
+24 0 obj
+<< /Length 2882 >>
+stream
+0.973 0.980 0.988 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 56.00 494.50 Tm (09 - CURRENT EVIDENCE STATUS) Tj ET
+BT /F2 24.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 56.00 464.00 Tm (Verified Today vs. Standby External Adapters) Tj ET
+0.941 0.992 0.957 rg 1.00 w 0.525 0.937 0.675 RG 56.00 94.00 408.00 326.00 re B
+0.863 0.988 0.906 rg 76.00 378.00 175.00 22.00 re f
+BT /F2 9.5 Tf 0.082 0.502 0.239 rg 1 0 0 1 84.00 384.50 Tm (VERIFIED PASSING LOCALLY) Tj ET
+BT /F1 10.5 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 347.50 Tm (- Backend Pytest: 40 passed in 66.73s \(0 failed, 0) Tj ET
+BT /F1 10.5 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 331.50 Tm (skipped\), covering the full 5-agent POC) Tj ET
+BT /F1 10.5 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 315.50 Tm (closed-loop dry run.) Tj ET
+BT /F1 10.5 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 287.50 Tm (- Frontend Build: Next.js 16 production build &) Tj ET
+BT /F1 10.5 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 271.50 Tm (TypeScript check passed cleanly \(0 errors\).) Tj ET
+BT /F1 10.5 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 243.50 Tm (- Database Migrations: Alembic head 8f3a1c92e410) Tj ET
+BT /F1 10.5 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 227.50 Tm (\(64 ORM tables\) verified.) Tj ET
+BT /F1 10.5 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 199.50 Tm (- English-Only Scan: 0 non-English lines across) Tj ET
+BT /F1 10.5 Tf 0.086 0.396 0.204 rg 1 0 0 1 76.00 183.50 Tm (active backend, frontend UI, tests, and docs.) Tj ET
+1.000 0.984 0.922 rg 1.00 w 0.992 0.902 0.541 RG 496.00 94.00 408.00 326.00 re B
+0.996 0.953 0.780 rg 516.00 378.00 235.00 22.00 re f
+BT /F2 9.5 Tf 0.706 0.325 0.035 rg 1 0 0 1 524.00 384.50 Tm (STANDBY / AWAITING CREDENTIALS) Tj ET
+BT /F1 10.5 Tf 0.573 0.251 0.055 rg 1 0 0 1 516.00 347.50 Tm (- n8n & RKS Media Studio 2.0: Report 'standby') Tj ET
+BT /F1 10.5 Tf 0.573 0.251 0.055 rg 1 0 0 1 516.00 331.50 Tm (\(external sends blocked until staging URL & key) Tj ET
+BT /F1 10.5 Tf 0.573 0.251 0.055 rg 1 0 0 1 516.00 315.50 Tm (configured\).) Tj ET
+BT /F1 10.5 Tf 0.573 0.251 0.055 rg 1 0 0 1 516.00 285.50 Tm (- WhatsApp Business, Email SMTP & AWS S3: Report) Tj ET
+BT /F1 10.5 Tf 0.573 0.251 0.055 rg 1 0 0 1 516.00 269.50 Tm ('unconfigured' \(never simulate outbound sends\).) Tj ET
+BT /F1 10.5 Tf 0.573 0.251 0.055 rg 1 0 0 1 516.00 239.50 Tm (- Live LLM Providers \(Gemini / OpenAI / DeepSeek\):) Tj ET
+BT /F1 10.5 Tf 0.573 0.251 0.055 rg 1 0 0 1 516.00 223.50 Tm (Deterministic Rs 0 fallback runs locally; live API) Tj ET
+BT /F1 10.5 Tf 0.573 0.251 0.055 rg 1 0 0 1 516.00 207.50 Tm (keys unlock only after Day 4 sign-off.) Tj ET
+0.886 0.910 0.941 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 56.00 28.50 Tm (Honest Integration Reporting | Zero Fabricated Metrics or Simulated Sends) Tj ET
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 838.00 28.50 Tm (Slide 10 of 12) Tj ET
+endstream
+endobj
+25 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 26 0 R >>
+endobj
+26 0 obj
+<< /Length 4697 >>
+stream
+0.973 0.980 0.988 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 56.00 494.50 Tm (10 - EXECUTION ROADMAP) Tj ET
+BT /F2 24.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 56.00 464.00 Tm (What Is Our Next Move? \(Action Plan\)) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 56.00 196.00 198.00 224.00 re B
+0.008 0.518 0.780 rg 56.00 415.00 198.00 5.00 re f
+BT /F2 9.5 Tf 0.008 0.518 0.780 rg 1 0 0 1 70.00 392.50 Tm (PHASE 1 - DAY 1) Tj ET
+BT /F2 13.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 70.00 369.00 Tm (Push & Stage Deploy) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 344.00 Tm (Commit & push verified POC) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 329.50 Tm (code to GitHub main.) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 315.00 Tm (Provision isolated AWS) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 300.50 Tm (t3.large \(ap-south-1\) with) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 286.00 Tm (Docker Compose + AWS) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 271.50 Tm (Secrets Manager) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 70.00 257.00 Tm (\(.env.staging.poc.example\).) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 273.00 196.00 198.00 224.00 re B
+0.059 0.463 0.431 rg 273.00 415.00 198.00 5.00 re f
+BT /F2 9.5 Tf 0.059 0.463 0.431 rg 1 0 0 1 287.00 392.50 Tm (PHASE 2 - DAYS 2-3) Tj ET
+BT /F2 13.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 287.00 369.00 Tm (4-Day Staging POC) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 287.00 344.00 Tm (Run 5 global test leads) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 287.00 329.50 Tm (\(India, UAE, US\) across) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 287.00 315.00 Tm (MGT-001 -> SAL-002 ->) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 287.00 300.50 Tm (SAL-006 -> SAL-011 ->) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 287.00 286.00 Tm (FIN-002. Verify 403 HITL) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 287.00 271.50 Tm (blocks, PDFs & CostLedger.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 490.00 196.00 198.00 224.00 re B
+0.706 0.325 0.035 rg 490.00 415.00 198.00 5.00 re f
+BT /F2 9.5 Tf 0.706 0.325 0.035 rg 1 0 0 1 504.00 392.50 Tm (PHASE 3 - DAY 4) Tj ET
+BT /F2 13.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 504.00 369.00 Tm (Kill-Switch & Sign-Off) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 504.00 344.00 Tm (Run live H01 emergency-stop) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 504.00 329.50 Tm (drill, Spend Alert check &) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 504.00 315.00 Tm (Postgres backup restore) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 504.00 300.50 Tm (drill. Founder signs) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 504.00 286.00 Tm (Go/No-Go before unlocking) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 504.00 271.50 Tm (live GEMINI_API_KEY +) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 504.00 257.00 Tm (sandbox SMTP.) Tj ET
+1.000 1.000 1.000 rg 1.00 w 0.796 0.835 0.882 RG 707.00 196.00 198.00 224.00 re B
+0.082 0.502 0.239 rg 707.00 415.00 198.00 5.00 re f
+BT /F2 9.5 Tf 0.082 0.502 0.239 rg 1 0 0 1 721.00 392.50 Tm (PHASE 4 - DAYS 5-30) Tj ET
+BT /F2 13.0 Tf 0.059 0.090 0.165 rg 1 0 0 1 721.00 369.00 Tm (Pilot Revenue & Scale) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 721.00 344.00 Tm (Start HITL-approved) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 721.00 329.50 Tm (India/UAE/US enterprise) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 721.00 315.00 Tm (pilot outreach, enable) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 721.00 300.50 Tm (Wave-1 \(15-20 agents\), and) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 721.00 286.00 Tm (onboard Pod Leads &) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 721.00 271.50 Tm (Freshers via HR 10-15d) Tj ET
+BT /F1 10.0 Tf 0.278 0.333 0.412 rg 1 0 0 1 721.00 257.00 Tm (Training Engine.) Tj ET
+0.059 0.090 0.165 rg 56.00 92.00 848.00 76.00 re f
+BT /F2 12.0 Tf 0.220 0.741 0.973 rg 1 0 0 1 76.00 140.00 Tm (Immediate Next Step Today:) Tj ET
+BT /F1 11.5 Tf 0.973 0.980 0.988 rg 1 0 0 1 76.00 120.50 Tm (1\) Share this deck with the team, 2\) Approve pushing today's verified changes to GitHub main, and 3\) Provision) Tj ET
+BT /F1 11.5 Tf 0.973 0.980 0.988 rg 1 0 0 1 76.00 104.50 Tm (the isolated AWS Staging POC host using .env.staging.poc.example.) Tj ET
+0.886 0.910 0.941 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 56.00 28.50 Tm (Rolling 15-Day Plan Always Updated Live Inside Division 9 -> Training) Tj ET
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 838.00 28.50 Tm (Slide 11 of 12) Tj ET
+endstream
+endobj
+27 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 28 0 R >>
+endobj
+28 0 obj
+<< /Length 1110 >>
+stream
+0.047 0.078 0.153 rg 0.00 0.00 960.00 540.00 re f
+BT /F2 11.0 Tf 0.176 0.831 0.749 rg 1 0 0 1 368.00 371.00 Tm (READY FOR TEAM LAUNCH) Tj ET
+BT /F2 32.0 Tf 0.973 0.980 0.988 rg 1 0 0 1 224.00 318.00 Tm (Start Small. Validate Safely. Scale.) Tj ET
+BT /F1 12.5 Tf 0.796 0.835 0.882 rg 1 0 0 1 180.00 283.50 Tm (Keep the 5 core POC agents active, treat HITL 403 approval gates and tenant) Tj ET
+BT /F1 12.5 Tf 0.796 0.835 0.882 rg 1 0 0 1 180.00 264.50 Tm (isolation as non-negotiable, monitor CostLedger spend alerts daily, and unlock) Tj ET
+BT /F1 12.5 Tf 0.796 0.835 0.882 rg 1 0 0 1 180.00 245.50 Tm (live AI API keys only after Day 4 staging sign-off.) Tj ET
+0.055 0.647 0.914 rg 450.00 210.50 60.00 3.50 re f
+BT /F1 11.5 Tf 0.580 0.639 0.722 rg 1 0 0 1 230.00 174.50 Tm (Command Center URL: http://127.0.0.1:3000/   |   docs/TRAINING_GUIDE.md) Tj ET
+0.118 0.161 0.231 rg 56.00 47.25 848.00 0.75 re f
+BT /F1 9.5 Tf 0.580 0.639 0.722 rg 1 0 0 1 56.00 28.50 Tm (RKS Global AI Consulting Pvt. Ltd. | Official Team Briefing) Tj ET
+BT /F1 9.5 Tf 0.580 0.639 0.722 rg 1 0 0 1 838.00 28.50 Tm (Slide 12 of 12) Tj ET
+endstream
+endobj
+xref
+0 29
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000191 00000 n 
+0000000261 00000 n 
+0000000336 00000 n 
+0000000472 00000 n 
+0000001747 00000 n 
+0000001883 00000 n 
+0000005006 00000 n 
+0000005143 00000 n 
+0000008122 00000 n 
+0000008260 00000 n 
+0000012868 00000 n 
+0000013006 00000 n 
+0000017293 00000 n 
+0000017431 00000 n 
+0000020481 00000 n 
+0000020619 00000 n 
+0000024016 00000 n 
+0000024154 00000 n 
+0000028252 00000 n 
+0000028390 00000 n 
+0000031840 00000 n 
+0000031978 00000 n 
+0000034913 00000 n 
+0000035051 00000 n 
+0000039801 00000 n 
+0000039939 00000 n 
+trailer
+<< /Size 29 /Root 1 0 R >>
+startxref
+41102
+%%EOF

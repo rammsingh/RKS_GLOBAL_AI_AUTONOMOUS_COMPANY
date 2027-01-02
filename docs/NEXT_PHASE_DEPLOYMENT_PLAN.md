@@ -15,13 +15,16 @@
    ```
 4. Configure staging `GEMINI_API_KEY` + authorized sandbox SMTP/WhatsApp/n8n webhook keys and run headless Playwright E2E + live LLM budget-cap smoke test (`<= INR 2,500/day`).
 
-## Phase 3: Initial 5-Agent Controlled Business POC (Within INR 25k–50k Ceiling)
-Start live business operations with **5 supervised revenue agents** rather than enabling paid LLM loops across all 100 agents simultaneously:
-1. `MGT-001` — AI CEO Mission Orchestrator *(decomposes target accounts & daily briefs)*
-2. `SAL-002` — Lead Discovery Agent *(targeted India/USA/UK/Middle East ICP research)*
-3. `SAL-006` — Lead Qualification Agent *(scores fit & filters noise before outreach)*
-4. `SAL-011` — Proposal & Quotation Agent *(generates `OFFER-01..05` proposals & `%PDF-1.4` quotes)*
-5. `FIN-002` — Invoice Preparation Agent *(drafts GST invoices for `H08`/`H01` verification)*
+## Phase 3: AWS Staging Minimum-Agent Closed-Loop POC (ENV/Secrets Configured)
+Start live staging operations with **only the minimum closed-loop agents** (no fixed 50-agent requirement; use [.env.staging.poc.example](file:///c:/Projects/Github/RKS_GLOBAL_AI_AUTONOMOUS_COMPANY/.env.staging.poc.example) with `POC_ALLOWLIST_ENABLED=true`):
+1. `MGT-001` — AI CEO Mission Orchestrator *(decomposes target accounts & closed-loop objectives)*
+2. `SAL-002` — Lead Discovery Agent *(targeted India/UAE/US ICP discovery & registration)*
+3. `SAL-006` — Lead Qualification Agent *(ICP research & qualification scoring)*
+4. `SAL-011` — Proposal & Quotation Agent *(generates draft proposals & `%PDF-1.4` quotes gated by HITL)*
+5. `FIN-002` — Invoice Preparation Agent *(prepares draft GST invoices for `H08`/`H01` verification)*
+6. Optional 6th agent: `SUP-002` — Customer Query Agent *(activated ONLY when `POC_ENABLE_SUPPORT_ROUTING=true`; all other 94–95 agents stay paused)*.
+
+Budget limits are configured via ENV / AWS Secrets Manager (`MONTHLY_BUDGET_HARD_LIMIT_INR`, `MONTHLY_AI_API_LIMIT_INR`, `BUDGET_ALLOW_LIMIT_OVERRIDE`, `BUDGET_HARD_FREEZE_ENABLED=false`) so spend alerts notify `H01` while `/api/v1/system/emergency-stop` provides instant kill-switch control rather than an unchangeable hard freeze.
 
 ## Phase 4: Scale to Wave-1 (`15–20` Active Revenue & Support Agents) -> Live Operations
 Once the 5-agent POC produces verified discovery meetings, HITL-approved proposals, and milestone deliveries inside the INR `25,000` warning tier, enable Wave-1 Marketing (`MKT-004/006/009` + Media Studio 2.0) and Support (`SUP-003/005/008`) schedules incrementally.
